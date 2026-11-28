@@ -21,6 +21,17 @@ Uygulama: http://localhost:5173
 
 Ana sayfa backend'in `/api/v1/ping` endpoint'ini cagirir ve durumunu gosterir; "UP" goruyorsaniz frontend ↔ backend baglantisi calisiyor demektir.
 
+## Sayfalar
+
+| Adres | Icerik |
+|---|---|
+| `/` | Backend durumu |
+| `/analyses` | Analiz listesi |
+| `/analyses/:id` | Bulgular, atlanan dosyalar, hata nedeni |
+
+Listede kayit gormek icin AI servisi ve backend calisirken bir analiz baslatin
+(`devlens-backend` README, "Analiz akisi").
+
 ## Komutlar
 
 | Komut | Aciklama |

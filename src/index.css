@@ -6,6 +6,7 @@
   --accent: #4f46e5;
   --ok: #16a34a;
   --err: #dc2626;
+  --warn: #b45309;
   font-family:
     system-ui,
     -apple-system,
@@ -23,6 +24,7 @@
     --muted: #9ca3af;
     --border: #262a33;
     --accent: #818cf8;
+    --warn: #fbbf24;
   }
 }
 
@@ -45,6 +47,11 @@ body {
 .app-header .brand {
   font-weight: 700;
   font-size: 1.15rem;
+}
+
+.app-header nav {
+  display: flex;
+  gap: 16px;
 }
 
 .app-header nav a {
@@ -76,4 +83,133 @@ body {
 
 .err {
   color: var(--err);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.app-main a {
+  color: var(--accent);
+}
+
+h1,
+h3,
+code {
+  overflow-wrap: anywhere;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.badge-completed {
+  color: var(--ok);
+}
+
+.badge-failed,
+.badge-critical,
+.badge-high {
+  color: var(--err);
+}
+
+.badge-critical {
+  background: var(--err);
+  border-color: var(--err);
+  color: #ffffff;
+}
+
+.badge-medium {
+  color: var(--warn);
+}
+
+.badge-low {
+  color: var(--muted);
+}
+
+.meta,
+.finding-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.meta {
+  color: var(--muted);
+}
+
+.notice {
+  padding: 12px 16px;
+  border: 1px solid var(--warn);
+  border-radius: 8px;
+}
+
+.notice-error {
+  border-color: var(--err);
+}
+
+.finding {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.finding h3 {
+  margin: 12px 0 4px;
+}
+
+.location {
+  margin-top: 0;
+  color: var(--muted);
+}
+
+.explanation {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.finding pre {
+  margin-bottom: 0;
+  padding: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.finding pre code {
+  overflow-wrap: normal;
+}
+
+.skipped li {
+  margin-bottom: 4px;
 }
