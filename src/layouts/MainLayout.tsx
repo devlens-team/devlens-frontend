@@ -9,6 +9,7 @@ export default function MainLayout() {
           <NavLink to="/" end>
             Home
           </NavLink>
+          <NavLink to="/analyses">Analyses</NavLink>
         </nav>
       </header>
       <main className="app-main">
