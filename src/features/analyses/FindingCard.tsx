@@ -1,21 +1,23 @@
 import { formatLines } from '@/features/analyses/format'
+import SeverityBadge from '@/features/analyses/SeverityBadge'
 import type { Finding } from '@/types/api'
 
 /** Bulgu metinleri LLM'den gelir: yalnizca duz metin olarak basilir, HTML olarak yorumlanmaz. */
 export default function FindingCard({ finding }: { finding: Finding }) {
   return (
-    <article className="finding">
+    <article className="finding" data-severity={finding.severity}>
       <div className="finding-tags">
-        <span className={`badge badge-${finding.severity}`}>{finding.severity}</span>
-        <span className="muted">{finding.category.replaceAll('_', ' ')}</span>
-        <span className="muted">confidence {Math.round(finding.confidence * 100)}%</span>
+        <SeverityBadge severity={finding.severity} />
+        <span>{finding.category.replaceAll('_', ' ')}</span>
+        <span>{Math.round(finding.confidence * 100)}% confidence</span>
       </div>
       <h3>{finding.title}</h3>
-      <p className="location">
-        <code>{finding.file}</code> · {formatLines(finding.lineStart, finding.lineEnd)}
+      <p className="finding-location">
+        <code>{finding.file}</code>, {formatLines(finding.lineStart, finding.lineEnd)}
       </p>
-      <p className="explanation">{finding.explanation}</p>
-      <pre>
+      <p className="finding-explanation">{finding.explanation}</p>
+      {/* Yatay kaydirilan kod klavye ile de kaydirilabilsin. */}
+      <pre tabIndex={0} role="group" aria-label="Code evidence">
         <code>{finding.evidence}</code>
       </pre>
     </article>

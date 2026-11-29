@@ -53,6 +53,8 @@ export interface AnalysisDetail {
   errorCode: string | null
   errorMessage: string | null
   createdAt: string
+  /** PR'a yazilan incelemenin adresi; yorum yazilmadiysa null. */
+  reviewUrl: string | null
   findings: Finding[]
   skippedFiles: SkippedFile[]
 }
