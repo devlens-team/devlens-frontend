@@ -4,9 +4,8 @@ import { Link, useParams } from 'react-router-dom'
 import { getAnalysis } from '@/api/analysisApi'
 import { ArrowLeftIcon, ExternalIcon } from '@/components/icons'
 import { describeFailure } from '@/features/analyses/failure'
-import FindingCard from '@/features/analyses/FindingCard'
+import FindingInspector from '@/features/analyses/FindingInspector'
 import { formatDate, shortSha } from '@/features/analyses/format'
-import { SEVERITIES } from '@/features/analyses/severity'
 import SeveritySpectrum from '@/features/analyses/SeveritySpectrum'
 import StatusBadge from '@/features/analyses/StatusBadge'
 import { useApiData } from '@/hooks/useApiData'
@@ -23,9 +22,9 @@ export default function AnalysisDetailPage() {
 
   return (
     <section>
-      <Link className="back-link" to="/analyses">
+      <Link className="back-link" to="/app/analyses">
         <ArrowLeftIcon />
-        All analyses
+        All reviews
       </Link>
 
       {analysis.status === 'loading' && (
@@ -49,14 +48,12 @@ function errorText(error: unknown): string {
   const status = isAxiosError(error) ? error.response?.status : undefined
   // Gecersiz bicimdeki kimlik icin backend 400 dondurur.
   return status === 404 || status === 400
-    ? 'Analysis not found. Choose one from the list of all analyses.'
+    ? 'Analysis not found. Choose one from the list of all reviews.'
     : 'Could not load the analysis. Check that the backend is running, then reload the page.'
 }
 
 function AnalysisView({ analysis }: { analysis: AnalysisDetail }) {
-  const findings = analysis.findings.toSorted(
-    (a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity),
-  )
+  const findings = analysis.findings
   // Yalnizca GitHub adresine baglanti verilir.
   const reviewUrl = analysis.reviewUrl?.startsWith('https://github.com/')
     ? analysis.reviewUrl
@@ -147,13 +144,9 @@ function AnalysisView({ analysis }: { analysis: AnalysisDetail }) {
             <h2>
               {findings.length} {findings.length === 1 ? 'finding' : 'findings'}
             </h2>
-            <ul className="findings">
-              {findings.map((finding) => (
-                <li key={finding.id}>
-                  <FindingCard finding={finding} />
-                </li>
-              ))}
-            </ul>
+            <div className="panel">
+              <FindingInspector findings={findings} />
+            </div>
           </div>
         </>
       )}

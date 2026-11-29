@@ -27,30 +27,6 @@
   margin-top: var(--space-6);
 }
 
-.service-state {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--text-soft);
-}
-
-.service-state::before {
-  content: '';
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--text-soft);
-}
-
-.service-state[data-state='ok']::before {
-  background: var(--ok);
-  box-shadow: 0 0 12px var(--ok);
-}
-
-.service-state[data-state='error']::before {
-  background: var(--critical);
-}
-
 /* --- Mercek --------------------------------------------------------------- */
 
 @property --lens-x {

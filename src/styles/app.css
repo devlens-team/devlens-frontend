@@ -1,0 +1,1186 @@
+/* Uygulama kabugu (/app): sol menu, ust cubuk ve calisma alani sayfalari. Renkler base.css'ten. */
+
+/* --- Kabuk ------------------------------------------------------------------ */
+
+.shell {
+  --sidebar-width: 256px;
+  --topbar-height: 64px;
+
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  height: 100vh;
+  overflow-y: auto;
+  padding: var(--space-5) var(--space-4);
+  border-right: 1px solid var(--line);
+  background: rgb(6 4 22 / 0.86);
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-2);
+}
+
+.sidebar .brand span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.sidebar .brand small {
+  color: var(--text-soft);
+  font-family: var(--font-code);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sidebar-section ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar-label {
+  margin: 0 0 var(--space-2);
+  padding: 0 var(--space-3);
+  color: var(--text-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-small);
+  color: var(--text-soft);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.nav-item svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+@media (hover: hover) {
+  a.nav-item:hover {
+    color: var(--text);
+    background: var(--panel);
+  }
+}
+
+.nav-item.active,
+.nav-item[aria-current='page'] {
+  color: var(--text);
+  background: var(--panel-raised);
+  box-shadow: inset 3px 0 0 var(--beam);
+}
+
+.nav-item.active svg,
+.nav-item[aria-current='page'] svg {
+  color: var(--beam);
+}
+
+.nav-item[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.nav-repo span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-count,
+.nav-soon {
+  margin-left: auto;
+  padding: 1px var(--space-2);
+  border-radius: 999px;
+  background: var(--panel-raised);
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-soon {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  font-size: 0.9rem;
+}
+
+.workspace {
+  min-width: 0;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--topbar-height);
+  padding: 0 var(--space-6);
+  border-bottom: 1px solid var(--line);
+  background: rgb(11 8 36 / 0.82);
+  backdrop-filter: blur(14px);
+}
+
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-soft);
+}
+
+.breadcrumb li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.breadcrumb li[aria-current] {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.breadcrumb svg {
+  width: 16px;
+  height: 16px;
+}
+
+.breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-soft);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .breadcrumb a:hover {
+    color: var(--beam);
+  }
+}
+
+/* Icerik sayfanin tamamina yayilir; kenarda sabit, dar bir bosluk kalir. */
+.workspace-main {
+  padding: var(--space-5) var(--space-6) var(--space-7);
+}
+
+.workspace-main:focus {
+  outline: none;
+}
+
+.sidebar-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  border: 0;
+  background: rgb(6 4 22 / 0.7);
+}
+
+/* --- Sayfa basi ve ortak parcalar ------------------------------------------- */
+
+.workspace-main .page-head {
+  margin-bottom: var(--space-5);
+}
+
+/* Uygulamada baslik veriye eslik eder; sahneyi kartlar ve tablolar alir. */
+.workspace-main .page-head h1 {
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+}
+
+.workspace-main .page-head p {
+  font-size: 0.9375rem;
+}
+
+.workspace-main h2 {
+  font-size: 1rem;
+}
+
+.eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.live-tag {
+  padding: 2px var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--ok) 55%, transparent);
+  border-radius: 6px;
+  color: var(--ok);
+}
+
+.accent {
+  background: linear-gradient(100deg, var(--beam), var(--prism));
+  background-clip: text;
+  color: transparent;
+}
+
+.footnote {
+  margin-top: var(--space-4);
+  color: var(--text-soft);
+  font-size: 0.875rem;
+}
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: rgb(20 16 64 / 0.72);
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-head p {
+  margin-top: var(--space-1);
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+.panel-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  color: var(--beam);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.panel-link svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (hover: hover) {
+  .panel-link:hover {
+    text-decoration: underline;
+  }
+}
+
+.panel-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.panel-label .nav-count {
+  margin-left: auto;
+  letter-spacing: 0;
+}
+
+.panel-empty {
+  padding: var(--space-6) var(--space-5);
+  color: var(--text-soft);
+  text-align: center;
+}
+
+.panel-skeleton {
+  height: 320px;
+  margin: var(--space-4);
+}
+
+.stat-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  background: var(--panel-raised);
+  color: var(--beam);
+}
+
+.stat-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.stat-icon[data-tone='warning'] {
+  color: var(--medium);
+}
+
+.stat-icon[data-tone='ok'] {
+  color: var(--ok);
+}
+
+.stat-icon[data-tone='danger'] {
+  color: var(--critical);
+}
+
+.meter {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--panel-raised);
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ok);
+}
+
+.count-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  padding: 2px var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--critical) 55%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--critical) 14%, transparent);
+  color: var(--critical);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.count-tag[data-empty='true'] {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--text-soft);
+}
+
+/* --- Genel bakis ------------------------------------------------------------- */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+  margin: 0 0 var(--space-5);
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: rgb(20 16 64 / 0.72);
+}
+
+.stat-card dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+.stat-card dd {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.stat-note {
+  color: var(--text-soft);
+  font-size: 0.875rem;
+}
+
+.activity-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 32px;
+}
+
+.activity-bars span {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, var(--beam), var(--prism));
+}
+
+.activity-bars span[data-empty='true'] {
+  background: var(--line-strong);
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.8fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.review-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.review-item {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+@media (hover: hover) {
+  .review-item:hover {
+    background: var(--panel-raised);
+  }
+}
+
+.review-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.review-title span {
+  color: var(--text-soft);
+  font-weight: 400;
+}
+
+.review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  color: var(--text-soft);
+  font-size: 0.875rem;
+}
+
+.review-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* --- Bulgu incelemecisi -------------------------------------------------------- */
+
+.inspector {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.9fr) minmax(0, 1.6fr);
+}
+
+.inspector-list {
+  border-right: 1px solid var(--line);
+}
+
+.inspector-list ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-4);
+  list-style: none;
+}
+
+.inspector-item {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+@media (hover: hover) {
+  .inspector-item:hover {
+    background: var(--panel-raised);
+  }
+}
+
+.inspector-item[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--severity) 55%, transparent);
+  background: color-mix(in srgb, var(--severity) 10%, var(--panel));
+  box-shadow: inset 3px 0 0 var(--severity);
+}
+
+.severity-tag {
+  justify-self: start;
+  padding: 1px var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--severity) 60%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--severity) 14%, transparent);
+  color: var(--severity);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.inspector-item strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.inspector-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  color: var(--text-soft);
+  font-size: 0.85rem;
+}
+
+.inspector-file svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.inspector-file code {
+  color: var(--text-soft);
+}
+
+.inspector-detail {
+  min-width: 0;
+}
+
+.inspector-detail .finding {
+  border: 0;
+  border-radius: 0 var(--radius-large) var(--radius-large) 0;
+  background: transparent;
+}
+
+.inspector-detail .finding h3 {
+  font-size: 1.0625rem;
+}
+
+.inspector-tabs {
+  display: flex;
+  gap: var(--space-1);
+  padding: 0 var(--space-4);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: none;
+}
+
+.inspector-tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.inspector-tab svg {
+  width: 16px;
+  height: 16px;
+}
+
+.inspector-tab[aria-selected='true'] {
+  border-bottom-color: var(--beam);
+  color: var(--text);
+}
+
+.inspector-tab[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.inspector-tab .nav-soon {
+  margin-left: 0;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.inspector-tab:focus-visible {
+  outline: 2px solid var(--beam);
+  outline-offset: -2px;
+}
+
+/* --- Inceleme listesi ----------------------------------------------------------- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ink-deep);
+}
+
+.segments button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--text-soft);
+  font: 500 0.9rem var(--font-body);
+  cursor: pointer;
+}
+
+.segments button[aria-pressed='true'] {
+  background: var(--panel-raised);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.segment-count {
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.toolbar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--panel-raised);
+  color: var(--text);
+  font: 500 0.875rem var(--font-body);
+  cursor: pointer;
+}
+
+.chip svg {
+  width: 14px;
+  height: 14px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--ink-deep);
+  color: var(--text-soft);
+}
+
+.search:focus-within {
+  border-color: var(--beam);
+}
+
+.search svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.search input {
+  width: min(280px, 60vw);
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 1rem var(--font-body);
+}
+
+.search input:focus {
+  outline: none;
+}
+
+.search input::placeholder {
+  color: var(--text-soft);
+}
+
+.table-skeleton {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.review-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.review-table th {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.review-table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.review-table tbody tr {
+  position: relative;
+  transition: background-color 150ms ease;
+}
+
+.review-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (hover: hover) {
+  .review-table tbody tr:hover {
+    background: var(--panel-raised);
+  }
+
+  .review-table tbody tr:hover .cell-chevron {
+    color: var(--beam);
+  }
+}
+
+.review-table tbody tr:focus-within {
+  background: var(--panel-raised);
+}
+
+.row-link {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Baglanti satirin tamamina tiklanabilir alan verir. */
+.row-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.row-link:focus-visible {
+  outline: none;
+}
+
+.review-table tbody tr:has(.row-link:focus-visible) {
+  outline: 2px solid var(--beam);
+  outline-offset: -2px;
+}
+
+.cell-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+}
+
+.cell-repo {
+  overflow-wrap: anywhere;
+}
+
+.numeric {
+  text-align: center !important;
+}
+
+.cell-time {
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cell-chevron {
+  width: 40px;
+  color: var(--text-soft);
+}
+
+.cell-chevron svg {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+
+/* --- Depolar ------------------------------------------------------------------- */
+
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  margin: 0 0 var(--space-5);
+}
+
+.summary-strip div {
+  padding: var(--space-4) var(--space-5);
+}
+
+.summary-strip div + div {
+  border-left: 1px solid var(--line);
+}
+
+.summary-strip dt {
+  color: var(--text-soft);
+  font-size: 0.875rem;
+}
+
+.summary-strip dd {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.repo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.repo-grid > li {
+  display: flex;
+}
+
+.repo-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: rgb(20 16 64 / 0.72);
+}
+
+.repo-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.repo-card h2 {
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
+}
+
+.repo-owner {
+  color: var(--text-soft);
+  font-size: 0.8rem;
+}
+
+.meter-label {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.meter-label strong {
+  color: var(--ok);
+}
+
+.repo-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+}
+
+.repo-facts dt {
+  color: var(--text-soft);
+  font-size: 0.8rem;
+}
+
+.repo-facts dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.repo-facts dd[data-warn='true'] {
+  color: var(--high);
+}
+
+.repo-card .panel-link {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+.repo-card-new {
+  align-items: center;
+  justify-content: center;
+  border-style: dashed;
+  background: transparent;
+  text-align: center;
+}
+
+.repo-card-new p {
+  max-width: 32ch;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+/* --- Overview: iki panel ayni hizada biter ----------------------------------- */
+
+/*
+ * Yuksekligi sagdaki "Latest findings" belirler. Soldaki listenin icerigi boyuta
+ * katilmaz (contain: size); kalan alana yayilir, sigmayan incelemeler kayarak gorulur.
+ */
+@media (min-width: 1181px) {
+  .overview-grid {
+    grid-auto-rows: minmax(440px, auto);
+    align-items: stretch;
+  }
+
+  .overview-grid > .panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .overview-grid .review-list {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    contain: size;
+    scrollbar-color: var(--line-strong) transparent;
+    scrollbar-width: thin;
+  }
+
+  .overview-grid .panel-wide > :not(.panel-head) {
+    flex: 1;
+  }
+
+  .overview-grid .inspector {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .overview-grid .inspector-list,
+  .overview-grid .inspector-detail {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--line-strong) transparent;
+    scrollbar-width: thin;
+  }
+
+  .overview-grid .inspector-list .panel-label {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--panel);
+  }
+
+  .overview-grid .panel-skeleton {
+    height: auto;
+  }
+}
+
+/* --- Dar ekranlar ------------------------------------------------------------- */
+
+@media (max-width: 1180px) {
+  .overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 959px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(300px, 86vw);
+    background: var(--ink-deep);
+    transform: translateX(-100%);
+    transition: transform 200ms ease-out;
+  }
+
+  .sidebar[data-open='true'] {
+    transform: none;
+    box-shadow: 0 0 60px rgb(0 0 0 / 0.6);
+  }
+
+  .topbar {
+    padding: 0 20px;
+  }
+
+  .workspace-main {
+    padding-inline: 20px;
+  }
+}
+
+@media (max-width: 760px) {
+  .inspector {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .inspector-list {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .inspector-detail .finding {
+    border-radius: 0 0 var(--radius-large) var(--radius-large);
+  }
+
+  .toolbar-end,
+  .search {
+    width: 100%;
+  }
+
+  .search input {
+    width: 100%;
+  }
+
+  /* Tablo satirlari karta donusur. */
+  .review-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .review-table,
+  .review-table tbody,
+  .review-table tr {
+    display: block;
+  }
+
+  .review-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .review-table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .review-table td.cell-repo {
+    grid-column: 1;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+  }
+
+  .review-table td.numeric {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right !important;
+  }
+
+  .review-table td.cell-chevron {
+    display: none;
+  }
+
+  .summary-strip div + div {
+    border-left: 0;
+  }
+}

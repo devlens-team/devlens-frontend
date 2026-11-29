@@ -9,8 +9,8 @@ export default function NotFoundPage() {
       <h1>Page not found</h1>
       <p>This address does not match any page.</p>
       <p style={{ marginTop: 16 }}>
-        <Link className="button button-quiet" to="/">
-          Go to the home page
+        <Link className="button button-quiet" to="/app">
+          Go to the overview
         </Link>
       </p>
     </section>

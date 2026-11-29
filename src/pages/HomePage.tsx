@@ -45,8 +45,8 @@ export default function HomePage() {
             the exact lines that cause them.
           </p>
           <div className="hero-actions">
-            <Link className="button button-primary" to="/analyses">
-              View analyses
+            <Link className="button button-primary" to="/app">
+              Open the app
               <ChevronIcon />
             </Link>
             <span className="service-state" data-state={service} role="status">
