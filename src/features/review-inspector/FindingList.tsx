@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import { CrossIcon } from '@/components/icons'
-import { formatLines } from '@/features/analyses/format'
 import { SeverityMark } from '@/features/analyses/marks'
 import { categoryName, countBySeverity } from '@/features/analyses/metrics'
 import { SEVERITIES, SEVERITY_LABEL } from '@/features/analyses/severity'
 import type { InspectorParams, Selection } from '@/features/review-inspector/selection'
+
+/** Once bu kadar bulgu listelenir. */
+const FIRST = 5
 
 interface Props {
   params: InspectorParams
@@ -12,39 +15,40 @@ interface Props {
   failed: boolean
 }
 
-/** Secili kapsamin bulgulari: onem derecesi ve kategori suzgeci, bulgu secimi. */
+/** Secili kapsamin bulgulari: kapsam, onem derecesi ve kategori suzgeci, bulgu secimi. */
 export default function FindingList({ params, selection, pending, failed }: Props) {
-  const { run, detail, pool, shown, current } = selection
+  const { run, detail, pool, shown, current, position } = selection
   const counts = countBySeverity(pool.map((item) => item.finding))
   const reading = !params.across && run && !detail
+  const [all, setAll] = useState(false)
+  const visible = all ? shown : shown.slice(0, Math.max(FIRST, position + 1))
 
   return (
     <div className="findings">
-      <div className="inspector-switch" role="group" aria-label="Which findings to list">
-        <button
-          type="button"
-          aria-pressed={!params.across}
-          onClick={() => params.update({ scope: null, run: run?.id, finding: null })}
-        >
-          This run
-        </button>
-        <button
-          type="button"
-          aria-pressed={params.across}
-          onClick={() => params.update({ scope: 'latest', finding: current?.finding.id })}
-        >
-          All latest
-        </button>
-      </div>
+      <select
+        className="findings-scope"
+        aria-label="Which findings to list"
+        value={params.across ? 'latest' : 'run'}
+        onChange={(event) =>
+          params.update(
+            event.target.value === 'latest'
+              ? { scope: 'latest', finding: current?.finding.id }
+              : { scope: null, run: run?.id, finding: null },
+          )
+        }
+      >
+        <option value="run">This review</option>
+        <option value="latest">All latest reviews</option>
+      </select>
 
-      {pool.length > 0 && (
+      {pool.length > 1 && (
         <div className="findings-filter" role="group" aria-label="Filter by severity">
           <button
             type="button"
             aria-pressed={params.severity === null}
             onClick={() => params.update({ severity: null })}
           >
-            All {pool.length}
+            All
           </button>
           {SEVERITIES.filter((level) => counts[level] > 0 || params.severity === level).map(
             (level) => (
@@ -52,6 +56,7 @@ export default function FindingList({ params, selection, pending, failed }: Prop
                 key={level}
                 type="button"
                 data-severity={level}
+                title={SEVERITY_LABEL[level]}
                 aria-pressed={params.severity === level}
                 onClick={() =>
                   params.update({ severity: params.severity === level ? null : level })
@@ -78,30 +83,38 @@ export default function FindingList({ params, selection, pending, failed }: Prop
       )}
 
       {shown.length > 0 ? (
-        <ul key={`${run?.id}-${params.across}-${params.severity}-${params.category}`}>
-          {shown.map(({ finding, run: owner }) => (
-            <li key={finding.id}>
-              <button
-                type="button"
-                className="finding-row"
-                data-severity={finding.severity}
-                aria-current={finding.id === current?.finding.id || undefined}
-                onClick={() => params.update({ finding: finding.id, run: owner.id })}
-              >
-                <span className="finding-row-rank">
-                  <SeverityMark severity={finding.severity} />
-                  <b>{SEVERITY_LABEL[finding.severity]}</b>
-                  <span>{categoryName(finding.category)}</span>
-                  {params.across && <em>#{owner.prNumber}</em>}
-                </span>
-                <span className="finding-row-title">{finding.title}</span>
-                <code>
-                  {finding.file}, {formatLines(finding.lineStart, finding.lineEnd)}
-                </code>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul key={`${run?.id}-${params.across}-${params.severity}-${params.category}`}>
+            {visible.map(({ finding, run: owner }) => (
+              <li key={finding.id}>
+                <button
+                  type="button"
+                  className="finding-row"
+                  data-severity={finding.severity}
+                  aria-current={finding.id === current?.finding.id || undefined}
+                  // Tam baslik uzerine gelince; secilince saginda okunur.
+                  title={finding.title}
+                  onClick={() => params.update({ finding: finding.id, run: owner.id })}
+                >
+                  <span className="finding-row-rank">
+                    <SeverityMark severity={finding.severity} />
+                    <b>{SEVERITY_LABEL[finding.severity]}</b>
+                    {params.across && <em>PR #{owner.prNumber}</em>}
+                  </span>
+                  <span className="finding-row-title">{categoryName(finding.category)}</span>
+                  <code>
+                    {finding.file.slice(finding.file.lastIndexOf('/') + 1)}:{finding.lineStart}
+                  </code>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {shown.length > visible.length && (
+            <button type="button" className="runs-more" onClick={() => setAll(true)}>
+              Show all {shown.length} findings
+            </button>
+          )}
+        </>
       ) : reading && pending ? (
         <div className="findings-loading" role="status">
           <span className="visually-hidden">Loading findings</span>
@@ -116,7 +129,7 @@ export default function FindingList({ params, selection, pending, failed }: Prop
               ? 'No finding matches this filter.'
               : run?.status === 'FAILED'
                 ? 'This run failed, so it has no findings.'
-                : 'No findings were reported. This is not proof that the code is safe.'}
+                : 'No findings were reported.'}
         </p>
       )}
     </div>

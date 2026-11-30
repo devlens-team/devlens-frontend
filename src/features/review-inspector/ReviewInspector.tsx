@@ -1,9 +1,8 @@
 import { useEffect } from 'react'
-import FindingList from '@/features/review-inspector/FindingList'
+import type { Overview } from '@/features/overview/useOverview'
 import InspectorStage from '@/features/review-inspector/InspectorStage'
 import RunList from '@/features/review-inspector/RunList'
 import type { InspectorParams, Selection } from '@/features/review-inspector/selection'
-import type { Overview } from '@/features/overview/useOverview'
 import '@/styles/review-inspector.css'
 
 interface Props {
@@ -12,7 +11,7 @@ interface Props {
   selection: Selection
 }
 
-/** Overview icindeki hizli inceleme alani: analiz sec, bulgu sec, kaniti ve aciklamayi oku. */
+/** Overview icindeki inceleme alani: analiz sec, bulgu sec, kaniti ve aciklamayi oku. */
 export default function ReviewInspector({ overview, params, selection }: Props) {
   const { run, shown, position } = selection
 
@@ -36,34 +35,28 @@ export default function ReviewInspector({ overview, params, selection }: Props) 
     <section className="inspector" id="inspector" aria-labelledby="inspector-title">
       <header className="inspector-head">
         <h2 id="inspector-title" tabIndex={-1}>
-          Review inspector
+          Review workspace
         </h2>
-        <p>
-          Pick a review and a finding. <kbd className="kbd">J</kbd> and <kbd className="kbd">K</kbd>{' '}
-          move between findings.
+        <p>Select a review and inspect its findings.</p>
+        <p className="inspector-keys">
+          <kbd className="kbd">J</kbd> <kbd className="kbd">K</kbd> move between findings
         </p>
       </header>
       <div className="inspector-frame">
         <RunList
           overview={overview}
+          repo={params.repo}
           selectedId={run?.id}
           onSelect={(id) =>
-            params.update({
-              run: id,
-              finding: null,
-              scope: null,
-              severity: null,
-              category: null,
-            })
+            params.update({ run: id, finding: null, scope: null, severity: null, category: null })
           }
         />
-        <FindingList
+        <InspectorStage
           params={params}
           selection={selection}
           pending={overview.details.pending}
           failed={run ? overview.details.failed(run.id) : false}
         />
-        <InspectorStage params={params} selection={selection} onStep={step} />
       </div>
     </section>
   )

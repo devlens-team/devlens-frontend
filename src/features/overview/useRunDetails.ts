@@ -1,42 +1,44 @@
 import { useEffect, useState } from 'react'
-import { getAnalysis } from '@/api/analysisApi'
-import type { AnalysisDetail } from '@/types/api'
+import { cachedDetail, loadDetail } from '@/features/analyses/detailStore'
 
-/** Tamamlanmis bir analizin bulgulari degismez; ayni ayrinti ikinci kez istenmez. */
-const cache = new Map<string, AnalysisDetail>()
-
-/** Ana sayfanin en fazla bu kadar ayrinti istegi yapmasina izin verilir. */
+/** Reviews listesi onem derecesi icin en fazla bu kadar ayrinti ister. */
 export const DETAIL_LIMIT = 6
 
+/**
+ * Verilen analizlerin ayrintilari. Istekler depoda paylasilir; her yanit geldikce ekran guncellenir.
+ * Basarisiz olanlar attempt artinca yeniden denenir.
+ */
 export function useRunDetails(ids: string[], attempt: number) {
   const key = ids.join(',')
-  const [result, setResult] = useState<{ key: string; attempt: number; failed: string[] }>()
+  const [, setArrived] = useState(0)
+  const [failures, setFailures] = useState<{ attempt: number; ids: string[] }>({
+    attempt,
+    ids: [],
+  })
 
   useEffect(() => {
-    const controller = new AbortController()
-    const failed: string[] = []
-    const missing = key.split(',').filter((id) => id && !cache.has(id))
-    Promise.all(
-      missing.map((id) =>
-        getAnalysis(id, controller.signal).then(
-          (detail) => {
-            cache.set(id, detail)
-          },
-          () => {
-            failed.push(id)
-          },
-        ),
-      ),
-    ).then(() => {
-      if (!controller.signal.aborted) setResult({ key, attempt, failed })
-    })
-    return () => controller.abort()
+    let current = true
+    for (const id of key.split(',')) {
+      if (!id || cachedDetail(id)) continue
+      loadDetail(id).then(
+        () => current && setArrived((count) => count + 1),
+        () =>
+          current &&
+          setFailures((previous) => {
+            const kept = previous.attempt === attempt ? previous.ids : []
+            return { attempt, ids: kept.includes(id) ? kept : [...kept, id] }
+          }),
+      )
+    }
+    return () => {
+      current = false
+    }
   }, [key, attempt])
 
-  const failed = result && result.key === key && result.attempt === attempt ? result.failed : []
+  const failed = failures.attempt === attempt ? failures.ids : []
   return {
-    get: (id: string) => cache.get(id),
+    get: cachedDetail,
     failed: (id: string) => failed.includes(id),
-    pending: ids.some((id) => !cache.has(id) && !failed.includes(id)),
+    pending: ids.some((id) => !cachedDetail(id) && !failed.includes(id)),
   }
 }

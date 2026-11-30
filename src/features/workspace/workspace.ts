@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { listAnalyses } from '@/api/analysisApi'
 import { ping } from '@/api/healthApi'
+import { forgetUnsettled } from '@/features/analyses/detailStore'
 import type { ApiData } from '@/hooks/useApiData'
 import type { AnalysisSummary } from '@/types/api'
 
@@ -54,7 +55,10 @@ export function useWorkspaceData() {
     return () => controller.abort()
   }, [attempt])
 
-  const refresh = useCallback(() => setAttempt((value) => value + 1), [])
+  const refresh = useCallback(() => {
+    forgetUnsettled()
+    setAttempt((value) => value + 1)
+  }, [])
   const workspace: Workspace = {
     analyses,
     refresh,

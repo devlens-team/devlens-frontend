@@ -42,19 +42,20 @@ export default function CodeEvidence({ finding, repo, headSha }: Props) {
           </span>
         </span>
         <span className="editor-actions">
-          <button type="button" onClick={() => copy('code', finding.evidence)}>
+          <button type="button" title="Copy code" onClick={() => copy('code', finding.evidence)}>
             {label('code', 'Copy code') === 'Copied' ? <CheckIcon /> : <CopyIcon />}
             {label('code', 'Copy code')}
           </button>
           <button
             type="button"
+            title="Copy path"
             onClick={() => copy('path', `${finding.file}:${finding.lineStart}`)}
           >
             <CopyIcon />
             {label('path', 'Copy path')}
           </button>
           {url && (
-            <a href={url} target="_blank" rel="noreferrer">
+            <a href={url} target="_blank" rel="noreferrer" title="Open on GitHub">
               <ExternalIcon />
               Open on GitHub
             </a>

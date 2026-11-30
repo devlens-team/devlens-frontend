@@ -1,11 +1,9 @@
 import { Link } from 'react-router-dom'
+import MetricStrip from '@/features/overview/MetricStrip'
 import { plural } from '@/features/overview/model'
 import ActivityPanel from '@/features/overview/panels/ActivityPanel'
 import CategoryPanel from '@/features/overview/panels/CategoryPanel'
-import EnginePanel from '@/features/overview/panels/EnginePanel'
-import LatestPanel from '@/features/overview/panels/LatestPanel'
-import RunsPanel from '@/features/overview/panels/RunsPanel'
-import SeverityPanel from '@/features/overview/panels/SeverityPanel'
+import UsagePanel from '@/features/overview/panels/UsagePanel'
 import { useOverview, type Overview } from '@/features/overview/useOverview'
 import ReviewInspector from '@/features/review-inspector/ReviewInspector'
 import {
@@ -13,10 +11,10 @@ import {
   useInspectorParams,
   type Changes,
 } from '@/features/review-inspector/selection'
-import { analysesHref, repoName, useWorkspace } from '@/features/workspace/workspace'
+import { repoName, useWorkspace } from '@/features/workspace/workspace'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import type { AnalysisSummary } from '@/types/api'
-import '@/styles/atmosphere.css'
+import '@/styles/overview-workspace.css'
 
 /** Liste ucu en fazla bu kadar analiz dondurur. */
 const LIST_LIMIT = 50
@@ -31,16 +29,17 @@ export default function OverviewPage() {
   const selection = resolveSelection(overview, params)
   useDocumentTitle('Overview')
 
-  /** Ustteki panellerden bir secim: inceleyiciye uygulanir ve ekrana getirilir. */
+  /** Ustteki ya da alttaki bir secim: inceleyiciye uygulanir ve gerekiyorsa ekrana getirilir. */
   function inspect(changes: Changes) {
     params.update(changes)
-    const title = document.getElementById('inspector-title')
-    if (!title) return
+    const section = document.getElementById('inspector')
+    if (!section) return
+    document.getElementById('inspector-title')?.focus({ preventScroll: true })
+    const { top } = section.getBoundingClientRect()
+    // Calisma alani zaten gorunuyorsa sayfa oynatilmaz.
+    if (top >= 0 && top < window.innerHeight * 0.55) return
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    title.focus({ preventScroll: true })
-    document
-      .getElementById('inspector')
-      ?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' })
+    section.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' })
   }
 
   const open = (id: string) =>
@@ -48,25 +47,22 @@ export default function OverviewPage() {
 
   if (analyses.status === 'loading') {
     return (
-      <div className="atmosphere" role="status">
-        <h1>Overview</h1>
+      <div className="ov" role="status">
+        <Heading repo={params.repo} />
         <span className="visually-hidden">Loading reviews</span>
-        <div className="tiles">
-          {['severity', 'activity', 'runs', 'latest', 'categories', 'engine'].map((tile) => (
-            <div key={tile} className={`skeleton tile-${tile}`} />
-          ))}
-        </div>
+        <div className="skeleton ov-skeleton-metrics" />
+        <div className="skeleton ov-skeleton-workspace" />
       </div>
     )
   }
   if (analyses.status === 'error') {
     return (
-      <div className="atmosphere">
-        <h1>Overview</h1>
-        <div className="atmosphere-message" role="alert">
+      <div className="ov">
+        <Heading repo={params.repo} />
+        <div className="ov-message ds-panel" role="alert">
           <h2>The review list did not load</h2>
           <p>Check that the backend is running.</p>
-          <button type="button" onClick={refresh}>
+          <button type="button" className="ds-btn" data-primary onClick={refresh}>
             Try again
           </button>
         </div>
@@ -75,76 +71,75 @@ export default function OverviewPage() {
   }
   if (overview.runs.length === 0) {
     return (
-      <div className="atmosphere">
-        <h1>Overview</h1>
-        <div className="atmosphere-message">
+      <div className="ov">
+        <Heading repo={params.repo} />
+        <div className="ov-message ds-panel">
           <h2>{params.repo ? 'No recent runs' : 'No reviews yet'}</h2>
           <p>
             {params.repo
               ? `There are no recent runs for ${params.repo}.`
               : 'Open a pull request in a repository where the DevLens GitHub App is installed. Its review will appear here.'}
           </p>
-          {params.repo && <Link to="/app">Show all repositories</Link>}
+          {params.repo && (
+            <Link className="ds-btn" data-primary to="/app">
+              Show all repositories
+            </Link>
+          )}
         </div>
       </div>
     )
   }
 
   return (
-    <div className="atmosphere">
-      <Heading overview={overview} onInspect={() => inspect({})} />
-
-      <div className="tiles">
-        <SeverityPanel overview={overview} onInspect={inspect} />
-        <ActivityPanel overview={overview} selectedId={selection.run?.id} onSelect={open} />
-        <RunsPanel overview={overview} onSelect={open} />
-        <LatestPanel overview={overview} onSelect={open} />
-        <CategoryPanel overview={overview} active={params.category} onInspect={inspect} />
-        <EnginePanel overview={overview} />
-      </div>
-
+    <div className="ov">
+      <Heading repo={params.repo} overview={overview} />
+      <MetricStrip overview={overview} onInspect={inspect} onSelect={open} />
       <ReviewInspector overview={overview} params={params} selection={selection} />
 
-      <p className="atmosphere-note">
-        Figures cover the {plural(list.length, 'analysis run')} returned by the API, which lists at
-        most {LIST_LIMIT}. Times, tokens and categories come from the newest runs of the list.
-      </p>
+      <section className="more" aria-labelledby="more-title">
+        <header>
+          <h2 id="more-title">Activity and run data</h2>
+          <p>
+            From the {plural(list.length, 'analysis run')} returned by the API, which lists at most{' '}
+            {LIST_LIMIT}. Details come from the newest runs.
+          </p>
+        </header>
+        <div className="more-grid ds-panel">
+          <ActivityPanel overview={overview} selectedId={selection.run?.id} onSelect={open} />
+          <CategoryPanel overview={overview} active={params.category} onInspect={inspect} />
+          <UsagePanel overview={overview} onSelect={open} />
+        </div>
+      </section>
     </div>
   )
 }
 
-/** Baslik ve kapsam: hangi depolar, hangi zaman araligi. */
-function Heading({ overview, onInspect }: { overview: Overview; onInspect: () => void }) {
-  const { runs, totals } = overview
-  const repos = [...new Set(runs.map((run) => run.repo))].sort()
+/** Baslik, kisa aciklama ve kapsam. */
+function Heading({ repo, overview }: { repo: string | null; overview?: Overview }) {
   const date = (iso: string) =>
     new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-  const first = date(runs[runs.length - 1].createdAt)
-  const last = date(runs[0].createdAt)
+  const runs = overview?.runs ?? []
+  const repos = [...new Set(runs.map((run) => run.repo))]
+  const scope = repo
+    ? repoName(repo)
+    : repos.length === 1
+      ? repoName(repos[0])
+      : repos.length > 1
+        ? `${repos.length} repositories`
+        : 'All repositories'
+  const first = runs.length ? date(runs[runs.length - 1].createdAt) : null
+  const last = runs.length ? date(runs[0].createdAt) : null
 
   return (
-    <header className="atmosphere-head">
+    <header className="ov-head">
       <div>
         <h1>Overview</h1>
-        <p>
-          {plural(totals.runs, 'analysis run')} on {plural(totals.pullRequests, 'pull request')},{' '}
-          {first === last ? first : `${first} to ${last}`}
-        </p>
+        <p>Monitor reviews, understand findings and improve your code.</p>
       </div>
-      <ul className="scope" aria-label="Repositories in scope">
-        {repos.slice(0, 4).map((repo) => (
-          <li key={repo}>
-            <Link to={analysesHref(repo)} title={`Reviews of ${repo}`}>
-              {repoName(repo)}
-              <span>{runs.filter((run) => run.repo === repo).length}</span>
-            </Link>
-          </li>
-        ))}
-        {repos.length > 4 && <li className="scope-more">+{repos.length - 4} repositories</li>}
-      </ul>
-      <button type="button" className="head-action" onClick={onInspect}>
-        Open the inspector
-      </button>
+      <p className="ov-context">
+        <b>{scope}</b>
+        {first && <span>{first === last ? first : `${first} to ${last}`}</span>}
+      </p>
     </header>
   )
 }

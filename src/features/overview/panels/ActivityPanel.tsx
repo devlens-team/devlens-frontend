@@ -40,10 +40,10 @@ export default function ActivityPanel({
     new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 
   return (
-    <section className="tile tile-activity" aria-labelledby="tile-activity">
+    <section className="more-activity" aria-labelledby="more-activity">
       <header>
-        <h2 id="tile-activity">Review activity</h2>
-        <div className="tile-switch" role="group" aria-label="Bar height shows">
+        <h3 id="more-activity">Review activity</h3>
+        <div className="ds-seg" role="group" aria-label="Bar height shows">
           {(['findings', 'duration'] as const).map((option) => (
             <button
               key={option}
@@ -55,7 +55,9 @@ export default function ActivityPanel({
             </button>
           ))}
         </div>
-        <Link to="/app/analyses?view=runs">All runs</Link>
+        <Link className="ds-link" to="/app/analyses?view=runs">
+          All runs
+        </Link>
       </header>
 
       {shown && (

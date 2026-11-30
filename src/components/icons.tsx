@@ -140,6 +140,30 @@ export function ReposMark() {
   )
 }
 
+export function PatchMark() {
+  return (
+    <Icon>
+      <path d="M6 3h9l4 4v14H6zM15 3v4h4M9.5 11h5M12 8.5v5M9.5 17h5" />
+    </Icon>
+  )
+}
+
+export function ValidationMark() {
+  return (
+    <Icon>
+      <path d="M12 3 20 6v6c0 4.6-3.2 7.6-8 9-4.8-1.4-8-4.4-8-9V6zM8.5 12l2.4 2.4 4.6-4.8" />
+    </Icon>
+  )
+}
+
+export function ExperimentMark() {
+  return (
+    <Icon>
+      <path d="M9 3h6M10 3v6l-5.4 9A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-3L14 9V3M7.5 15h9" />
+    </Icon>
+  )
+}
+
 export function CopyIcon() {
   return (
     <Icon>

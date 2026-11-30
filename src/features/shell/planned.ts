@@ -1,47 +1,24 @@
-/* Planli ekranlarin kapsami: Figma taslagindaki islevler ve AI sozlesmesi (bkz. ozellik haritasi). */
+/* Planli ekranlarin kullaniciya gorunen metni. Gelistirme notlari docs/TEKNIK-NOTLAR.md icindedir. */
 
 export const PLANNED = {
   patches: {
-    title: 'Patches',
+    title: 'Patch history',
     summary: 'Suggested fixes for findings, and what happened to each of them.',
-    shows: [
-      'Every suggested patch with its finding, pull request and file',
-      'Before and after comparison, split or unified',
-      'Whether the patch was generated, validated, approved, rejected or became stale',
-      'History of patches that reached a branch',
-    ],
-    needs: [
-      'The patch endpoint in the AI service, defined in the contract',
-      'Backend storage and endpoints for patches',
-      'A check that the patch still matches the current commit',
-    ],
+    empty: 'No patches yet',
+    detail: 'DevLens does not generate patches yet. When it does, they will be listed here.',
   },
   validation: {
     title: 'Validation',
     summary: 'Sandbox runs that test a suggested patch before anyone approves it.',
-    shows: [
-      'Whether the patch applies, parses and passes the tests',
-      'Test results and execution logs of each run',
-      'The sandbox image and its limits',
-    ],
-    needs: [
-      'Test generation and a result format in the AI contract',
-      'An isolated runner and backend endpoints for its results',
-      'Suggested patches to validate',
-    ],
+    empty: 'No validation runs yet',
+    detail:
+      'Sandbox validation is not available yet. Runs and their test results will appear here.',
   },
   experiments: {
-    title: 'Experiments',
+    title: 'Model experiments',
     summary: 'Comparison of review models on the same labelled changes.',
-    shows: [
-      'Precision, recall and F1 score for each model',
-      'Latency and token use side by side',
-      'The dataset, prompt version and context level of each experiment',
-    ],
-    needs: [
-      'A local model provider next to the hosted one',
-      'A labelled dataset and an endpoint for experiment results',
-    ],
+    empty: 'No experiments yet',
+    detail: 'Model experiments are not available yet. Results will appear here once they exist.',
   },
 } as const
 

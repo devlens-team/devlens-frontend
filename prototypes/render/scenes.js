@@ -466,3 +466,24 @@ export const workspace = {
     },
   ],
 }
+
+/* Overview metrik alani: genis ve alcak kare; cam yapraklar saga toplanir, sol taraf rakamlara kalir. */
+export const metric = {
+  ...workspace,
+  camera: {
+    eye: [-1.55, -0.1, 7.4],
+    target: [-1.55, -0.1, 0],
+    fov: 0.5236,
+    focus: 6.9,
+    aperture: 0.12,
+  },
+  grade: { exposure: 1.06, contrast: 0.12, vignette: 0.04, grain: 0.007 },
+  backdrop: {
+    base: '#0a1826',
+    blobs: [
+      { at: [0.62, 0.3], size: [0.3, 0.8], color: '#123a56' },
+      { at: [0.9, 0.78], size: [0.24, 0.7], color: '#5a3232' },
+      { at: [0.05, 0.5], size: [0.4, 1.1], color: '#091522' },
+    ],
+  },
+}

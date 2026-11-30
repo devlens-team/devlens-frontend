@@ -1,13 +1,12 @@
 import type { KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { DownIcon, ExternalIcon, UpIcon } from '@/components/icons'
+import { ExternalIcon } from '@/components/icons'
 import { describeFailure } from '@/features/analyses/failure'
-import { formatLines, shortSha } from '@/features/analyses/format'
-import { RunState, SeverityMark } from '@/features/analyses/marks'
-import { categoryName } from '@/features/analyses/metrics'
-import { SEVERITY_LABEL } from '@/features/analyses/severity'
+import { formatDate, shortSha } from '@/features/analyses/format'
+import { RunState } from '@/features/analyses/marks'
 import { CAPABILITIES } from '@/features/capabilities'
-import CodeEvidence from '@/features/code/CodeEvidence'
+import FindingDetail from '@/features/review-inspector/FindingDetail'
+import FindingList from '@/features/review-inspector/FindingList'
 import {
   TABS,
   type InspectorParams,
@@ -18,10 +17,9 @@ import ApprovalPanel from '@/features/repair/ApprovalPanel'
 import PatchPanel from '@/features/repair/PatchPanel'
 import PlannedAction from '@/features/repair/PlannedAction'
 import ValidationPanel from '@/features/repair/ValidationPanel'
-import type { AnalysisDetail, Finding } from '@/types/api'
 
 const TAB_LABEL: Record<Tab, string> = {
-  finding: 'Finding',
+  finding: 'Findings',
   patch: 'Suggested patch',
   validation: 'Validation',
   approval: 'Approval',
@@ -37,12 +35,13 @@ const TAB_READY: Record<Tab, boolean> = {
 interface Props {
   params: InspectorParams
   selection: Selection
-  onStep: (step: 1 | -1) => void
+  pending: boolean
+  failed: boolean
 }
 
-/** Secili bulgunun calisma alani: kanit, aciklama ve ileride onarim adimlari. */
-export default function InspectorStage({ params, selection, onStep }: Props) {
-  const { run, detail, current, position, shown } = selection
+/** Secili analizin calisma alani: bulgu listesi ile kanit, aciklama ve ileride onarim adimlari. */
+export default function InspectorStage({ params, selection, pending, failed }: Props) {
+  const { run, detail, current, pool } = selection
   const finding = current?.finding
 
   function onTabKey(event: KeyboardEvent<HTMLDivElement>) {
@@ -55,191 +54,136 @@ export default function InspectorStage({ params, selection, onStep }: Props) {
   }
 
   return (
-    <div className="stage-pane" data-severity={finding?.severity}>
-      {run && (
-        <header className="stage-context">
-          <div>
+    <div className="rw-stage ds-panel" data-severity={finding?.severity}>
+      <header className="rw-head">
+        <div>
+          <h3>Finding inspector</h3>
+          {run && (
             <p>
-              <b>
-                {run.repo} #{run.prNumber}
-              </b>
+              <span>
+                {run.repo} <b>#{run.prNumber}</b>
+              </span>
               <code>{shortSha(run.headSha)}</code>
               <RunState status={run.status} />
+              <time dateTime={run.createdAt}>{formatDate(run.createdAt)}</time>
             </p>
-          </div>
-          <div className="stage-context-actions">
-            <PlannedAction label="Re-run analysis" available={CAPABILITIES.rerun} />
+          )}
+        </div>
+        {run && (
+          <div className="rw-actions">
+            <PlannedAction label="Re-run" available={CAPABILITIES.rerun} />
             {detail?.reviewUrl && (
-              <a className="stage-link" href={detail.reviewUrl} target="_blank" rel="noreferrer">
+              <a
+                className="ds-btn rw-comment"
+                href={detail.reviewUrl}
+                title="GitHub comment"
+                target="_blank"
+                rel="noreferrer"
+              >
                 <ExternalIcon />
-                GitHub comment
+                <span>GitHub comment</span>
               </a>
             )}
             <Link
-              className="stage-link"
-              data-primary
+              className="ds-btn"
               to={`/app/analyses/${run.id}${finding ? `?finding=${finding.id}` : ''}`}
             >
-              Open Review Details
+              Open full review
             </Link>
           </div>
-        </header>
-      )}
+        )}
+      </header>
 
-      {detail?.model === 'fake' && (
-        <p className="stage-warning">Fake mode: these findings are not a real code review.</p>
-      )}
-
-      {finding && detail ? (
-        <>
-          <div className="stage-bar">
-            <div
-              className="stage-tabs"
-              role="tablist"
-              aria-label="Review steps"
-              onKeyDown={onTabKey}
-            >
-              {TABS.map((tab) => (
-                <button
-                  key={tab}
-                  id={`tab-${tab}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={params.tab === tab}
-                  aria-controls="stage-tabpanel"
-                  tabIndex={params.tab === tab ? 0 : -1}
-                  data-planned={!TAB_READY[tab] || undefined}
-                  onClick={() => params.update({ tab: tab === 'finding' ? null : tab })}
-                >
-                  {TAB_LABEL[tab]}
-                  {!TAB_READY[tab] && <span className="visually-hidden">, planned</span>}
-                </button>
-              ))}
-            </div>
-            <div className="stage-steps">
-              <span>
-                {position + 1} of {shown.length}
-              </span>
-              <button
-                type="button"
-                aria-label="Previous finding (K)"
-                title="Previous finding (K)"
-                disabled={position <= 0}
-                onClick={() => onStep(-1)}
-              >
-                <UpIcon />
-              </button>
-              <button
-                type="button"
-                aria-label="Next finding (J)"
-                title="Next finding (J)"
-                disabled={position >= shown.length - 1}
-                onClick={() => onStep(1)}
-              >
-                <DownIcon />
-              </button>
-            </div>
-          </div>
-
-          <div
-            className="stage-body"
-            id="stage-tabpanel"
-            role="tabpanel"
-            aria-labelledby={`tab-${params.tab}`}
-            key={`${finding.id}-${params.tab}`}
+      <div className="rw-tabs" role="tablist" aria-label="Review steps" onKeyDown={onTabKey}>
+        {TABS.map((tab) => (
+          <button
+            key={tab}
+            id={`tab-${tab}`}
+            type="button"
+            role="tab"
+            aria-selected={params.tab === tab}
+            aria-controls="stage-tabpanel"
+            tabIndex={params.tab === tab ? 0 : -1}
+            data-planned={!TAB_READY[tab] || undefined}
+            onClick={() => params.update({ tab: tab === 'finding' ? null : tab })}
           >
-            {params.tab === 'finding' && <FindingDetail finding={finding} run={detail} />}
-            {params.tab === 'patch' && <PatchPanel finding={finding} />}
-            {params.tab === 'validation' && <ValidationPanel />}
-            {params.tab === 'approval' && <ApprovalPanel headSha={detail.headSha} />}
-          </div>
-        </>
-      ) : (
-        <div className="stage-outcome">
-          {!run ? (
-            <p>No review to show.</p>
-          ) : !detail ? (
-            <div className="skeleton" role="status">
-              <span className="visually-hidden">Loading review</span>
-            </div>
-          ) : detail.status === 'FAILED' ? (
-            <>
-              <h3>This review did not finish</h3>
-              <p>{describeFailure(detail.errorCode)}</p>
-              <p>
-                Error code <code>{detail.errorCode}</code>
-              </p>
-              {detail.errorMessage && (
-                <details>
-                  <summary>Technical message</summary>
-                  <code>{detail.errorMessage}</code>
-                </details>
-              )}
-            </>
-          ) : detail.findings.length === 0 ? (
-            <>
-              <h3>No findings</h3>
-              <p>
-                The model reported no security or logic problems in this change. This is not proof
-                that the code is safe.
-              </p>
-            </>
-          ) : (
-            <>
-              <h3>Nothing matches the filter</h3>
-              <p>Change or remove the filter to see the findings of this run.</p>
-            </>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
-
-function FindingDetail({ finding, run }: { finding: Finding; run: AnalysisDetail }) {
-  const confidence = Math.round(finding.confidence * 100)
-  return (
-    <div className="finding-detail">
-      <div className="finding-heading">
-        <p>
-          <SeverityMark severity={finding.severity} />
-          <b>{SEVERITY_LABEL[finding.severity]}</b>
-          <span>{categoryName(finding.category)}</span>
-        </p>
-        <h3>{finding.title}</h3>
+            {TAB_LABEL[tab]}
+            {tab === 'finding' && detail && <span className="rw-count">{pool.length}</span>}
+            {!TAB_READY[tab] && <span className="visually-hidden">, planned</span>}
+          </button>
+        ))}
       </div>
 
-      <CodeEvidence finding={finding} repo={run.repo} headSha={run.headSha} />
+      {detail?.model === 'fake' && (
+        <p className="rw-warning">Fake mode: these findings are not a real code review.</p>
+      )}
 
-      <div className="finding-explain">
-        <section aria-labelledby="explain-title">
-          <h4 id="explain-title">DevLens explanation</h4>
-          <p>{finding.explanation}</p>
-        </section>
-        <dl>
-          <div className="finding-confidence">
-            <dt>Model-reported confidence</dt>
-            <dd>
-              {confidence}%
-              <span aria-hidden="true">
-                <i style={{ width: `${confidence}%` }} />
-              </span>
-              <small>The model's own estimate, not a measured accuracy.</small>
-            </dd>
-          </div>
-          <div>
-            <dt>Location</dt>
-            <dd>{formatLines(finding.lineStart, finding.lineEnd)}</dd>
-          </div>
-          <div>
-            <dt>Model</dt>
-            <dd>{run.model ?? run.provider}</dd>
-          </div>
-          <div>
-            <dt>Prompt</dt>
-            <dd>{run.promptVersion}</dd>
-          </div>
-        </dl>
+      <div className="rw-grid">
+        <FindingList
+          key={run?.id}
+          params={params}
+          selection={selection}
+          pending={pending}
+          failed={failed}
+        />
+
+        <div
+          className="rw-body"
+          id="stage-tabpanel"
+          role="tabpanel"
+          aria-labelledby={`tab-${params.tab}`}
+          key={`${finding?.id ?? run?.id}-${params.tab}`}
+        >
+          {finding && detail ? (
+            <>
+              {params.tab === 'finding' && <FindingDetail finding={finding} run={detail} />}
+              {params.tab === 'patch' && <PatchPanel finding={finding} />}
+              {params.tab === 'validation' && <ValidationPanel />}
+              {params.tab === 'approval' && <ApprovalPanel headSha={detail.headSha} />}
+            </>
+          ) : (
+            <div className="rw-outcome">
+              {!run ? (
+                <p>No review to show.</p>
+              ) : !detail ? (
+                failed ? (
+                  <p>This review did not load. Refresh to try again.</p>
+                ) : (
+                  <div className="skeleton" role="status">
+                    <span className="visually-hidden">Loading review</span>
+                  </div>
+                )
+              ) : detail.status === 'FAILED' ? (
+                <>
+                  <h4>This review did not finish</h4>
+                  <p>{describeFailure(detail.errorCode)}</p>
+                  <p>
+                    Error code <code>{detail.errorCode}</code>
+                  </p>
+                  {detail.errorMessage && (
+                    <details>
+                      <summary>Technical message</summary>
+                      <code>{detail.errorMessage}</code>
+                    </details>
+                  )}
+                </>
+              ) : detail.findings.length === 0 ? (
+                <>
+                  <h4>Clean review</h4>
+                  <p>
+                    The run completed and the model reported no security or logic problems. This is
+                    not proof that the code is safe.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h4>Nothing matches the filter</h4>
+                  <p>Change or remove the filter to see the findings of this review.</p>
+                </>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

@@ -1,0 +1,136 @@
+import { Link } from 'react-router-dom'
+import { CrossIcon, ExternalIcon, LogoMark, RepoIcon, SidebarIcon } from '@/components/icons'
+import { API_TEXT, isActive, NAV_GROUPS } from '@/features/shell/navigation'
+import { repoName, type ApiState } from '@/features/workspace/workspace'
+
+export interface SidebarProps {
+  pathname: string
+  repos: string[]
+  scope: string | null
+  onScope: (repo: string) => void
+  api: { state: ApiState; checkedAt: Date | null }
+  collapsed?: boolean
+  /** Genis ekran: daralt ve genislet. */
+  onToggle?: () => void
+  /** Dar ekran: acilir menuyu kapat. */
+  onClose?: () => void
+}
+
+export default function Sidebar({
+  pathname,
+  repos,
+  scope,
+  onScope,
+  api,
+  collapsed = false,
+  onToggle,
+  onClose,
+}: SidebarProps) {
+  const checked = api.checkedAt?.toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+
+  return (
+    <div className="side">
+      <div className="side-head">
+        <Link className="side-brand" to="/" title="DevLens website">
+          <LogoMark />
+          <span className="side-text">DevLens</span>
+        </Link>
+        {onToggle && (
+          <button
+            type="button"
+            className="side-toggle"
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!collapsed}
+            onClick={onToggle}
+          >
+            <SidebarIcon />
+          </button>
+        )}
+        {onClose && (
+          <button type="button" className="side-toggle" aria-label="Close menu" onClick={onClose}>
+            <CrossIcon />
+          </button>
+        )}
+      </div>
+
+      {collapsed ? (
+        <button
+          type="button"
+          className="side-scope"
+          aria-label={`Repository: ${scope ?? 'all repositories'}. Expand to change`}
+          title={scope ?? 'All repositories'}
+          onClick={onToggle}
+        >
+          <RepoIcon />
+        </button>
+      ) : (
+        <label className="side-scope">
+          <RepoIcon />
+          <span className="visually-hidden">Repository</span>
+          <select value={scope ?? ''} onChange={(event) => onScope(event.target.value)}>
+            <option value="">All repositories</option>
+            {repos.map((repo) => (
+              <option key={repo} value={repo}>
+                {repoName(repo)}
+              </option>
+            ))}
+            {scope && !repos.includes(scope) && <option value={scope}>{scope}</option>}
+          </select>
+        </label>
+      )}
+
+      <nav aria-label="Workspace">
+        {NAV_GROUPS.map((group) => (
+          <div className="side-group" key={group.label} data-planned={group.planned || undefined}>
+            <p id={`nav-${group.label}`}>
+              <span className="side-text">{group.label}</span>
+              {group.planned && <small className="side-text">Planned</small>}
+            </p>
+            <ul aria-labelledby={`nav-${group.label}`}>
+              {group.items.map((item) => (
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    aria-current={isActive(item, pathname) ? 'page' : undefined}
+                    title={
+                      group.planned
+                        ? `${item.label}: planned, not available yet`
+                        : collapsed
+                          ? item.label
+                          : undefined
+                    }
+                    onClick={onClose}
+                  >
+                    <item.icon />
+                    <span className="side-text">{item.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
+      <div className="side-foot">
+        <p
+          className="side-api"
+          data-state={api.state}
+          role="status"
+          title={checked ? `${API_TEXT[api.state]}, checked ${checked}` : API_TEXT[api.state]}
+        >
+          <span className="side-text">
+            {API_TEXT[api.state]}
+            {checked && <small>checked {checked}</small>}
+          </span>
+        </p>
+        <Link className="side-back" to="/" title="Back to website">
+          <ExternalIcon />
+          <span className="side-text">Back to website</span>
+        </Link>
+      </div>
+    </div>
+  )
+}

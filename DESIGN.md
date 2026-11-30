@@ -84,61 +84,65 @@ renklendirme veya italik yapma ve gradyan yazi yoktur.
 
 ## Uygulama (`/app`)
 
-Yon: "Atmosphere". Ortam gorselinin onunde calisan bir muhendislik alani; asagisi sakin ve teknik.
-Uygulama bir tanitim sayfasi gibi durmaz: ilk ekranda gercek veri ve calisan secimler vardir.
+Yon: premium, sade, teknik bir gelistirici calisma alani. Landing page ile ayni marka, farkli is:
+uygulamada once kod incelemesi gelir. Yerlesim: gruplu kenar menusu, tek parca olcu yuzeyi, hemen
+altinda calisma alani. 1440x765 ekranda olculer ve calisma alani kaydirmadan gorunur.
 
 | Bolum | Rol | Malzeme |
 |---|---|---|
-| Ust gezinme | Ekranlar, depo secimi, arama, calisma alani paneli | Cercevesiz; kaydirinca cam |
-| Overview panelleri | Farkli veri, farkli boyut ve gosterim | Cam, bir acik renk kart |
-| Review Inspector | Analiz ve bulgu secimi, kanit, aciklama | Opak, uc bolme |
+| Kenar menusu | Gruplu gezinme, depo secimi, API durumu, siteye donus | Koyu; ustte mavi, altta cok kisik turuncu isik |
+| Ust cubuk | Bulunulan yer, arama, yenile, GitHub | Cercevesiz; kaydirinca cam |
+| Olcu yuzeyi | Bulgular, analizler, tamamlanma, sure | Tek panel; gorsel yalnizca bulgu alaninda |
+| Review workspace | Analiz listesi ve bulgu inceleyici | Opak panel; secili derecenin kisik isigi |
 | Kod ve fark | Okuma | Opak; blur ve saydamlik yok |
+| Activity and run data | Etkinlik, kategori, model, son basarisizlik | Tek panel, uc sutun |
 
-Reviews, Review Details ve Repositories yeni kabugun icinde calisir; kendi yeniden tasarimlari
-sonraki adimlardadir.
+Overview disindaki ekranlar yeni kabukta calisir; kendi yeniden tasarimlari sonraki adimlardadir.
 
-### Renk, yazi, olcu
+### Ortak sistem (`styles/ds.css`)
 
-- Zemin `#02070A`, mavi `#0297DE`, turuncu `#FC734D`. Marka renkleri gorselde ve veride yasar;
-  her cizgi ve ikonda kullanilmaz. Isiltili halka, parlayan ikon ve mercek tekrari yoktur.
+- `ds-panel` isik alan ince kenarli yuzey (kose 18), `ds-btn` hap dugme, `ds-seg` ikili secici,
+  `ds-link`, `hint` aciklama balonu (`features/shell/Hint.tsx`).
+- Zemin `#02070A`, mavi `#0297DE`, turuncu `#FC734D`. Marka renkleri veri, secim ve tek gorselde
+  yasar. Isiltili halka, parlayan ikon, mercek tekrari ve sayfa boyu arka plan gorseli yoktur.
+- Secimin imzasi: sol kenarda maviden turuncuya ince cizgi; sekmede maviden buza alt cizgi.
 - Uygulamada serif yoktur. Geist arayuz ve rakamlar; JetBrains Mono yalnizca kod, SHA, dosya yolu
   ve teknik deger.
-- Severity: kritik `#F5366F`, yuksek `#FF8A4C`, orta `#F5D155`, dusuk `#9FB8CC`; acik kartta koyu
-  tonlari. Her zaman adiyla ya da ekran okuyucu metniyle verilir.
-- Panel kosesi 22, calisma alani 24, kod yuzeyi 14 piksel.
+- Severity: kritik `#F5366F`, yuksek `#FF8A4C`, orta `#F5D155`, dusuk `#9FB8CC`; her zaman adiyla
+  ya da ekran okuyucu metniyle verilir.
 
-### Ortam gorseli
+### Gorsel
 
-`src/assets/atmosphere.webp` yerel render aracinin `workspace` sahnesidir
-(`prototypes/render/`, `?scene=workspace&w=2560&h=1120&samples=360`). Yalnizca ust bolumde durur,
-zemine karisir; diger ekranlarda kisik, ayrintida en kisiktir. Surekli hareket etmez.
+`src/assets/metric.webp` yerel render aracinin `metric` sahnesidir (`prototypes/render/`,
+`?scene=metric&w=1440&h=480&samples=360`). Yalnizca bulgu alaninda, solu rakamlar icin sakin.
+
+### Aciklayici deneyim
+
+Kisa balonlar su ayrimlari anlatir: PR ile analiz, son sonuclar ile tum gecmis, tamamlanan ile
+temiz, tamamlanma orani ile guvenlik, model guveni ile dogruluk. Basarisiz analizde neden yazilir.
 
 ### Kabuk (`layouts/AppLayout.tsx`, `features/shell/`)
 
-- Gezinme `navigation.ts` listesinden cizilir. Planli ekranlar halka isaretiyle ayri durur, acilir
-  ve ne bekledigini anlatir (`planned.ts`); veri gostermez.
-- `Ctrl/Cmd K` arama; sag ustteki dugme depo kisayollari, son analizler ve API durumunu acar.
-  720 pikselin altinda gezinme de bu paneldedir.
+- Gezinme `navigation.ts` gruplarindan cizilir (Workspace, Repair, Research). Planli gruplar
+  "Planned" yazar; ekranlari sade bos durum gosterir (`planned.ts`).
+- Menu 232 pikselden 68'e daralir (tercih tarayicida); 960 pikselin altinda acilir menu.
 
-### Overview (`features/overview/`)
+### Overview (`features/overview/`, `features/review-inspector/`)
 
-- Rakamlarin tek kaynagi `useOverview.ts`. "Latest reviews" her PR'in son tamamlanan analizidir;
-  guncel guvenlik durumu diye adlandirilmaz.
-- Severity, kategori ve etkinlik panelleri inceleyiciyi suzer ya da bir analizi acar.
-- Sure, token ve kategori en yeni analizlerin ayrintisindan okunur (`RECENT_LIMIT`); eksikse yazilir.
-
-### Review Inspector (`features/review-inspector/`)
-
+- Rakamlarin tek kaynagi `useOverview.ts`. "Latest completed reviews" her PR'in son tamamlanan
+  analizidir; guncel guvenlik durumu diye adlandirilmaz.
+- Severity, PR izi, kategori ve etkinlik sutunlari calisma alanini suzer ya da bir analizi acar.
 - Secim adreste tutulur: `run`, `finding`, `tab`, `scope`, `severity`, `category`, `repo`.
-- `J`/`K` bulgular arasinda gezinir.
+  `J`/`K` bulgular arasinda gezinir.
+- Ayrinti istekleri `features/analyses/detailStore.ts` uzerinden paylasilir (bkz.
+  `docs/TEKNIK-NOTLAR.md`).
 
 ### Kod ve onarim (`features/code/`, `features/repair/`)
 
 - Backend yalnizca kanit satirlarini verir: tam dosya ya da diff gibi gosterilmez. Satir numarasi
   ve isaretli satir yalnizca kanit bildirilen aralikla birebir ortusuyorsa vardir.
 - Calismayan eylem `PlannedAction` ile cizilir. Backend hazir olunca `features/capabilities.ts`
-  acilir; `PatchPanel` `patch` verisini alinca once/sonra ve unified/split farki gosterir
-  (`types/repair.ts`, AI sozlesmesindeki `Patch`).
+  acilir; `PatchPanel` `patch` verisini alinca once/sonra ve unified/split farki gosterir.
 - Yama, test sonucu, log ya da commit icin ornek veri gosterilmez.
 
 ## Kalite tabani

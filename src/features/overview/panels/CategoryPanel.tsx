@@ -18,10 +18,11 @@ export default function CategoryPanel({
   const rest = categories.slice(SHOWN).reduce((sum, item) => sum + item.count, 0)
 
   return (
-    <section className="tile tile-categories" aria-labelledby="tile-categories">
-      <h2 id="tile-categories">Findings by category</h2>
+    <section className="more-categories" aria-labelledby="more-categories">
+      <h3 id="more-categories">Findings by category</h3>
+      <p className="more-sub">Latest completed reviews</p>
       {categories.length === 0 ? (
-        <p className="tile-note">
+        <p className="more-sub">
           {details.pending ? 'Reading findings…' : 'No findings in the latest reviews.'}
         </p>
       ) : (
@@ -49,7 +50,7 @@ export default function CategoryPanel({
           ))}
         </ul>
       )}
-      {rest > 0 && <p className="tile-note">{rest} more in other categories.</p>}
+      {rest > 0 && <p className="more-sub">{rest} more in other categories.</p>}
     </section>
   )
 }

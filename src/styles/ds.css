@@ -1,0 +1,227 @@
+/*
+ * Uygulamanin ortak tasarim sistemi: yuzey, dugme, secici, etiket, aciklama baloncugu.
+ * Marka landing page ile aynidir: koyu zemin, mavi ve turuncu isik, hap bicimli dugmeler,
+ * isik alan ince kenar.
+ */
+
+.shell {
+  /* yuzeyler */
+  --surface: #0a121b;
+  --surface-sunk: #070e16;
+  --surface-code: #050b12;
+  --raised: rgb(132 188 232 / 0.11);
+  --hair: rgb(196 222 244 / 0.1);
+  --hair-strong: rgb(196 222 244 / 0.2);
+
+  /* olculer */
+  --radius-panel: 18px;
+  --radius-control: 11px;
+  --topbar-height: 56px;
+
+  /* uygulamada serif yok; eski ekranlarin serif atamalari da govde yazisina doner */
+  --font-serif: var(--font-body);
+}
+
+/* --- Panel: ince isikli kenar -------------------------------------------------- */
+
+.ds-panel {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--radius-panel);
+  background: linear-gradient(180deg, rgb(140 195 240 / 0.055), transparent 130px), var(--surface);
+  box-shadow: 0 24px 48px -36px rgb(0 0 0 / 0.9);
+}
+
+/* sol ust soguk, sag alt sicak; orta kisim yalnizca sinir cizgisi */
+.ds-panel::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    152deg,
+    rgb(150 212 255 / 0.36),
+    rgb(196 222 244 / 0.1) 24%,
+    rgb(196 222 244 / 0.08) 74%,
+    rgb(255 150 112 / 0.28)
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* --- Dugmeler ------------------------------------------------------------------- */
+
+.ds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--hair-strong);
+  border-radius: 999px;
+  background: rgb(140 190 230 / 0.05);
+  color: var(--text);
+  font: 400 0.8rem var(--font-body);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    scale var(--fast) var(--ease);
+}
+
+.ds-btn:hover:not(:disabled) {
+  border-color: rgb(196 222 244 / 0.36);
+  background: var(--raised);
+}
+
+.ds-btn:active:not(:disabled) {
+  scale: 0.97;
+}
+
+.ds-btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.ds-btn[data-primary] {
+  border-color: transparent;
+  background: linear-gradient(180deg, #fbfdfe, #dfeaf2);
+  color: #07141f;
+  font-weight: 500;
+}
+
+.ds-btn[data-primary]:hover:not(:disabled) {
+  background: #fff;
+}
+
+.ds-btn[data-icon] {
+  width: 34px;
+  padding: 0;
+  flex: none;
+}
+
+.ds-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.ds-link {
+  color: var(--beam);
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.ds-link:hover {
+  text-decoration: underline;
+}
+
+/* --- Ikili secici ----------------------------------------------------------------- */
+
+.ds-seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: var(--surface-sunk);
+}
+
+.ds-seg button {
+  flex: 1;
+  height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-soft);
+  font: 400 0.74rem var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.ds-seg button:hover {
+  color: var(--text);
+}
+
+.ds-seg button[aria-pressed='true'] {
+  background: rgb(132 188 232 / 0.18);
+  box-shadow: inset 0 1px 0 rgb(220 240 255 / 0.12);
+  color: var(--text);
+}
+
+/* --- Aciklama baloncugu ------------------------------------------------------------ */
+
+.hint {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.hint button {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid rgb(196 222 244 / 0.34);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-soft);
+  font: 500 0.64rem/1 var(--font-body);
+  cursor: help;
+}
+
+/* dokunma alani isaretten buyuktur */
+.hint button::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.hint button:hover {
+  border-color: var(--beam);
+  color: var(--text);
+}
+
+.hint [role='tooltip'] {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: -8px;
+  z-index: 25;
+  width: max-content;
+  max-width: min(240px, calc(100vw - 24px));
+  padding: 9px 12px;
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--radius-control);
+  background: #10202e;
+  box-shadow: 0 18px 36px -18px rgb(0 0 0 / 0.9);
+  color: #dce8f0;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-align: left;
+  animation: hint-in var(--fast) var(--ease) both;
+}
+
+/* kapali baloncuk yerlesimde yer tutmaz */
+.hint [role='tooltip'][hidden] {
+  display: none;
+}
+
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    translate: 0 -3px;
+  }
+}

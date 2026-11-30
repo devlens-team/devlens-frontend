@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   Link,
   Outlet,
@@ -7,25 +7,55 @@ import {
   useNavigate,
   useSearchParams,
 } from 'react-router-dom'
-import {
-  ExternalIcon,
-  LogoMark,
-  PanelRightIcon,
-  RefreshIcon,
-  RepoIcon,
-  SearchIcon,
-} from '@/components/icons'
-import art from '@/assets/atmosphere.webp'
-import { API_TEXT, isActive, NAV, viewOf } from '@/features/shell/navigation'
+import { ExternalIcon, MenuIcon, RefreshIcon, SearchIcon } from '@/components/icons'
+import { locate, viewOf } from '@/features/shell/navigation'
 import SearchDialog from '@/features/shell/SearchDialog'
-import WorkspacePanel from '@/features/shell/WorkspacePanel'
+import Sidebar from '@/features/shell/Sidebar'
 import {
   githubRepoUrl,
   groupByRepo,
   repoName,
   useWorkspaceData,
 } from '@/features/workspace/workspace'
+import '@/styles/ds.css'
 import '@/styles/shell.css'
+
+/** Bu genislikten dar ekranda kenar menusu gizlenir, ust cubuktaki dugmeyle acilir. */
+const COMPACT = '(max-width: 960px)'
+const COLLAPSE_KEY = 'devlens.sidebar'
+
+function useCompact(): boolean {
+  return useSyncExternalStore(
+    (notify) => {
+      const query = window.matchMedia(COMPACT)
+      query.addEventListener('change', notify)
+      return () => query.removeEventListener('change', notify)
+    },
+    () => window.matchMedia(COMPACT).matches,
+  )
+}
+
+/** Daraltma tercihi yalnizca bu tarayicida saklanir; saklanamazsa genis acilir. */
+function useCollapsed() {
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(COLLAPSE_KEY) === 'collapsed'
+    } catch {
+      return false
+    }
+  })
+
+  function toggle() {
+    setCollapsed(!collapsed)
+    try {
+      localStorage.setItem(COLLAPSE_KEY, collapsed ? 'expanded' : 'collapsed')
+    } catch {
+      // Depolama kapaliysa tercih yalnizca bu oturumda kalir.
+    }
+  }
+
+  return [collapsed, toggle] as const
+}
 
 export default function AppLayout() {
   const location = useLocation()
@@ -34,15 +64,23 @@ export default function AppLayout() {
   const navigate = useNavigate()
   const { workspace, api } = useWorkspaceData()
   const { analyses } = workspace
+  const compact = useCompact()
+  const [collapsed, toggleCollapsed] = useCollapsed()
   // Acilir kutular acildiklari sayfaya baglidir; baska sayfaya gecince kendiliginden kapanir.
-  const [open, setOpen] = useState<{ box: 'search' | 'panel'; path: string } | null>(null)
+  const [open, setOpen] = useState<{ box: 'search' | 'menu'; path: string } | null>(null)
   const box = open?.path === pathname ? open.box : null
   const [scrolled, setScrolled] = useState(false)
   const content = useRef<HTMLElement>(null)
+  const menu = useRef<HTMLDialogElement>(null)
   const previous = useRef(pathname)
+  const menuOpen = compact && box === 'menu'
 
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 8)
+    if (menuOpen) menu.current?.showModal()
+  }, [menuOpen])
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 4)
     update()
     window.addEventListener('scroll', update, { passive: true })
     return () => window.removeEventListener('scroll', update)
@@ -70,6 +108,7 @@ export default function AppLayout() {
   const scoped = view === 'overview' || view === 'reviews'
   const scope = scoped ? params.get('repo') : null
 
+  const found = locate(pathname)
   const detailId = view === 'detail' ? pathname.split('/')[3] : null
   const detail = list.find((analysis) => analysis.id === detailId)
   const githubRepo = scope ?? (repos.length === 1 ? repos[0] : null)
@@ -83,134 +122,120 @@ export default function AppLayout() {
     if (repo) next.set('repo', repo)
     else next.delete('repo')
     const query = next.size > 0 ? `?${next}` : ''
+    setOpen(null)
     navigate(`${scoped ? pathname : '/app'}${query}`, { replace: scoped })
   }
 
+  const side = { pathname, repos, scope, onScope: chooseRepo, api }
+
   return (
-    <div className="shell" data-view={view}>
+    <div className="shell" data-view={view} data-collapsed={(!compact && collapsed) || undefined}>
       <a className="skip-link" href="#content">
         Skip to content
       </a>
-      {/* Ortam gorseli yalnizca ust bolumde durur ve zemine karisir. */}
-      <div className="shell-art" aria-hidden="true">
-        <img src={art} alt="" />
-      </div>
 
-      <header className="bar" data-scrolled={scrolled || undefined}>
-        <div className="bar-start">
-          <Link className="bar-brand" to="/" title="DevLens website">
-            <LogoMark />
-            <span>DevLens</span>
-          </Link>
-          {repos.length > 0 && (
-            <label className="bar-scope">
-              <RepoIcon />
-              <span className="visually-hidden">Repository</span>
-              <select value={scope ?? ''} onChange={(event) => chooseRepo(event.target.value)}>
-                <option value="">All repositories</option>
-                {repos.map((repo) => (
-                  <option key={repo} value={repo}>
-                    {repoName(repo)}
-                  </option>
-                ))}
-                {scope && !repos.includes(scope) && <option value={scope}>{scope}</option>}
-              </select>
-            </label>
-          )}
-        </div>
+      {!compact && (
+        <aside className="shell-side" aria-label="Sidebar">
+          <Sidebar {...side} collapsed={collapsed} onToggle={toggleCollapsed} />
+        </aside>
+      )}
 
-        <nav className="bar-nav" aria-label="Workspace">
-          <ul>
-            {NAV.map((item) => (
-              <li key={item.to} data-planned={item.planned || undefined}>
-                <Link
-                  to={item.to}
-                  aria-current={isActive(item, pathname) ? 'page' : undefined}
-                  title={item.planned ? `${item.label}: planned, not available yet` : undefined}
-                >
-                  {item.label}
-                  {item.planned && <span className="visually-hidden">, planned</span>}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="bar-actions">
-          <span className="bar-note" role="status">
-            {workspace.refreshFailed && analyses.status === 'ok' ? 'Refresh failed' : ''}
-          </span>
-          <button
-            type="button"
-            className="bar-button bar-search"
-            aria-keyshortcuts="Control+K Meta+K"
-            onClick={() => setOpen({ box: 'search', path: pathname })}
-          >
-            <SearchIcon />
-            <span>Search</span>
-            <kbd className="kbd" aria-hidden="true">
-              Ctrl K
-            </kbd>
-          </button>
-          {/* Ayrinti sayfasi kendi istegini yapar; liste yenilemesi orada gosterilmez. */}
-          {view !== 'detail' && view !== 'planned' && (
+      <div className="shell-body">
+        <header className="top" data-scrolled={scrolled || undefined}>
+          {compact && (
             <button
               type="button"
-              className="bar-button"
-              onClick={workspace.refresh}
-              disabled={workspace.refreshing}
-              data-busy={workspace.refreshing || undefined}
-              aria-label={workspace.refreshing ? 'Refreshing' : 'Refresh'}
-              title="Refresh"
+              className="ds-btn"
+              data-icon
+              aria-label="Open menu"
+              aria-expanded={menuOpen}
+              onClick={() => setOpen({ box: 'menu', path: pathname })}
             >
-              <RefreshIcon />
+              <MenuIcon />
             </button>
           )}
-          {githubUrl && (
-            <a
-              className="bar-button bar-github"
-              href={githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Open ${githubRepo} on GitHub in a new tab`}
-              title="Open on GitHub"
-            >
-              <ExternalIcon />
-            </a>
-          )}
-          <button
-            type="button"
-            className="bar-button bar-panel"
-            data-state={api.state}
-            aria-label={`Open workspace panel. ${API_TEXT[api.state]}`}
-            title={API_TEXT[api.state]}
-            onClick={() => setOpen({ box: 'panel', path: pathname })}
-          >
-            <PanelRightIcon />
-          </button>
-        </div>
-      </header>
-
-      <main className="workspace-main" id="content" tabIndex={-1} ref={content} key={view}>
-        {view === 'detail' && (
           <nav className="crumbs" aria-label="Breadcrumb">
             <ol>
-              <li>
-                <Link to="/app/analyses">Reviews</Link>
-              </li>
-              <li aria-current="page">
-                {detail ? `${repoName(detail.repo)} #${detail.prNumber}` : 'Analysis'}
-              </li>
+              <li>{found?.group.label ?? 'Workspace'}</li>
+              {detailId ? (
+                <>
+                  <li>
+                    <Link to="/app/analyses">Reviews</Link>
+                  </li>
+                  <li aria-current="page">
+                    {detail ? `${repoName(detail.repo)} #${detail.prNumber}` : 'Analysis'}
+                  </li>
+                </>
+              ) : (
+                <li aria-current="page">{found?.item.label ?? 'Not found'}</li>
+              )}
             </ol>
           </nav>
-        )}
-        <Outlet context={workspace} />
-      </main>
 
-      {box === 'search' && <SearchDialog runs={list} onClose={() => setOpen(null)} />}
-      {box === 'panel' && (
-        <WorkspacePanel runs={list} pathname={pathname} api={api} onClose={() => setOpen(null)} />
+          <div className="top-actions">
+            <span className="top-note" role="status">
+              {workspace.refreshFailed && analyses.status === 'ok' ? 'Refresh failed' : ''}
+            </span>
+            <button
+              type="button"
+              className="top-search"
+              aria-label="Search reviews"
+              aria-keyshortcuts="Control+K Meta+K"
+              onClick={() => setOpen({ box: 'search', path: pathname })}
+            >
+              <SearchIcon />
+              <span>Search reviews</span>
+              <kbd className="kbd" aria-hidden="true">
+                Ctrl K
+              </kbd>
+            </button>
+            {/* Ayrinti sayfasi kendi istegini yapar; liste yenilemesi orada gosterilmez. */}
+            {view !== 'detail' && view !== 'planned' && (
+              <button
+                type="button"
+                className="ds-btn top-refresh"
+                onClick={workspace.refresh}
+                disabled={workspace.refreshing}
+                data-busy={workspace.refreshing || undefined}
+                aria-label={workspace.refreshing ? 'Refreshing' : 'Refresh'}
+              >
+                <RefreshIcon />
+                <span>{workspace.refreshing ? 'Refreshing' : 'Refresh'}</span>
+              </button>
+            )}
+            {githubUrl && (
+              <a
+                className="ds-btn top-github"
+                data-icon
+                href={githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Open ${githubRepo} on GitHub in a new tab`}
+                title="Open on GitHub"
+              >
+                <ExternalIcon />
+              </a>
+            )}
+          </div>
+        </header>
+
+        <main className="workspace-main" id="content" tabIndex={-1} ref={content} key={view}>
+          <Outlet context={workspace} />
+        </main>
+      </div>
+
+      {menuOpen && (
+        <dialog
+          ref={menu}
+          className="side-dialog"
+          aria-label="Menu"
+          onClose={() => setOpen(null)}
+          onClick={(event) => event.target === event.currentTarget && setOpen(null)}
+        >
+          <Sidebar {...side} onClose={() => setOpen(null)} />
+        </dialog>
       )}
+      {box === 'search' && <SearchDialog runs={list} onClose={() => setOpen(null)} />}
       <ScrollRestoration />
     </div>
   )

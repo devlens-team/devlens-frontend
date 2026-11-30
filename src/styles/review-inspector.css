@@ -1,49 +1,21 @@
 /*
- * Review Inspector: sakin, opak calisma alani. Uc bolme: analiz, bulgu, kanit.
+ * Review workspace: solda inceleme listesi, sagda sekmeli bulgu inceleyici.
+ * Yuzeyler opak; kod okunabilirligi hicbir gorsele bagli degildir.
  */
 
 .inspector {
   container: inspector / inline-size;
-  margin-top: 22px;
+  min-width: 0;
   scroll-margin-top: calc(var(--topbar-height) + 8px);
 }
 
-.inspector-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 18px;
-  margin-bottom: 14px;
-}
-
-.inspector-head h2 {
-  font-size: 1.4rem;
+.inspector h2,
+.inspector h3,
+.inspector h4,
+.inspector h5 {
+  margin: 0;
+  font-family: var(--font-body);
   font-weight: 500;
-  letter-spacing: -0.025em;
-}
-
-.inspector-head h2:focus-visible {
-  outline-offset: 6px;
-}
-
-.inspector-head p {
-  color: var(--text-soft);
-  font-size: 0.85rem;
-}
-
-.inspector-frame {
-  display: grid;
-  grid-template-columns: 262px 318px minmax(0, 1fr);
-  min-height: 620px;
-  overflow: clip;
-  border: 1px solid var(--hair);
-  border-radius: 24px;
-  background:
-    linear-gradient(180deg, rgb(80 160 215 / 0.08), transparent 200px),
-    linear-gradient(180deg, #0a1722, #060e16);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.06),
-    0 40px 80px -56px rgb(0 0 0 / 0.95);
 }
 
 .inspector ul {
@@ -53,7 +25,6 @@
 }
 
 .inspector button {
-  color: inherit;
   font-family: var(--font-body);
   cursor: pointer;
 }
@@ -78,116 +49,155 @@
   --severity: var(--low);
 }
 
-.runs,
-.findings {
+.inspector-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  margin-bottom: 8px;
+}
+
+.inspector-head h2 {
+  font-size: 1.05rem;
+  letter-spacing: -0.015em;
+}
+
+.inspector-head h2:focus-visible {
+  outline-offset: 5px;
+}
+
+.inspector-head p {
+  color: var(--text-faint);
+  font-size: 0.76rem;
+}
+
+.inspector-head .inspector-keys {
+  margin-left: auto;
+}
+
+.inspector-keys .kbd {
+  font-size: 0.64rem;
+}
+
+.inspector-frame {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px;
+}
+
+/* --- Inceleme listesi ----------------------------------------------------------- */
+
+.rw-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-  padding: 14px 12px;
-  border-right: 1px solid var(--hair);
+  gap: 8px;
+  padding: 12px 10px 10px;
 }
 
-.runs {
-  background: rgb(0 0 0 / 0.18);
-}
-
-.inspector-switch {
+.rw-list > header {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 12px;
-  background: rgb(0 0 0 / 0.3);
+  gap: 8px;
 }
 
-.inspector-switch button {
-  height: 30px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--text-soft);
-  font-size: 0.78rem;
+.rw-list h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 4px;
+  font-size: 0.86rem;
 }
 
-.inspector-switch button[aria-pressed='true'] {
-  background: rgb(150 205 245 / 0.17);
-  color: var(--text);
-}
-
-.runs-hint {
-  padding: 0 6px;
-  color: var(--text-faint);
-  font-size: 0.73rem;
-}
-
-.runs ul {
+.rw-list ul {
   display: grid;
-  gap: 3px;
+  gap: 4px;
 }
 
 .run-row {
+  position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  gap: 3px 8px;
+  gap: 1px 8px;
   width: 100%;
-  padding: 10px 10px 10px 12px;
-  border: 0;
+  padding: 9px 11px 9px 13px;
+  border: 1px solid transparent;
   border-radius: 12px;
   background: transparent;
+  color: var(--text);
   text-align: left;
-  transition: background-color var(--fast) var(--ease);
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
 }
 
 .run-row:hover {
-  background: rgb(255 255 255 / 0.05);
+  background: rgb(132 188 232 / 0.06);
 }
 
 .run-row[aria-current] {
-  background: rgb(120 195 245 / 0.14);
-  box-shadow: inset 3px 0 0 var(--beam);
+  border-color: rgb(160 210 250 / 0.2);
+  background: linear-gradient(105deg, rgb(110 180 235 / 0.18), rgb(110 180 235 / 0.05) 70%);
+}
+
+.run-row[aria-current]::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: -1px;
+  width: 2.5px;
+  border-radius: 2px;
+  background: linear-gradient(var(--blue), var(--orange));
 }
 
 .run-row b {
-  font-size: 1rem;
+  font-size: 0.92rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+}
+
+.run-row-result {
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+.run-row-result[data-result='findings'] {
+  color: var(--peach);
+}
+
+.run-row-result[data-result='clean'] {
+  color: var(--ok);
+}
+
+.run-row-result[data-result='failed'] {
+  color: var(--high);
 }
 
 .run-row-repo {
   overflow: hidden;
   color: var(--text-soft);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.run-row-result {
-  font-size: 0.76rem;
-  white-space: nowrap;
-}
-
-.run-row[data-status='FAILED'] .run-row-result {
-  color: var(--high);
-}
-
 .run-row code {
-  grid-column: 1 / 3;
-  color: var(--text-soft);
-  font-size: 0.7rem;
+  justify-self: end;
+  color: var(--beam);
+  font-size: 0.68rem;
 }
 
 .run-row time {
   grid-column: 1 / -1;
-  color: var(--text-soft);
-  font-size: 0.72rem;
+  color: var(--text-faint);
+  font-size: 0.7rem;
 }
 
 .run-row small {
   grid-column: 1 / -1;
   color: var(--text-faint);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
 }
 
 .run-row em {
@@ -195,73 +205,270 @@
   font-style: normal;
 }
 
+.rw-list > footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-top: auto;
+  padding: 6px 6px 0;
+}
+
 .runs-more {
-  align-self: start;
-  padding: 6px;
+  padding: 2px 0;
   border: 0;
   background: transparent;
-  font-size: 0.76rem;
+  color: var(--text-soft);
+  font-size: 0.75rem;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-/* --- Bulgular ------------------------------------------------------------------ */
+.rw-list > footer .ds-link {
+  margin-left: auto;
+}
+
+/* --- Bulgu inceleyici -------------------------------------------------------------- */
+
+.rw-stage {
+  display: flex;
+  flex-direction: column;
+}
+
+/* secili bulgunun derecesi yuzeye cok kisik bir isik verir */
+.rw-stage::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 55%;
+  height: 160px;
+  border-radius: 0 var(--radius-panel) 0 0;
+  background: radial-gradient(
+    ellipse at 100% 0%,
+    color-mix(in oklab, var(--severity, var(--blue)) 15%, transparent),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.rw-stage > * {
+  position: relative;
+  z-index: 1;
+}
+
+.rw-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 14px 8px 16px;
+}
+
+.rw-head h3 {
+  font-size: 0.92rem;
+}
+
+.rw-head p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  margin-top: 1px;
+  color: var(--text-soft);
+  font-size: 0.74rem;
+}
+
+.rw-head p b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.rw-head p code {
+  color: var(--beam);
+  font-size: 0.7rem;
+}
+
+.rw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rw-actions .ds-btn,
+.rw-actions .planned-action {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 0.76rem;
+}
+
+.rw-tabs {
+  display: flex;
+  min-width: 0;
+  padding: 0 8px;
+  overflow-x: auto;
+  border-block: 1px solid var(--hair);
+  background: rgb(3 9 15 / 0.45);
+  scrollbar-width: none;
+}
+
+.rw-tabs button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 0.79rem;
+  white-space: nowrap;
+}
+
+.rw-tabs button:hover {
+  color: var(--text);
+}
+
+.rw-tabs button:focus-visible {
+  outline-offset: -3px;
+}
+
+.rw-tabs button[aria-selected='true'] {
+  color: var(--text);
+}
+
+.rw-tabs button[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  right: 10px;
+  bottom: 0;
+  left: 10px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--blue), #cfeaff);
+  animation: tab-in 220ms var(--ease) both;
+}
+
+@keyframes tab-in {
+  from {
+    scale: 0.3 1;
+  }
+}
+
+.rw-tabs button[data-planned]::before {
+  content: '';
+  order: 2;
+  width: 6px;
+  height: 6px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.rw-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--raised);
+  font-size: 0.68rem;
+  text-align: center;
+}
+
+.rw-warning {
+  margin: 10px 14px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--high);
+  border-radius: 10px;
+  font-size: 0.8rem;
+}
+
+.rw-grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 208px minmax(0, 1fr);
+}
+
+/* --- Bulgu listesi ------------------------------------------------------------------ */
+
+.findings {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 10px 8px;
+  border-right: 1px solid var(--hair);
+}
+
+.findings-scope {
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--hair);
+  border-radius: 9px;
+  background: var(--surface-sunk);
+  color: var(--text);
+  font: 400 0.76rem var(--font-body);
+}
 
 .findings-filter {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
 }
 
 .findings-filter button,
 .findings-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 11px;
+  gap: 5px;
+  height: 25px;
+  padding: 0 9px;
   border: 1px solid var(--hair);
   border-radius: 999px;
   background: transparent;
-  font-size: 0.74rem;
+  color: var(--text);
+  font-size: 0.71rem;
 }
 
 .findings-filter button[aria-pressed='true'] {
-  border-color: var(--text);
-  background: rgb(255 255 255 / 0.1);
+  border-color: rgb(220 240 255 / 0.6);
+  background: var(--raised);
 }
 
 .findings-chip {
   align-self: start;
-  background: rgb(150 205 245 / 0.14);
+  background: var(--raised);
 }
 
 .findings-chip svg {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
 }
 
 .findings ul {
   display: grid;
-  gap: 4px;
+  gap: 3px;
   animation: pane-in 220ms var(--ease) both;
 }
 
 @keyframes pane-in {
   from {
     opacity: 0;
-    translate: 0 6px;
+    translate: 0 5px;
   }
 }
 
 .finding-row {
   display: grid;
-  gap: 5px;
+  gap: 2px;
   width: 100%;
-  padding: 11px 12px 11px 14px;
+  padding: 8px 10px 8px 12px;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: 11px;
   background: transparent;
+  color: var(--text);
   text-align: left;
   transition:
     background-color var(--fast) var(--ease),
@@ -269,444 +476,358 @@
 }
 
 .finding-row:hover {
-  background: rgb(255 255 255 / 0.045);
+  background: rgb(132 188 232 / 0.06);
 }
 
 .finding-row[aria-current] {
-  border-color: color-mix(in oklab, var(--severity) 40%, transparent);
-  background: color-mix(in oklab, var(--severity) 11%, transparent);
-  box-shadow: inset 3px 0 0 var(--severity);
+  border-color: color-mix(in oklab, var(--severity) 36%, transparent);
+  background: linear-gradient(
+    100deg,
+    color-mix(in oklab, var(--severity) 18%, transparent),
+    color-mix(in oklab, var(--severity) 5%, transparent)
+  );
 }
 
 .finding-row-rank {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 7px;
-  color: var(--text-soft);
-  font-size: 0.72rem;
+  gap: 6px;
+  font-size: 0.68rem;
 }
 
 .finding-row-rank b {
-  color: var(--severity);
-  font-weight: 600;
+  color: color-mix(in oklab, var(--severity), white 14%);
+  font-weight: 500;
 }
 
 .finding-row-rank em {
   margin-left: auto;
+  color: var(--text-faint);
   font-style: normal;
 }
 
 .finding-row-title {
-  display: -webkit-box;
-  overflow: hidden;
-  font-size: 0.85rem;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  font-size: 0.83rem;
+  font-weight: 500;
+  line-height: 1.35;
 }
 
 .finding-row code {
   color: var(--text-faint);
-  font-size: 0.68rem;
+  font-size: 0.67rem;
 }
 
 .findings-empty {
-  padding: 8px 6px;
+  padding: 6px;
   color: var(--text-soft);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
 }
 
 .findings-loading {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 
 .findings-loading .skeleton {
-  height: 88px;
+  height: 62px;
 }
 
-/* --- Calisma alani -------------------------------------------------------------- */
+/* --- Secili bulgu --------------------------------------------------------------------- */
 
-.stage-pane {
-  display: flex;
-  flex-direction: column;
+.rw-body {
   min-width: 0;
-  padding: 16px 22px 22px;
-}
-
-.stage-context {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 18px;
-}
-
-.stage-context p {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-  font-size: 0.84rem;
-}
-
-.stage-context b {
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-
-.stage-context code {
-  color: var(--beam);
-  font-size: 0.76rem;
-}
-
-.stage-context-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.stage-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  color: var(--text);
-  font-size: 0.82rem;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.stage-link:hover {
-  background: rgb(255 255 255 / 0.08);
-}
-
-.stage-link[data-primary] {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--ground);
-  font-weight: 500;
-}
-
-.stage-link svg {
-  width: 14px;
-  height: 14px;
-}
-
-.stage-warning {
-  margin-top: 10px;
-  padding: 8px 12px;
-  border: 1px solid var(--high);
-  border-radius: 10px;
-  font-size: 0.82rem;
-}
-
-.stage-bar {
-  display: flex;
-  flex-wrap: wrap-reverse;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 4px 16px;
-  margin-top: 12px;
-  border-bottom: 1px solid var(--hair);
-}
-
-.stage-tabs {
-  display: flex;
-  min-width: 0;
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.stage-tabs button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 40px;
-  padding: 0 14px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--text-soft);
-  font-size: 0.82rem;
-  white-space: nowrap;
-  position: relative;
-}
-
-.stage-tabs button:hover {
-  color: var(--text);
-}
-
-.stage-tabs button:focus-visible {
-  outline-offset: -3px;
-}
-
-.stage-tabs button[aria-selected='true'] {
-  border-bottom-color: var(--text);
-  color: var(--text);
-}
-
-.stage-tabs button[data-planned]::after {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-}
-
-.stage-steps {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
-  padding-bottom: 5px;
-  color: var(--text-soft);
-  font-size: 0.76rem;
-}
-
-.stage-steps span {
-  margin-right: 6px;
-  font-variant-numeric: tabular-nums;
-}
-
-.stage-steps button {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 1px solid var(--hair);
-  border-radius: 9px;
-  background: transparent;
-}
-
-.stage-steps button:enabled:hover {
-  background: rgb(255 255 255 / 0.09);
-}
-
-.stage-steps button:disabled {
-  opacity: 0.35;
-}
-
-.stage-steps svg {
-  width: 15px;
-  height: 15px;
-}
-
-.stage-body {
-  padding-top: 16px;
+  padding: 11px 16px 14px;
   animation: pane-in 220ms var(--ease) both;
 }
 
 .finding-detail {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 9px;
+}
+
+.finding-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+}
+
+.finding-heading h4 {
+  font-size: 1.12rem;
+  letter-spacing: -0.018em;
 }
 
 .finding-heading p {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   color: var(--text-soft);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
+}
+
+.rw-body .finding-heading {
+  --severity: var(--low);
+}
+
+.rw-stage[data-severity='critical'] .finding-heading {
+  --severity: var(--critical);
+}
+
+.rw-stage[data-severity='high'] .finding-heading {
+  --severity: var(--high);
+}
+
+.rw-stage[data-severity='medium'] .finding-heading {
+  --severity: var(--medium);
 }
 
 .finding-heading p b {
   color: var(--severity);
-}
-
-.finding-heading {
-  --severity: var(--low);
-}
-
-.stage-pane .finding-heading b {
-  font-weight: 600;
-}
-
-.finding-heading h3 {
-  max-width: 62ch;
-  margin-top: 6px;
-  font-size: 1.22rem;
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: -0.015em;
-}
-
-.finding-explain {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 236px;
-  gap: 14px;
-  align-items: start;
-}
-
-.finding-explain section {
-  padding: 16px 18px;
-  border: 1px solid var(--hair);
-  border-radius: 14px;
-  background: linear-gradient(165deg, rgb(2 151 222 / 0.1), rgb(255 255 255 / 0.02) 60%);
-}
-
-.finding-explain h4 {
-  margin: 0;
-  font-size: 0.82rem;
   font-weight: 500;
 }
 
-.finding-explain section p {
-  max-width: 70ch;
-  margin-top: 8px;
-  color: #d6e2ea;
-  font-size: 0.9rem;
-  line-height: 1.68;
+/* calisma alaninda editor daha siki; sorun satiri basliktaki bilgiyi tekrar ederdi */
+.inspector .editor {
+  border-radius: 12px;
 }
 
-.finding-explain dl {
-  margin: 0;
+.inspector .editor figcaption {
+  padding-block: 4px;
 }
 
-.finding-explain dl > div {
+.inspector .editor pre {
+  padding: 7px 0;
+  font-size: 0.79rem;
+  line-height: 1.75;
+}
+
+.inspector .editor-problem {
+  display: none;
+}
+
+.inspector .editor-status {
+  padding-block: 5px;
+  font-size: 0.69rem;
+}
+
+.finding-explain h5 {
+  color: var(--text-soft);
+  font-size: 0.75rem;
+}
+
+.finding-lede {
+  max-width: 78ch;
+  margin-top: 3px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.finding-why {
+  max-width: 78ch;
+  margin-top: 3px;
+  color: #c9d8e3;
+  font-size: 0.83rem;
+  line-height: 1.55;
+}
+
+.finding-why[data-clamped] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.finding-explain button {
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--beam);
+  font-size: 0.76rem;
+}
+
+.finding-foot {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px 12px;
-  padding: 8px 0;
-  border-top: 1px solid var(--hair);
-  font-size: 0.78rem;
+  align-items: center;
+  gap: 8px 10px;
 }
 
-.finding-explain dt {
+.finding-foot .planned-action {
+  height: 34px;
+}
+
+.finding-confidence {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  justify-content: end;
+  gap: 0 6px;
+  margin-left: auto;
   color: var(--text-soft);
-}
-
-.finding-explain dd {
-  margin: 0;
-  font-family: var(--font-code);
   font-size: 0.74rem;
   text-align: right;
-  overflow-wrap: anywhere;
 }
 
-.finding-explain dl > .finding-confidence {
-  display: grid;
-  padding-top: 0;
-  border-top: 0;
-}
-
-.finding-explain .finding-confidence dd {
-  font-family: var(--font-body);
-  font-size: 1.9rem;
-  font-weight: 300;
-  letter-spacing: -0.03em;
-  text-align: left;
-}
-
-.finding-confidence dd span {
-  display: block;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: rgb(255 255 255 / 0.12);
-}
-
-.finding-confidence dd i {
-  display: block;
-  height: 100%;
-  background: var(--beam);
-  transform-origin: left;
-  animation: line-grow 520ms var(--ease) both;
-}
-
-@keyframes line-grow {
-  from {
-    scale: 0 1;
-  }
+.finding-confidence b {
+  color: var(--text);
+  font-weight: 500;
 }
 
 .finding-confidence small {
-  display: block;
-  margin-top: 6px;
+  grid-column: 1 / -1;
   color: var(--text-faint);
-  font-size: 0.72rem;
-  font-weight: 400;
-  letter-spacing: 0;
+  font-size: 0.68rem;
 }
 
-.stage-outcome {
+.rw-outcome {
   display: grid;
   align-content: center;
   justify-items: start;
-  flex: 1;
   gap: 8px;
   max-width: 62ch;
-  padding: 24px 0;
+  min-height: 100%;
+  padding: 18px 0;
 }
 
-.stage-outcome h3 {
-  font-size: 1.2rem;
-  font-weight: 500;
+.rw-outcome h4 {
+  font-size: 1.1rem;
 }
 
-.stage-outcome p {
+.rw-outcome p {
   color: var(--text-soft);
+  font-size: 0.86rem;
 }
 
-.stage-outcome .skeleton {
+.rw-outcome .skeleton {
   width: 100%;
-  height: 320px;
+  height: 260px;
 }
 
-/* --- Olculer --------------------------------------------------------------------- */
+/* --- Olculer ------------------------------------------------------------------------- */
 
-@container inspector (max-width: 1200px) {
+/* orta genislikte baslik tek satirda kalsin */
+@container inspector (max-width: 1060px) {
+  .rw-grid {
+    grid-template-columns: 184px minmax(0, 1fr);
+  }
+
+  .rw-comment span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .rw-actions .rw-comment {
+    width: 30px;
+    padding: 0;
+  }
+}
+
+@container inspector (max-width: 860px) {
   .inspector-frame {
-    grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.2fr);
+    grid-template-columns: 192px minmax(0, 1fr);
   }
 
-  .findings {
-    border-right: 0;
+  .rw-list {
+    padding-inline: 8px;
   }
 
-  .stage-pane {
-    grid-column: 1 / -1;
-    border-top: 1px solid var(--hair);
+  .rw-list .ds-seg button {
+    padding: 0 6px;
+  }
+
+  .rw-grid {
+    grid-template-columns: 156px minmax(0, 1fr);
+  }
+
+  .rw-body {
+    padding-inline: 12px;
+  }
+
+  .finding-confidence {
+    justify-content: start;
+    margin-left: 0;
+    text-align: left;
   }
 }
 
-@container inspector (max-width: 760px) {
-  .finding-explain {
+@container inspector (max-width: 680px) {
+  .inspector-frame {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* inceleme listesi yatay seride doner */
+  .rw-list > header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .rw-list ul {
+    grid-auto-flow: column;
+    grid-auto-columns: 214px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
 }
 
-@container inspector (max-width: 620px) {
-  .inspector-frame {
+@container inspector (max-width: 560px) {
+  .rw-list > header {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .runs,
+  .rw-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .findings {
     border-right: 0;
     border-bottom: 1px solid var(--hair);
   }
 
-  /* dar ekranda analizler yatay seritte */
-  .runs ul {
-    grid-auto-flow: column;
-    grid-auto-columns: 200px;
-    overflow-x: auto;
-    padding-bottom: 4px;
+  .rw-body {
+    padding-inline: 12px;
   }
 
-  .stage-pane {
-    border-top: 0;
-    padding-inline: 14px;
+  .finding-confidence {
+    justify-content: start;
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .inspector-head .inspector-keys {
+    display: none;
+  }
+}
+
+.inspector .editor {
+  container: editor / inline-size;
+}
+
+@container editor (max-width: 600px) {
+  .editor-actions button,
+  .editor-actions a {
+    gap: 0;
+    width: 30px;
+    justify-content: center;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .inspector .editor figcaption {
+    flex-wrap: nowrap;
+  }
+}
+
+/* cok dar editorde isaretler dosya yolunun altina iner */
+@container editor (max-width: 340px) {
+  .inspector .editor figcaption {
+    flex-wrap: wrap;
   }
 }
