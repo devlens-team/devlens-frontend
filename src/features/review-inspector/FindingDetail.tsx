@@ -1,26 +1,23 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { formatLines } from '@/features/analyses/format'
 import { SeverityMark } from '@/features/analyses/marks'
 import { categoryName } from '@/features/analyses/metrics'
 import { SEVERITY_LABEL } from '@/features/analyses/severity'
-import { CAPABILITIES } from '@/features/capabilities'
 import CodeEvidence from '@/features/code/CodeEvidence'
-import PlannedAction from '@/features/repair/PlannedAction'
 import Hint from '@/features/shell/Hint'
 import type { AnalysisDetail, Finding } from '@/types/api'
 
 /** Bu uzunlugu asan aciklama once kisaltilmis gosterilir. */
 const SHORT = 190
 
-/** Secili bulgu: kategori, kanit, aciklama ve sonraki adim. */
+/** Secili bulgu: kategori, kanit ve aciklama. */
 export default function FindingDetail({ finding, run }: { finding: Finding; run: AnalysisDetail }) {
   const [open, setOpen] = useState(false)
   const long = finding.explanation.length > SHORT
 
   return (
     <div className="finding-detail">
-      <div className="finding-heading">
+      <div className="finding-heading" data-severity={finding.severity}>
         <h4>{categoryName(finding.category)}</h4>
         <p>
           <SeverityMark severity={finding.severity} />
@@ -28,6 +25,12 @@ export default function FindingDetail({ finding, run }: { finding: Finding; run:
           <span>
             PR #{run.prNumber}, {formatLines(finding.lineStart, finding.lineEnd)}
           </span>
+        </p>
+        <p className="finding-confidence">
+          Model confidence <b>{Math.round(finding.confidence * 100)}%</b>
+          <Hint about="confidence">
+            The model&apos;s own estimate of this finding. It is not a measured accuracy.
+          </Hint>
         </p>
       </div>
 
@@ -48,20 +51,6 @@ export default function FindingDetail({ finding, run }: { finding: Finding; run:
           </button>
         )}
       </section>
-
-      <div className="finding-foot">
-        <Link className="ds-btn" data-primary to={`/app/analyses/${run.id}?finding=${finding.id}`}>
-          Inspect full finding
-        </Link>
-        <PlannedAction label="Generate patch" available={CAPABILITIES.patch} />
-        <p className="finding-confidence">
-          Model confidence <b>{Math.round(finding.confidence * 100)}%</b>
-          <Hint about="confidence">
-            The model's own estimate of this finding. It is not a measured accuracy.
-          </Hint>
-          <small>Self-reported, not measured accuracy</small>
-        </p>
-      </div>
     </div>
   )
 }

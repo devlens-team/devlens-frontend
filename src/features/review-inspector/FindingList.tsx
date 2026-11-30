@@ -3,6 +3,7 @@ import { CrossIcon } from '@/components/icons'
 import { SeverityMark } from '@/features/analyses/marks'
 import { categoryName, countBySeverity } from '@/features/analyses/metrics'
 import { SEVERITIES, SEVERITY_LABEL } from '@/features/analyses/severity'
+import FindingRow from '@/features/review-inspector/FindingRow'
 import type { InspectorParams, Selection } from '@/features/review-inspector/selection'
 
 /** Once bu kadar bulgu listelenir. */
@@ -25,21 +26,26 @@ export default function FindingList({ params, selection, pending, failed }: Prop
 
   return (
     <div className="findings">
-      <select
-        className="findings-scope"
-        aria-label="Which findings to list"
-        value={params.across ? 'latest' : 'run'}
-        onChange={(event) =>
-          params.update(
-            event.target.value === 'latest'
-              ? { scope: 'latest', finding: current?.finding.id }
-              : { scope: null, run: run?.id, finding: null },
-          )
-        }
-      >
-        <option value="run">This review</option>
-        <option value="latest">All latest reviews</option>
-      </select>
+      <header className="rw-bar">
+        <h3>
+          Findings <span>{reading ? '' : pool.length}</span>
+        </h3>
+        <select
+          className="findings-scope"
+          aria-label="Which findings to list"
+          value={params.across ? 'latest' : 'run'}
+          onChange={(event) =>
+            params.update(
+              event.target.value === 'latest'
+                ? { scope: 'latest', finding: current?.finding.id }
+                : { scope: null, run: run?.id, finding: null },
+            )
+          }
+        >
+          <option value="run">This review</option>
+          <option value="latest">All latest reviews</option>
+        </select>
+      </header>
 
       {pool.length > 1 && (
         <div className="findings-filter" role="group" aria-label="Filter by severity">
@@ -87,25 +93,12 @@ export default function FindingList({ params, selection, pending, failed }: Prop
           <ul key={`${run?.id}-${params.across}-${params.severity}-${params.category}`}>
             {visible.map(({ finding, run: owner }) => (
               <li key={finding.id}>
-                <button
-                  type="button"
-                  className="finding-row"
-                  data-severity={finding.severity}
-                  aria-current={finding.id === current?.finding.id || undefined}
-                  // Tam baslik uzerine gelince; secilince saginda okunur.
-                  title={finding.title}
-                  onClick={() => params.update({ finding: finding.id, run: owner.id })}
-                >
-                  <span className="finding-row-rank">
-                    <SeverityMark severity={finding.severity} />
-                    <b>{SEVERITY_LABEL[finding.severity]}</b>
-                    {params.across && <em>PR #{owner.prNumber}</em>}
-                  </span>
-                  <span className="finding-row-title">{categoryName(finding.category)}</span>
-                  <code>
-                    {finding.file.slice(finding.file.lastIndexOf('/') + 1)}:{finding.lineStart}
-                  </code>
-                </button>
+                <FindingRow
+                  finding={finding}
+                  current={finding.id === current?.finding.id}
+                  prNumber={params.across ? owner.prNumber : undefined}
+                  onSelect={() => params.update({ finding: finding.id, run: owner.id })}
+                />
               </li>
             ))}
           </ul>

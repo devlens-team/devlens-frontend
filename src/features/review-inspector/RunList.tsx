@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatDate, shortSha } from '@/features/analyses/format'
+import { RunState } from '@/features/analyses/marks'
 import { plural } from '@/features/overview/model'
 import type { Overview } from '@/features/overview/useOverview'
 import Hint from '@/features/shell/Hint'
@@ -37,13 +38,14 @@ export default function RunList({ overview, repo, selectedId, onSelect }: Props)
   const shown = all ? rows : rows.slice(0, Math.max(first, selectedAt + 1))
 
   return (
-    <div className="rw-list ds-panel">
-      <header>
+    <div className="rw-list">
+      <header className="rw-bar">
         <h3>
           Recent reviews
           <Hint about="review status">
-            Completed means the analysis finished. Clean means it finished and reported no findings.
-            Neither proves the code is safe.
+            Latest shows the newest result of each pull request; History shows every run. Completed
+            means the analysis finished, clean means it reported no findings. Neither proves the
+            code is safe.
           </Hint>
         </h3>
         <div className="ds-seg" role="group" aria-label="Which reviews to list">
@@ -55,7 +57,7 @@ export default function RunList({ overview, repo, selectedId, onSelect }: Props)
               setAll(false)
             }}
           >
-            Latest per PR
+            Latest
           </button>
           <button
             type="button"
@@ -82,9 +84,14 @@ export default function RunList({ overview, repo, selectedId, onSelect }: Props)
             >
               <b>PR #{run.prNumber}</b>
               <Result run={run} />
-              <span className="run-row-repo">{repoName(run.repo)}</span>
-              <code>{shortSha(run.headSha)}</code>
-              <time dateTime={run.createdAt}>{formatDate(run.createdAt)}</time>
+              <span className="run-row-repo">
+                <span>{repoName(run.repo)}</span>
+                <code>{shortSha(run.headSha)}</code>
+              </span>
+              <span className="run-row-state">
+                <RunState status={run.status} />
+                <time dateTime={run.createdAt}>{formatDate(run.createdAt)}</time>
+              </span>
               {mode === 'latest' && (
                 <small>
                   {newerFailed ? (
@@ -115,14 +122,14 @@ export default function RunList({ overview, repo, selectedId, onSelect }: Props)
   )
 }
 
-/** Analizin sonucu sozle: basarisiz, temiz ya da bulgu sayisi. */
+/** Analizin sonucu sozle: sonuc yok, temiz ya da bulgu sayisi. Durum alt satirda yazar. */
 function Result({ run }: { run: AnalysisSummary }) {
   const state =
     run.status === 'FAILED' ? 'failed' : run.findingCount === 0 ? 'clean' : ('findings' as const)
   return (
     <span className="run-row-result" data-result={state}>
       {state === 'failed'
-        ? 'Failed'
+        ? 'No result'
         : state === 'clean'
           ? 'Clean'
           : plural(run.findingCount, 'finding')}

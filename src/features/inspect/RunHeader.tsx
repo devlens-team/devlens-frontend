@@ -1,68 +1,59 @@
-import { Link } from 'react-router-dom'
-import { ArrowLeftIcon, ExternalIcon } from '@/components/icons'
-import { formatDate, shortSha } from '@/features/analyses/format'
-import { RunState, RunTrace } from '@/features/analyses/marks'
+import { ExternalIcon } from '@/components/icons'
+import { formatDate, formatSeconds, shortSha } from '@/features/analyses/format'
+import { RunState } from '@/features/analyses/marks'
+import { plural } from '@/features/overview/model'
 import { githubRepoUrl } from '@/features/workspace/workspace'
 import type { AnalysisDetail, AnalysisSummary } from '@/types/api'
 
 interface Props {
   analysis: AnalysisDetail
-  /** Ayni PR'in listede bilinen analizleri, eskiden yeniye. */
+  /** Ayni PR'in listede bilinen analizleri, yeniden eskiye. */
   siblings: AnalysisSummary[]
 }
 
-/** Inceleme baglami: hangi PR, hangi analiz, diger analizler ve GitHub. */
+/** Inceleme baglami: hangi PR, hangi commit, sonuc ve GitHub. */
 export default function RunHeader({ analysis, siblings }: Props) {
   const repoUrl = githubRepoUrl(analysis.repo)
   // Yalnizca GitHub adresine baglanti verilir.
   const reviewUrl = analysis.reviewUrl?.startsWith('https://github.com/')
     ? analysis.reviewUrl
     : null
-  const position = siblings.findIndex((run) => run.id === analysis.id)
+  const index = siblings.findIndex((run) => run.id === analysis.id)
   const links = [
-    reviewUrl && { href: reviewUrl, label: 'Review comment', primary: true },
+    reviewUrl && { href: reviewUrl, label: 'Review comment' },
     repoUrl && { href: `${repoUrl}/pull/${analysis.prNumber}`, label: 'Pull request' },
     repoUrl && { href: `${repoUrl}/commit/${analysis.headSha}`, label: 'Commit' },
-  ].filter(Boolean) as { href: string; label: string; primary?: boolean }[]
+  ].filter(Boolean) as { href: string; label: string }[]
 
   return (
-    <header className="run-head deck">
-      <Link className="action" data-quiet data-icon to="/app/analyses" title="All reviews">
-        <ArrowLeftIcon />
-        <span className="visually-hidden">All reviews</span>
-      </Link>
-
-      <div className="run-identity">
-        <h1>
-          <span className="visually-hidden">{analysis.repo} pull request </span>#{analysis.prNumber}
-        </h1>
-        <p>
-          <b>{analysis.repo}</b>
-          <span>
-            <code title={analysis.headSha}>{shortSha(analysis.headSha)}</code>
-            <RunState status={analysis.status} />
-            <time dateTime={analysis.createdAt}>{formatDate(analysis.createdAt)}</time>
-          </span>
+    <header className="detail-head">
+      <div>
+        <h1>Pull request #{analysis.prNumber}</h1>
+        <p className="detail-source">
+          <span>{analysis.repo}</span>
+          <code title={analysis.headSha}>{shortSha(analysis.headSha)}</code>
+        </p>
+        <p className="detail-facts">
+          <RunState status={analysis.status} />
+          {analysis.status === 'COMPLETED' && (
+            <span>{plural(analysis.findings.length, 'finding')}</span>
+          )}
+          {analysis.latencyMs !== null && <span>{formatSeconds(analysis.latencyMs / 1000)}</span>}
+          <time dateTime={analysis.createdAt}>{formatDate(analysis.createdAt)}</time>
+          {siblings.length > 1 && index >= 0 && (
+            <span>
+              Run {siblings.length - index} of {siblings.length}
+            </span>
+          )}
         </p>
       </div>
 
-      {siblings.length > 1 && position >= 0 && (
-        <nav className="run-switch" aria-label="Analysis runs of this pull request">
-          <span>
-            Run {position + 1} of {siblings.length}
-          </span>
-          <RunTrace runs={siblings} currentId={analysis.id} linked />
-        </nav>
-      )}
-
       {links.length > 0 && (
-        <div className="run-links">
-          <span>GitHub</span>
+        <nav className="detail-links" aria-label="Open on GitHub">
           {links.map((link) => (
             <a
               key={link.label}
-              className="action"
-              data-primary={link.primary || undefined}
+              className="ds-btn"
               href={link.href}
               target="_blank"
               rel="noreferrer"
@@ -72,7 +63,7 @@ export default function RunHeader({ analysis, siblings }: Props) {
               <span className="visually-hidden">(opens GitHub in a new tab)</span>
             </a>
           ))}
-        </div>
+        </nav>
       )}
     </header>
   )

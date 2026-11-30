@@ -1,8 +1,11 @@
 import { useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import { ChevronIcon } from '@/components/icons'
 import type { Overview } from '@/features/overview/useOverview'
 import InspectorStage from '@/features/review-inspector/InspectorStage'
 import RunList from '@/features/review-inspector/RunList'
 import type { InspectorParams, Selection } from '@/features/review-inspector/selection'
+import '@/styles/workbench.css'
 import '@/styles/review-inspector.css'
 
 interface Props {
@@ -37,12 +40,17 @@ export default function ReviewInspector({ overview, params, selection }: Props) 
         <h2 id="inspector-title" tabIndex={-1}>
           Review workspace
         </h2>
-        <p>Select a review and inspect its findings.</p>
         <p className="inspector-keys">
           <kbd className="kbd">J</kbd> <kbd className="kbd">K</kbd> move between findings
         </p>
+        {run && (
+          <Link className="inspector-open" to={`/app/analyses/${run.id}`}>
+            Open full review
+            <ChevronIcon />
+          </Link>
+        )}
       </header>
-      <div className="inspector-frame">
+      <div className="inspector-frame ds-panel">
         <RunList
           overview={overview}
           repo={params.repo}

@@ -1,19 +1,19 @@
 /*
- * Overview: baslik, tek yuzeyde temel olculer, altta ikincil veriler.
- * Ortam gorseli yalnizca bulgu alaninda durur.
+ * Overview: baslik, zemin uzerinde olculer, etkinlik ile bulgu gostergesi yan yana, calisma
+ * alani ve ikincil veriler. Bolumler kutuyla degil bosluk ve ince cizgiyle ayrilir.
  */
 
 .ov {
   container: ov / inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
 }
 
 .ov h1,
 .ov h2,
 .ov h3,
 .ov h4 {
+  margin: 0;
   font-family: var(--font-body);
   font-weight: 500;
 }
@@ -27,6 +27,14 @@
   list-style: none;
 }
 
+.ov h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-title);
+  letter-spacing: -0.008em;
+}
+
 /* --- Baslik -------------------------------------------------------------------- */
 
 .ov-head {
@@ -35,542 +43,151 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 6px 24px;
+  padding-bottom: 14px;
 }
 
-.ov-head h1 {
-  font-size: 1.65rem;
-  line-height: 1.15;
-  letter-spacing: -0.032em;
+.ov .ov-head h1 {
+  font-size: var(--fs-page);
+  line-height: 1.2;
+  letter-spacing: -0.028em;
 }
 
 .ov-head p {
   color: var(--text-soft);
-  font-size: 0.84rem;
+  font-size: var(--fs-ui);
+  line-height: 1.5;
 }
 
 .ov-head .ov-context {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
+  gap: 4px 16px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
 }
 
 .ov-context b {
-  padding: 3px 11px;
-  border: 1px solid var(--hair);
-  border-radius: 999px;
   color: var(--text);
-  font-size: 0.78rem;
   font-weight: 400;
 }
 
-/* --- Olcu yuzeyi ---------------------------------------------------------------- */
+/* --- Olculer: zemin uzerinde, ince cizgilerle ------------------------------------- */
 
-.metrics {
+.figures {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-bottom: 14px;
 }
 
-.metric {
+.figure {
   position: relative;
-  display: flex;
-  flex-direction: column;
   min-width: 0;
-  padding: 13px 18px 12px;
+  padding: 0 24px;
 }
 
-.metric + .metric::before {
+.figure:first-child {
+  padding-left: 0;
+}
+
+/* ayiricilar uclarda soner */
+.figure + .figure::before {
   content: '';
   position: absolute;
-  top: 14px;
-  bottom: 14px;
-  left: 0;
+  inset: 0 auto 0 0;
   width: 1px;
-  background: linear-gradient(transparent, var(--hair-strong) 30%, var(--hair) 70%, transparent);
+  background: linear-gradient(transparent, var(--hair-strong) 35%, var(--hair) 75%, transparent);
 }
 
-.metric h2 {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #c3d4e0;
-  font-size: 0.78rem;
+.ov .figure h2 {
+  color: var(--text-soft);
+  font-size: var(--fs-ui);
   font-weight: 400;
-  letter-spacing: 0;
 }
 
-.metric-value {
+.figure-value {
   display: flex;
   align-items: baseline;
   gap: 2px;
-  margin-top: 3px;
-  font-size: 2.35rem;
+  margin-top: 2px;
+  font-size: var(--fs-metric);
   font-weight: 300;
-  line-height: 1.1;
-  letter-spacing: -0.045em;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 
-.metric-value small {
+.figure-value small {
   color: var(--text-soft);
-  font-size: 1.2rem;
-  letter-spacing: -0.02em;
-}
-
-.metric-note {
-  color: var(--text-soft);
-  font-size: 0.76rem;
-}
-
-.metric-key {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 4px;
-  color: var(--text-faint);
-  font-size: 0.7rem;
-}
-
-/* bulgu alani: landing page'in isigi ve cam yapraklari, yalnizca burada */
-.metric-findings {
-  isolation: isolate;
-  border-radius: var(--radius-panel) 0 0 var(--radius-panel);
-}
-
-.metric-findings > img {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 80% 45%;
-  mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.35), black 62%, rgb(0 0 0 / 0.75));
-  border-radius: inherit;
-}
-
-/* metnin arkasi sakin kalir */
-.metric-findings::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background:
-    linear-gradient(90deg, rgb(7 16 26 / 0.72), rgb(7 16 26 / 0.34) 55%, transparent 78%),
-    linear-gradient(transparent 52%, rgb(7 16 26 / 0.66));
-  border-radius: inherit;
-}
-
-.metric-findings h2 {
-  color: var(--text);
-}
-
-.metric-findings .metric-value {
-  gap: 10px;
-  font-size: 2.9rem;
-}
-
-.metric-findings .metric-value span {
-  color: #dbe7ef;
-  font-size: 0.82rem;
+  font-size: 1.25rem;
   font-weight: 400;
-  letter-spacing: 0;
+  letter-spacing: -0.01em;
 }
 
-.metric-findings .metric-foot {
-  margin-top: 5px;
-  color: #c3d4e0;
-  font-size: 0.71rem;
-}
-
-.metric-empty {
-  margin-top: 8px;
-  font-size: 0.8rem;
-}
-
-/* her bulgu bir cam parca; derece gruplari kendi sayisi kadar genisler */
-.severity-track {
-  display: flex;
-  gap: 8px;
-  max-width: 360px;
-  margin-top: 6px;
-}
-
-.severity-track button {
-  display: grid;
-  gap: 5px;
-  min-width: 0;
-  flex-basis: 0;
-  padding: 2px 0;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font: 400 0.73rem var(--font-body);
-  text-align: left;
-  cursor: pointer;
-}
-
-.severity-track i {
-  display: flex;
-  gap: 3px;
-  height: 9px;
-}
-
-.severity-track b {
-  flex: 1;
-  border-radius: 3px;
-  background: linear-gradient(color-mix(in oklab, var(--severity), white 38%), var(--severity) 62%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
-  transform-origin: left;
-  transition: filter var(--fast) var(--ease);
-  animation: piece-in 420ms var(--ease) both;
-}
-
-@keyframes piece-in {
-  from {
-    scale: 0.3 1;
-    opacity: 0;
-  }
-}
-
-.severity-track button:hover b {
-  filter: brightness(1.18);
-}
-
-.severity-track button:hover span {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.severity-track span {
-  white-space: nowrap;
-}
-
-.ov [data-severity='critical'] {
-  --severity: var(--critical);
-}
-
-.ov [data-severity='high'] {
-  --severity: var(--high);
-}
-
-.ov [data-severity='medium'] {
-  --severity: var(--medium);
-}
-
-.ov [data-severity='low'] {
-  --severity: var(--low);
-}
-
-/* PR izleri: yuvarlak tamamlanan, kare basarisiz */
-.ov .pr-traces {
-  display: grid;
-  gap: 1px;
-  margin-top: auto;
-  padding-top: 6px;
-}
-
-.pr-traces li {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-
-.pr-traces span {
-  width: 34px;
-  flex: none;
-  color: var(--text-soft);
-  font-size: 0.7rem;
+.figure-note {
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
   font-variant-numeric: tabular-nums;
 }
 
-.pr-traces button {
-  position: relative;
+.figure-note em {
+  color: var(--warm);
+  font-style: normal;
+}
+
+/* --- Etkinlik ve bulgu dagilimi yan yana ------------------------------------------ */
+
+/* cizgiler icerik kenarlarina kadar uzanir */
+.insight {
   display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 416px);
+  margin-inline: calc(var(--page-gutter) * -1);
+  border-block: 1px solid var(--hair);
 }
 
-.pr-traces button + button::before {
-  content: '';
-  position: absolute;
-  top: 8.5px;
-  right: 13px;
-  width: 8px;
-  height: 1px;
-  background: var(--hair-strong);
-}
-
-.pr-traces button::after {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: linear-gradient(#cfeaff, #58b6ee);
-  transition: scale var(--fast) var(--ease);
-}
-
-.pr-traces button[data-status='FAILED']::after {
-  border: 1.5px solid var(--high);
-  border-radius: 2px;
-  background: transparent;
-}
-
-.pr-traces button:hover::after {
-  scale: 1.45;
-}
-
-.pr-traces-more {
-  color: var(--text-faint);
-  font-size: 0.7rem;
-}
-
-.completion-meter {
-  display: flex;
-  gap: 3px;
-  height: 9px;
-  margin-top: auto;
-}
-
-.completion-meter i {
-  flex: 1;
-  min-width: 2px;
-  border-radius: 3px;
-  background: linear-gradient(#d6edff, #4aaee9);
-}
-
-.completion-meter i[data-status='FAILED'] {
-  background: rgb(252 115 77 / 0.2);
-  box-shadow: inset 0 0 0 1px var(--high);
-}
-
-.duration-strip {
-  position: relative;
-  height: 16px;
-  margin: auto 5px 0;
-}
-
-.duration-strip::before {
-  content: '';
-  position: absolute;
-  top: 7.5px;
-  right: -5px;
-  left: -5px;
-  height: 1px;
-  background: linear-gradient(90deg, rgb(110 190 245 / 0.6), rgb(252 140 105 / 0.6));
-}
-
-.duration-strip i {
-  position: absolute;
-  top: 4px;
-  width: 8px;
-  height: 8px;
-  margin-left: -4px;
-  border: 1px solid rgb(220 240 255 / 0.8);
-  border-radius: 50%;
-  background: rgb(110 190 245 / 0.4);
-}
-
-.duration-strip b {
-  position: absolute;
-  top: 0;
-  width: 2px;
-  height: 16px;
-  margin-left: -1px;
-  border-radius: 1px;
-  background: #fff;
-}
-
-/* --- Ikincil veriler -------------------------------------------------------------- */
-
-.more {
-  margin-top: 14px;
-}
-
-.more > header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 14px;
-  margin-bottom: 8px;
-}
-
-.more > header h2 {
-  font-size: 1.05rem;
-  letter-spacing: -0.015em;
-}
-
-.more > header p,
-.more-sub {
-  color: var(--text-faint);
-  font-size: 0.74rem;
-}
-
-.more-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1fr);
-}
-
-.more-grid > section {
+.activity {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
   min-width: 0;
-  padding: 16px 20px;
+  padding: 14px 24px 10px var(--page-gutter);
 }
 
-.more-grid > section + section {
-  border-left: 1px solid var(--hair);
+.activity > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 16px;
 }
 
-.more h3 {
-  font-size: 0.84rem;
+.activity-title {
+  flex: 1;
+  min-width: 220px;
 }
 
-.more-activity header {
+.activity-title > div {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
+  gap: 2px 16px;
+  margin-top: 2px;
 }
 
-.more-activity header h3 {
-  margin-right: auto;
-}
-
-.activity-readout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 14px;
-  min-height: 20px;
+.activity-title p {
+  margin-right: 8px;
   color: var(--text-soft);
-  font-size: 0.76rem;
+  font-size: var(--fs-caption);
 }
 
-.activity-readout b {
-  color: var(--text);
-  font-weight: 500;
-}
-
-.activity-readout code {
-  font-size: 0.73rem;
-}
-
-.activity-readout [data-status='FAILED'] {
-  color: var(--high);
-}
-
-.ov .activity-bars {
-  display: grid;
-  flex: 1;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  min-height: 128px;
-}
-
-.activity-bars li {
-  display: grid;
-  grid-template-rows: 1fr 18px 15px;
-  justify-items: center;
-  min-width: 0;
-}
-
-.activity-bars button {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  padding: 0 min(4px, 12%);
-  border: 0;
-  border-bottom: 1px solid var(--hair-strong);
-  border-radius: 6px 6px 0 0;
-  background: transparent;
-  cursor: pointer;
-  transition: background-color var(--fast) var(--ease);
-}
-
-.activity-bars button:hover {
-  background: rgb(132 188 232 / 0.08);
-}
-
-.activity-bars button[aria-current] {
-  border-bottom: 2px solid var(--text);
-  background: var(--raised);
-}
-
-.activity-bars button span,
-.activity-key li::before {
-  background: rgb(150 200 240 / 0.34);
-}
-
-.activity-bars button span {
-  width: min(100%, 24px);
-  border-radius: 5px 5px 1px 1px;
-  transform-origin: bottom;
-  transition: height 320ms var(--ease);
-  animation: bar-in 420ms var(--ease) both;
-}
-
-@keyframes bar-in {
-  from {
-    scale: 1 0;
-  }
-}
-
-.activity-bars button[data-counted] span,
-.activity-key li[data-key='counted']::before {
-  background: linear-gradient(#e4f4ff, #4aaee9);
-}
-
-.activity-bars button[data-status='FAILED'] span,
-.activity-key li[data-key='failed']::before {
-  height: 11px;
-  border: 1.5px solid var(--high);
-  background: rgb(252 115 77 / 0.14);
-}
-
-.activity-bars button[data-unread] span,
-.activity-key li[data-key='unread']::before {
-  height: 36%;
-  border: 1px dashed var(--hair-strong);
-  background: transparent;
-}
-
-.activity-bars small {
-  align-self: center;
-  max-width: 100%;
-  overflow: hidden;
-  color: var(--text-soft);
-  font-size: 0.68rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.activity-bars em {
-  justify-self: start;
-  color: var(--text-faint);
-  font-size: 0.66rem;
-  font-style: normal;
-  white-space: nowrap;
-}
-
-/* cok sutunda numaralar ust uste biner; secili analiz ustteki satirda yazilidir */
-.activity-bars[data-dense] small {
-  visibility: hidden;
+.activity > header .ds-link {
+  line-height: 28px;
 }
 
 .ov .activity-key {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
+  gap: 2px 14px;
   color: var(--text-faint);
-  font-size: 0.7rem;
+  font-size: var(--fs-caption);
 }
 
 .activity-key li {
@@ -581,44 +198,485 @@
 
 .activity-key li::before {
   content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
 }
 
-.activity-key li[data-key='failed']::before,
+.activity-key li[data-key='counted']::before {
+  background: var(--blue);
+}
+
+.activity-key li[data-key='earlier']::before {
+  background: var(--data-muted);
+}
+
+.activity-key li[data-key='clean']::before {
+  height: 2px;
+  background: var(--ok);
+}
+
+.activity-key li[data-key='failed']::before {
+  border: 1px solid var(--warm);
+  rotate: 45deg;
+  scale: 0.9;
+}
+
 .activity-key li[data-key='unread']::before {
-  height: 8px;
+  border: 1px dashed var(--hair-strong);
 }
 
-.more-categories li button {
+.activity-key li[data-key='median']::before {
+  width: 12px;
+  height: 0;
+  border-top: 1px dashed var(--text-soft);
+}
+
+.plot {
+  --axis: 30px;
+  --labels: 34px;
+
+  position: relative;
+  flex: 1;
+  min-height: 128px;
+  margin-top: 4px;
+}
+
+.plot-grid {
+  position: absolute;
+  inset: 0 0 var(--labels) 0;
+}
+
+.plot-grid span {
+  position: absolute;
+  right: 0;
+  left: var(--axis);
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--hair) 0 2px, transparent 2px 6px);
+}
+
+.plot-grid span:first-child {
+  background: var(--hair-strong);
+}
+
+.plot-grid small {
+  position: absolute;
+  top: -8px;
+  right: calc(100% + 8px);
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+  line-height: 16px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.plot-grid .plot-median {
+  z-index: 1;
+  background: repeating-linear-gradient(90deg, var(--text-soft) 0 5px, transparent 5px 9px);
+  opacity: 0.6;
+}
+
+.ov .plot ol {
+  position: absolute;
+  inset: 0 0 0 var(--axis);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 5px 10px;
-  width: calc(100% + 16px);
-  margin: 0 -8px;
-  padding: 6px 8px 7px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.plot li {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 18px 16px;
+  justify-items: center;
+  min-width: 0;
+}
+
+.plot li button {
+  --bar: var(--data-muted);
+  --bar-cap: var(--data-muted-cap);
+
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
   border: 0;
-  border-radius: 9px;
   background: transparent;
-  color: var(--text);
-  font: 400 0.8rem var(--font-body);
-  text-align: left;
   cursor: pointer;
 }
 
-.more-categories li button:hover,
-.more-categories li button[aria-pressed='true'] {
-  background: var(--raised);
+.plot li button[data-counted] {
+  --bar: var(--blue);
+  --bar-cap: #9adcff;
 }
 
-.more-categories li i {
-  grid-column: 1 / -1;
-  height: 3px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #4aaee9, #d6edff);
+/* uzerine gelinen ya da secili sutunun serdigi dar serit */
+.plot li button::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: min(46px, 86%);
+  translate: -50% 0;
+  background: linear-gradient(transparent, var(--surface-active));
+  opacity: 0;
+  transition: opacity var(--fast) var(--ease);
+}
+
+.plot li button[aria-current]::before {
+  opacity: 1;
+}
+
+.plot li button[aria-current]::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  width: min(46px, 86%);
+  height: 2px;
+  translate: -50% 0;
+  background: var(--text);
+}
+
+/*
+ * Sutun, kod satirlari gibi ince cizgilerden olusur ve tepesinde dolu bir cizgi tasir.
+ * Yukseklik degeri anlatir; cizgiler tek tek sayilmaz.
+ */
+.plot li button span {
+  position: relative;
+  width: min(24px, 56%);
+  border-top: 2px solid var(--bar-cap);
+  background: repeating-linear-gradient(to top, var(--bar) 0 2px, transparent 2px 4px);
+  transform-origin: bottom;
+  transition:
+    height 360ms var(--ease),
+    filter var(--fast) var(--ease);
+  animation: bar-in 480ms var(--ease) both;
+}
+
+@keyframes bar-in {
+  from {
+    scale: 1 0;
+  }
+}
+
+.plot li button[data-mark='clean'] span {
+  height: 2px;
+  border: 0;
+  background: var(--ok);
+}
+
+.plot li button[data-mark='failed'] span {
+  width: 8px;
+  height: 8px;
+  margin-bottom: 5px;
+  border: 1px solid var(--warm);
+  background: transparent;
+  rotate: 45deg;
+  animation: none;
+}
+
+.plot li button[data-mark='unread'] span {
+  height: 26%;
+  border: 1px dashed var(--hair-strong);
+  background: transparent;
+}
+
+.plot li small {
+  align-self: end;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-soft);
+  font-size: var(--fs-caption);
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.plot li em {
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+  font-style: normal;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/* cok sutunda PR numaralari ust uste biner; numara balonda okunur */
+.plot[data-dense] {
+  --labels: 18px;
+}
+
+.plot[data-dense] li {
+  grid-template-rows: minmax(0, 1fr) 2px 16px;
+}
+
+.plot[data-dense] li small {
+  visibility: hidden;
+  height: 0;
+}
+
+/* balon sutunun yaninda durur: sutunu ve basligi ortmez */
+.plot-tip {
+  position: absolute;
+  z-index: 15;
+  bottom: 36px;
+  left: calc(50% + 28px);
+  display: grid;
+  gap: 3px;
+  width: max-content;
+  min-width: 184px;
+  padding: 9px 12px;
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--radius);
+  background: var(--surface-float);
+  box-shadow: 0 14px 30px -16px rgb(0 0 0 / 0.9);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: hint-in var(--fast) var(--ease) both;
+}
+
+/* sag yaridaki sutunlarda balon sola acilir */
+.plot li[data-side='left'] .plot-tip {
+  right: calc(50% + 28px);
+  left: auto;
+}
+
+.plot-tip p {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  color: var(--text-soft);
+  font-size: var(--fs-caption);
+  text-wrap: nowrap;
+}
+
+.plot-tip p b {
+  font-weight: 400;
+}
+
+.plot-tip code {
+  color: var(--beam);
+  font-size: var(--fs-caption);
+}
+
+.plot-tip strong {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.plot-tip strong span {
+  color: var(--text-soft);
+  font-weight: 400;
+}
+
+.plot-tip time {
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+/* --- Bulgu gostergesi -------------------------------------------------------------- */
+
+.rail {
+  container: rail / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px var(--page-gutter) 10px 24px;
+  border-left: 1px solid var(--hair);
+}
+
+.rail-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.gauge {
+  position: relative;
+  width: 100%;
+  max-width: 200px;
+  margin-inline: auto;
+}
+
+.gauge svg {
+  display: block;
+  width: 100%;
+}
+
+.gauge line {
+  stroke: rgb(170 210 245 / 0.14);
+  stroke-width: 3.2;
+  transition: opacity var(--mid) var(--ease);
+  animation: tick-in 280ms var(--ease) both;
+  animation-delay: calc(var(--order) * 8ms);
+}
+
+.gauge line[data-severity] {
+  stroke: var(--severity);
+  cursor: pointer;
+}
+
+.gauge-scale {
+  fill: none;
+  stroke: var(--hair-strong);
+  stroke-width: 3;
+  stroke-dasharray: 0.6 4.4;
+}
+
+@keyframes tick-in {
+  from {
+    stroke-opacity: 0;
+  }
+}
+
+.gauge[data-focus] line:not([data-lit]) {
+  opacity: 0.2;
+}
+
+.gauge p {
+  position: absolute;
+  top: 59%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.gauge strong {
+  font-size: 2.75rem;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.gauge span {
+  margin-top: 4px;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.rail-levels li + li {
+  border-top: 1px solid var(--hair);
+}
+
+.rail-levels button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 400 var(--fs-ui) var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.rail-levels button[aria-pressed='true'] {
+  background: var(--surface-active);
+}
+
+.rail-levels button:disabled {
+  color: var(--text-faint);
+  cursor: default;
+}
+
+.rail-levels button:disabled .severity-bars {
+  opacity: 0.4;
+}
+
+.rail-levels b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.rail-foot {
+  padding-top: 8px;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+/* --- Ikincil veriler: uc acik sutun ------------------------------------------------- */
+
+.data {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 28px calc(var(--page-gutter) * -1) 0;
+  border-block: 1px solid var(--hair);
+}
+
+.data-block {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px var(--page-gutter) 20px;
+}
+
+.data-block + .data-block {
+  border-left: 1px solid var(--hair);
+}
+
+.data-note {
+  color: var(--text-faint);
+  font-size: var(--fs-ui);
+  line-height: 1.55;
+}
+
+.data-categories button {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% + 16px);
+  height: 32px;
+  margin: 0 -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--text-soft);
+  font: 400 var(--fs-ui) var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.data-categories button[aria-pressed='true'] {
+  background: var(--surface-active);
+  color: var(--text);
+}
+
+.data-categories i {
+  height: 9px;
+  background: repeating-linear-gradient(90deg, var(--hair) 0 1px, transparent 1px 4px);
+}
+
+.data-categories i b {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--orange) 0 1.5px, transparent 1.5px 4px);
   transform-origin: left;
-  animation: line-in 520ms var(--ease) both;
+  animation: line-in 480ms var(--ease) both;
 }
 
 @keyframes line-in {
@@ -627,71 +685,82 @@
   }
 }
 
-.more-usage dl > div {
+.data-categories strong {
+  color: var(--text);
+  font-weight: 500;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-usage dl > div {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 2px 12px;
-  padding: 4px 0;
-  font-size: 0.78rem;
+  min-height: 30px;
+  font-size: var(--fs-ui);
 }
 
-.more-usage dt {
-  color: var(--text-soft);
-}
-
-.more-usage dd {
-  font-family: var(--font-code);
-  font-size: 0.74rem;
-  overflow-wrap: anywhere;
-}
-
-.more-planned {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--text-faint);
-  font-size: 0.76rem;
-}
-
-.ds-tag {
-  padding: 1px 8px;
-  border: 1px dashed var(--hair-strong);
-  border-radius: 999px;
-  color: var(--text-soft);
-  font-size: 0.66rem;
-}
-
-.more-failure {
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-  margin-top: auto;
-  padding-top: 12px;
+.data-usage dl > div + div {
   border-top: 1px solid var(--hair);
 }
 
-.more-failure h4 {
-  margin: 0;
-  font-size: 0.78rem;
+.data-usage dt {
+  color: var(--text-faint);
 }
 
-.more-failure p {
-  color: var(--text-soft);
-  font-size: 0.75rem;
-  line-height: 1.45;
+.data-usage dd {
+  font-family: var(--font-code);
+  font-size: var(--fs-caption);
+  overflow-wrap: anywhere;
+}
+
+.data-usage dd.ds-tag {
+  font-family: var(--font-body);
+}
+
+.data-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  font-size: var(--fs-ui);
+}
+
+.data-run b {
+  font-weight: 500;
+}
+
+.data-run code {
+  color: var(--beam);
+  font-size: var(--fs-caption);
+}
+
+.data-run time {
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.data-failure .ds-btn {
+  align-self: start;
+}
+
+.ov-source {
+  margin-top: 12px;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
 }
 
 /* --- Yukleme, bos ve hata ---------------------------------------------------------- */
 
-.ov-skeleton-metrics {
-  height: 160px;
-  border-radius: var(--radius-panel);
+.ov-skeleton-summary {
+  height: 300px;
 }
 
 .ov-skeleton-workspace {
   height: 420px;
-  border-radius: var(--radius-panel);
+  margin-top: 20px;
 }
 
 .ov-message {
@@ -699,130 +768,133 @@
   justify-items: start;
   gap: 8px;
   max-width: 560px;
-  padding: 22px 24px;
+  padding: 20px 22px;
 }
 
-.ov-message h2 {
-  font-size: 1.1rem;
+.ov .ov-message h2 {
+  font-size: var(--fs-lead);
 }
 
 .ov-message p {
   color: var(--text-soft);
+  font-size: var(--fs-body);
 }
 
 .ov-message .ds-btn {
   margin-top: 8px;
 }
 
-/* --- Olculer: menu daraltilsa da icerik genisligine gore -------------------------- */
-
-/* orta genislik: dort sutun korunur, aralar daralir */
-@container ov (max-width: 940px) {
-  .metrics {
-    grid-template-columns: minmax(0, 1.55fr) repeat(3, minmax(0, 1fr));
+@media (hover: hover) {
+  .plot li button:hover::before {
+    opacity: 1;
   }
 
-  .metric {
-    padding-inline: 12px;
+  .plot li button:hover span {
+    filter: brightness(1.3);
   }
 
-  .metric h2 {
-    align-items: flex-start;
-    min-height: 2.5em;
-    font-size: 0.74rem;
+  .rail-levels button:hover:not(:disabled),
+  .data-categories button:hover {
+    background: var(--surface-active);
+    color: var(--text);
+  }
+}
+
+/* --- Olculer: menu daraltilsa da icerik genisligine gore --------------------------- */
+
+@container ov (max-width: 1060px) {
+  .insight {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 250px);
   }
 
-  .pr-traces button {
-    width: 14px;
+  .figure {
+    padding-inline: 14px;
   }
 
-  .pr-traces button + button::before {
-    right: 10.5px;
-    width: 7px;
+  .rail {
+    padding-left: 16px;
+  }
+}
+
+/* dar gosterge sutununda yay ustte, liste altta */
+@container rail (max-width: 300px) {
+  .rail-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
   }
 
-  .pr-traces span {
-    width: 30px;
+  .gauge {
+    max-width: 164px;
+    margin-top: 6px;
   }
 
-  .more-grid {
-    grid-template-columns: 1fr 1fr;
+  .rail-levels button {
+    height: 28px;
+  }
+}
+
+@container ov (max-width: 780px) {
+  .insight {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .more-grid > section:first-child {
+  .activity {
+    padding-right: var(--page-gutter);
+  }
+
+  .rail {
+    padding-left: var(--page-gutter);
+    border-top: 1px solid var(--hair);
+    border-left: 0;
+  }
+
+  .data {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .data-categories {
     grid-column: 1 / -1;
     border-bottom: 1px solid var(--hair);
   }
 
-  .more-grid > section:nth-child(2) {
+  .data-categories + .data-block {
     border-left: 0;
-  }
-}
-
-@container ov (max-width: 660px) {
-  .metrics {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .metric-findings {
-    grid-column: 1 / -1;
-    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-  }
-
-  .metric-findings + .metric::before {
-    display: none;
-  }
-
-  .metric-findings ~ .metric {
-    border-top: 1px solid var(--hair);
   }
 }
 
 @container ov (max-width: 560px) {
-  .metrics {
+  .figures {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 16px;
   }
 
-  /* dar ekranda sure tek satiri kaplar */
-  .metrics > .metric:last-child {
-    grid-column: 1 / -1;
+  .figure:nth-child(3) {
+    padding-left: 0;
   }
 
-  .metrics > .metric:last-child::before {
+  .figure:nth-child(3)::before {
     display: none;
   }
 
-  .metrics > .metric:nth-child(2)::before {
+  .ov .figure h2 {
+    align-items: flex-start;
+  }
+
+  .plot li small {
     display: none;
   }
 
-  .metric {
-    padding-inline: 14px;
-  }
-
-  .pr-traces button {
-    width: 15px;
-  }
-
-  .pr-traces button + button::before {
-    right: 11px;
-    width: 7px;
-  }
-
-  .more-grid {
+  .data {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .more-grid > section + section {
+  .data-block + .data-block {
     border-top: 1px solid var(--hair);
     border-left: 0;
   }
+}
 
-  .ov .activity-bars {
-    min-height: 110px;
-  }
-
-  .activity-bars small {
-    display: none;
-  }
+/* Overview ve ayrinti cizgileri kenardan kenara uzanir */
+.shell[data-view='overview'] .workspace-main {
+  max-width: none;
 }

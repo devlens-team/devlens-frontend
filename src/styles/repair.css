@@ -23,7 +23,7 @@
   max-width: 62ch;
   margin-top: 4px;
   color: var(--text-soft);
-  font-size: 0.85rem;
+  font-size: var(--fs-ui);
 }
 
 .planned-action {
@@ -62,7 +62,7 @@
   gap: 2px;
   padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 
 .repair-switch button {
@@ -77,7 +77,7 @@
 }
 
 .repair-switch button[aria-pressed='true']:enabled {
-  background: rgb(150 205 245 / 0.16);
+  background: var(--surface-active);
   color: var(--text);
 }
 
@@ -109,7 +109,7 @@
   gap: 8px;
   margin-bottom: 6px;
   color: var(--text-soft);
-  font-size: 0.78rem;
+  font-size: var(--fs-caption);
 }
 
 .repair-compare > section > p span {
@@ -120,9 +120,9 @@
   min-height: 132px;
   margin: 0;
   padding: 12px 0;
-  border: 1px solid rgb(180 214 240 / 0.14);
-  border-radius: 12px;
-  background: #050c13;
+  border: 1px solid var(--hair);
+  border-radius: var(--radius);
+  background: var(--surface-code);
 }
 
 .repair-empty {
@@ -133,7 +133,7 @@
   min-height: 132px;
   padding: 20px;
   border: 1px dashed var(--line-strong);
-  border-radius: 12px;
+  border-radius: var(--radius);
   text-align: center;
 }
 
@@ -145,7 +145,7 @@
 .repair-empty span {
   max-width: 36ch;
   color: var(--text-soft);
-  font-size: 0.8rem;
+  font-size: var(--fs-ui);
 }
 
 .repair-checks {
@@ -164,21 +164,21 @@
 }
 
 .repair-checks b {
-  font-size: 0.86rem;
+  font-size: var(--fs-ui);
   font-weight: 500;
 }
 
 .repair-checks span {
   grid-column: 1;
   color: var(--text-soft);
-  font-size: 0.8rem;
+  font-size: var(--fs-ui);
 }
 
 .repair-checks small {
   grid-area: 1 / 2 / span 2;
   align-self: center;
   color: var(--text-soft);
-  font-size: 0.74rem;
+  font-size: var(--fs-caption);
 }
 
 .repair-actions {
@@ -192,9 +192,9 @@
 figure.diff {
   margin: 0;
   overflow: hidden;
-  border: 1px solid rgb(180 214 240 / 0.14);
-  border-radius: 12px;
-  background: #050c13;
+  border: 1px solid var(--hair);
+  border-radius: var(--radius);
+  background: var(--surface-code);
 }
 
 figure.diff figcaption {
@@ -203,9 +203,9 @@ figure.diff figcaption {
   justify-content: space-between;
   gap: 8px;
   padding: 9px 14px;
-  border-bottom: 1px solid rgb(180 214 240 / 0.12);
-  background: #0b1822;
-  font-size: 0.76rem;
+  border-bottom: 1px solid var(--hair);
+  background: transparent;
+  font-size: var(--fs-caption);
 }
 
 .diff b[data-kind='added'] {
@@ -219,7 +219,7 @@ figure.diff figcaption {
 .diff pre,
 pre.diff {
   overflow-x: auto;
-  font-size: 0.8rem;
+  font-size: var(--fs-ui);
   line-height: 1.8;
 }
 
@@ -238,13 +238,13 @@ pre.diff {
 }
 
 .diff-split > div + div {
-  border-left: 1px solid rgb(180 214 240 / 0.12);
+  border-left: 1px solid var(--hair);
 }
 
 .diff-split > div > p {
   padding: 6px 14px;
   color: var(--text-soft);
-  font-size: 0.74rem;
+  font-size: var(--fs-caption);
 }
 
 .diff-row {
@@ -269,7 +269,7 @@ pre.diff {
 }
 
 .diff-row[data-kind='removed'] {
-  background: rgb(245 54 111 / 0.14);
+  background: rgb(224 48 111 / 0.14);
 }
 
 @media (max-width: 860px) {
@@ -280,7 +280,7 @@ pre.diff {
   }
 
   .diff-split > div + div {
-    border-top: 1px solid rgb(180 214 240 / 0.12);
+    border-top: 1px solid var(--hair);
     border-left: 0;
   }
 }

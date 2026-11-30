@@ -3,7 +3,8 @@ import MetricStrip from '@/features/overview/MetricStrip'
 import { plural } from '@/features/overview/model'
 import ActivityPanel from '@/features/overview/panels/ActivityPanel'
 import CategoryPanel from '@/features/overview/panels/CategoryPanel'
-import UsagePanel from '@/features/overview/panels/UsagePanel'
+import SeverityRail from '@/features/overview/panels/SeverityRail'
+import UsagePanel, { FailurePanel } from '@/features/overview/panels/UsagePanel'
 import { useOverview, type Overview } from '@/features/overview/useOverview'
 import ReviewInspector from '@/features/review-inspector/ReviewInspector'
 import {
@@ -50,7 +51,7 @@ export default function OverviewPage() {
       <div className="ov" role="status">
         <Heading repo={params.repo} />
         <span className="visually-hidden">Loading reviews</span>
-        <div className="skeleton ov-skeleton-metrics" />
+        <div className="skeleton ov-skeleton-summary" />
         <div className="skeleton ov-skeleton-workspace" />
       </div>
     )
@@ -93,28 +94,33 @@ export default function OverviewPage() {
   return (
     <div className="ov">
       <Heading repo={params.repo} overview={overview} />
-      <MetricStrip overview={overview} onInspect={inspect} onSelect={open} />
+      <MetricStrip overview={overview} />
+      {/* Solda etkinlik, sagda bulgu dagilimi. */}
+      <div className="insight">
+        <ActivityPanel overview={overview} selectedId={selection.run?.id} onSelect={open} />
+        <SeverityRail
+          overview={overview}
+          active={params.across ? params.severity : null}
+          onInspect={inspect}
+        />
+      </div>
+
       <ReviewInspector overview={overview} params={params} selection={selection} />
 
-      <section className="more" aria-labelledby="more-title">
-        <header>
-          <h2 id="more-title">Activity and run data</h2>
-          <p>
-            From the {plural(list.length, 'analysis run')} returned by the API, which lists at most{' '}
-            {LIST_LIMIT}. Details come from the newest runs.
-          </p>
-        </header>
-        <div className="more-grid ds-panel">
-          <ActivityPanel overview={overview} selectedId={selection.run?.id} onSelect={open} />
-          <CategoryPanel overview={overview} active={params.category} onInspect={inspect} />
-          <UsagePanel overview={overview} onSelect={open} />
-        </div>
-      </section>
+      <div className="data">
+        <CategoryPanel overview={overview} active={params.category} onInspect={inspect} />
+        <UsagePanel overview={overview} />
+        <FailurePanel overview={overview} onSelect={open} />
+      </div>
+      <p className="ov-source">
+        From the {plural(list.length, 'analysis run')} returned by the API, which lists at most{' '}
+        {LIST_LIMIT}. Severity, category, duration and token figures come from the newest runs.
+      </p>
     </div>
   )
 }
 
-/** Baslik, kisa aciklama ve kapsam. */
+/** Baslik ve kapsam: depo ve listelenen analizlerin tarih araligi. */
 function Heading({ repo, overview }: { repo: string | null; overview?: Overview }) {
   const date = (iso: string) =>
     new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })

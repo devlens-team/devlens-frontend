@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { CrossIcon, ExternalIcon, LogoMark, RepoIcon, SidebarIcon } from '@/components/icons'
 import { API_TEXT, isActive, NAV_GROUPS } from '@/features/shell/navigation'
@@ -30,6 +31,29 @@ export default function Sidebar({
     hour: '2-digit',
     minute: '2-digit',
   })
+
+  const nav = useRef<HTMLElement>(null)
+  const marker = useRef<HTMLSpanElement>(null)
+
+  // Isaret secili baglantinin arkasina tasinir; ilk yerlesimde kaymaz.
+  useLayoutEffect(() => {
+    const list = nav.current
+    const mark = marker.current
+    if (!list || !mark) return
+    const place = () => {
+      const link = list.querySelector<HTMLElement>('a[aria-current]')
+      mark.hidden = !link
+      if (link) mark.style.translate = `0 ${link.offsetTop}px`
+    }
+    place()
+    const frame = requestAnimationFrame(() => mark.setAttribute('data-moving', ''))
+    const observer = new ResizeObserver(place)
+    observer.observe(list)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+    }
+  }, [pathname, collapsed])
 
   return (
     <div className="side">
@@ -82,7 +106,8 @@ export default function Sidebar({
         </label>
       )}
 
-      <nav aria-label="Workspace">
+      <nav aria-label="Workspace" ref={nav}>
+        <span className="side-marker" aria-hidden="true" ref={marker} />
         {NAV_GROUPS.map((group) => (
           <div className="side-group" key={group.label} data-planned={group.planned || undefined}>
             <p id={`nav-${group.label}`}>

@@ -1,32 +1,22 @@
 /*
  * Uygulama kabugu: kompakt, daraltilabilir kenar menusu ve ince ust cubuk.
- * Arka planda gorsel yoktur; yalnizca marka renklerinde cok kisik iki isik.
+ * Zemin duzdur; isik ve gorsel yoktur.
  */
 
 .shell {
-  --side-width: 232px;
+  --side-width: 224px;
 
   position: relative;
   isolation: isolate;
   display: grid;
   grid-template-columns: var(--side-width) minmax(0, 1fr);
   min-height: 100vh;
+  background: var(--ground);
   transition: grid-template-columns 240ms var(--ease);
 }
 
 .shell[data-collapsed] {
-  --side-width: 68px;
-}
-
-.shell::before {
-  content: '';
-  position: fixed;
-  z-index: -1;
-  inset: 0;
-  background:
-    radial-gradient(900px 380px at 62% -12%, rgb(2 151 222 / 0.11), transparent 70%),
-    radial-gradient(620px 420px at 104% 8%, rgb(252 115 77 / 0.07), transparent 70%), var(--ground);
-  pointer-events: none;
+  --side-width: 60px;
 }
 
 /* --- Kenar menusu --------------------------------------------------------------- */
@@ -39,17 +29,12 @@
   border-right: 1px solid var(--hair);
 }
 
-/* landing page'in isigi: ustte mavi, altta cok kisik turuncu */
 .side {
   display: flex;
   flex-direction: column;
-  gap: 14px;
   height: 100%;
-  padding: 12px 10px;
   overflow: hidden auto;
-  background:
-    radial-gradient(260px 200px at 10% 0%, rgb(2 151 222 / 0.15), transparent 72%),
-    radial-gradient(260px 220px at 0% 100%, rgb(252 115 77 / 0.1), transparent 72%), #070e16;
+  background: var(--surface-side);
   scrollbar-width: none;
 }
 
@@ -58,7 +43,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 32px;
+  min-height: var(--topbar-height);
+  flex: none;
+  padding: 0 10px 0 12px;
 }
 
 .side-brand {
@@ -67,64 +54,71 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  padding: 0 8px;
+  padding: 0 4px;
   color: var(--text);
-  font-size: 1.04rem;
+  font-size: 0.98rem;
   font-weight: 500;
   letter-spacing: -0.012em;
   text-decoration: none;
 }
 
 .side-brand svg {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   flex: none;
 }
 
 .side-toggle {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   flex: none;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--text-faint);
   cursor: pointer;
 }
 
 .side-toggle:hover {
-  background: var(--raised);
+  background: var(--surface-active);
   color: var(--text);
 }
 
 .side-toggle svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
 
+/* depo secimi */
 .side-scope {
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 38px;
+  gap: 10px;
+  height: 36px;
   flex: none;
-  padding: 0 8px 0 12px;
-  border: 1px solid var(--hair);
+  margin: 2px 10px 8px;
+  padding: 0 8px 0 11px;
+  border: 1px solid var(--hair-strong);
   border-radius: var(--radius-control);
-  background: rgb(132 188 232 / 0.06);
-  color: var(--text-soft);
+  background: var(--surface-hover);
+  color: var(--text-faint);
+  transition: background-color var(--fast) var(--ease);
+}
+
+.side-scope:hover {
+  background: var(--surface-hover);
 }
 
 .side-scope:focus-within {
-  border-color: var(--beam);
+  box-shadow: inset 0 0 0 1px var(--beam);
 }
 
 .side-scope svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   flex: none;
 }
 
@@ -135,13 +129,13 @@
   outline: 0;
   background: transparent;
   color: var(--text);
-  font: 400 0.82rem var(--font-body);
+  font: 400 var(--fs-ui) var(--font-body);
   text-overflow: ellipsis;
   cursor: pointer;
 }
 
 .side-scope option {
-  background: var(--surface);
+  background: var(--surface-float);
 }
 
 button.side-scope {
@@ -151,8 +145,46 @@ button.side-scope {
 }
 
 .side nav {
-  display: grid;
-  gap: 14px;
+  position: relative;
+}
+
+/* secili sayfanin isareti menu icinde kayarak yer degistirir */
+.side-marker {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  left: 8px;
+  height: 32px;
+  border-radius: var(--radius-control);
+  background: linear-gradient(90deg, rgb(2 151 222 / 0.17), rgb(2 151 222 / 0.05));
+  pointer-events: none;
+}
+
+.side-marker::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 0;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--blue);
+}
+
+.side-marker[hidden] {
+  display: none;
+}
+
+.side-marker[data-moving] {
+  transition: translate 260ms var(--ease);
+}
+
+.side-group {
+  padding: 10px 8px;
+}
+
+.side-group + .side-group {
+  border-top: 1px solid var(--hair);
 }
 
 .side-group > p {
@@ -160,23 +192,20 @@ button.side-scope {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 18px;
-  margin: 0 0 4px;
-  padding: 0 10px;
+  height: 24px;
+  margin: 0;
+  padding: 0 12px;
   color: var(--text-faint);
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
 }
 
 .side-group small {
-  padding: 1px 7px;
-  border: 1px dashed var(--hair-strong);
-  border-radius: 999px;
-  font-size: 0.64rem;
+  font-size: var(--fs-caption);
 }
 
 .side-group ul {
   display: grid;
-  gap: 2px;
+  gap: 1px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -187,11 +216,11 @@ button.side-scope {
   display: flex;
   align-items: center;
   gap: 11px;
-  height: 34px;
-  padding: 0 10px 0 12px;
+  height: 32px;
+  padding: 0 12px;
   border-radius: var(--radius-control);
-  color: #bccdda;
-  font-size: 0.84rem;
+  color: var(--text-soft);
+  font-size: var(--fs-ui);
   text-decoration: none;
   white-space: nowrap;
   transition:
@@ -200,45 +229,29 @@ button.side-scope {
 }
 
 .side-group a svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   flex: none;
-  opacity: 0.8;
+  stroke-width: 1.5;
 }
 
-.side-group a:hover {
-  background: rgb(132 188 232 / 0.07);
+.side-group a:hover:not([aria-current]) {
+  background: var(--surface-hover);
   color: var(--text);
-}
-
-.side-group[data-planned] a:not([aria-current]) {
-  color: #8da1b1;
 }
 
 .side-group a[aria-current] {
-  background: linear-gradient(90deg, rgb(110 180 235 / 0.17), rgb(110 180 235 / 0.06));
-  box-shadow: inset 0 0 0 1px rgb(160 210 250 / 0.12);
   color: var(--text);
-  font-weight: 500;
 }
 
-/* secili sayfanin imzasi: maviden turuncuya ince cizgi */
-.side-group a[aria-current]::before {
-  content: '';
-  position: absolute;
-  top: 8px;
-  bottom: 8px;
-  left: 0;
-  width: 2.5px;
-  border-radius: 2px;
-  background: linear-gradient(var(--blue), var(--orange));
+.side-group a[aria-current] svg {
+  color: var(--beam);
 }
 
 .side-foot {
   display: grid;
-  gap: 4px;
   margin-top: auto;
-  padding-top: 10px;
+  padding: 8px;
   border-top: 1px solid var(--hair);
 }
 
@@ -246,20 +259,22 @@ button.side-scope {
 .side-back {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 32px;
+  gap: 11px;
+  min-height: 30px;
   margin: 0;
-  padding: 2px 12px;
+  padding: 0 12px;
   border-radius: var(--radius-control);
-  color: #bccdda;
-  font-size: 0.78rem;
+  color: var(--text-soft);
+  font-size: var(--fs-ui);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .side-api::before {
   content: '';
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
+  margin: 0 4.5px;
   flex: none;
   border-radius: 50%;
   background: var(--text-faint);
@@ -267,7 +282,6 @@ button.side-scope {
 
 .side-api[data-state='reachable']::before {
   background: var(--ok);
-  box-shadow: 0 0 0 3px rgb(95 224 168 / 0.14);
 }
 
 .side-api[data-state='unreachable']::before {
@@ -275,20 +289,26 @@ button.side-scope {
 }
 
 .side-api small {
-  display: block;
+  margin-left: 6px;
   color: var(--text-faint);
-  font-size: 0.7rem;
+  font-size: var(--fs-caption);
+}
+
+.side-api .side-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .side-back:hover {
-  background: rgb(132 188 232 / 0.07);
+  background: var(--surface-hover);
   color: var(--text);
 }
 
 .side-back svg {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   flex: none;
+  stroke-width: 1.5;
 }
 
 /* daraltilmis menu: yalnizca isaretler; metinler ekran okuyucuda kalir */
@@ -303,17 +323,24 @@ button.side-scope {
 
 .shell[data-collapsed] .side-head {
   flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 0 10px;
 }
 
 .shell[data-collapsed] .side-brand {
   padding: 0;
 }
 
-.shell[data-collapsed] .side-group > p {
-  min-height: 1px;
-  margin-bottom: 6px;
+.shell[data-collapsed] .side-scope {
+  justify-content: center;
+  margin-inline: 10px;
   padding: 0;
-  border-top: 1px solid var(--hair);
+}
+
+.shell[data-collapsed] .side-group > p {
+  height: 0;
+  padding: 0;
 }
 
 .shell[data-collapsed] .side-group a,
@@ -341,12 +368,12 @@ button.side-scope {
   height: var(--topbar-height);
   padding: 0 var(--page-gutter);
   border-bottom: 1px solid var(--hair);
-  transition: background-color var(--mid) var(--ease);
+  background: var(--ground);
 }
 
 .top[data-scrolled] {
-  background: rgb(3 10 17 / 0.84);
-  backdrop-filter: blur(18px) saturate(1.2);
+  background: rgb(2 7 10 / 0.9);
+  backdrop-filter: blur(12px);
 }
 
 .crumbs {
@@ -362,14 +389,14 @@ button.side-scope {
   padding: 0;
   list-style: none;
   color: var(--text-faint);
-  font-size: 0.8rem;
+  font-size: var(--fs-ui);
   white-space: nowrap;
 }
 
 .crumbs li + li::before {
   content: '/';
   margin-right: 8px;
-  color: rgb(196 222 244 / 0.28);
+  color: var(--hair-strong);
 }
 
 .crumbs li[aria-current] {
@@ -385,12 +412,12 @@ button.side-scope {
 .top-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .top-note {
-  color: var(--peach);
-  font-size: 0.76rem;
+  color: var(--warm);
+  font-size: var(--fs-ui);
   white-space: nowrap;
 }
 
@@ -398,24 +425,25 @@ button.side-scope {
   display: flex;
   align-items: center;
   gap: 9px;
-  width: 264px;
-  height: 34px;
-  padding: 0 8px 0 12px;
+  width: 248px;
+  height: 32px;
+  padding: 0 7px 0 11px;
   border: 1px solid var(--hair);
-  border-radius: 999px;
-  background: var(--surface-sunk);
-  color: var(--text-soft);
-  font: 400 0.8rem var(--font-body);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text-faint);
+  font: 400 var(--fs-ui) var(--font-body);
   cursor: text;
 }
 
 .top-search:hover {
   border-color: var(--hair-strong);
+  color: var(--text-soft);
 }
 
 .top-search svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   flex: none;
 }
 
@@ -424,7 +452,8 @@ button.side-scope {
 }
 
 .top-search .kbd {
-  font-size: 0.66rem;
+  border-color: var(--hair);
+  font-size: var(--fs-caption);
 }
 
 .top .ds-btn[data-busy] svg {
@@ -444,7 +473,7 @@ button.side-scope {
   width: 100%;
   max-width: 1640px;
   margin: 0 auto;
-  padding: 14px var(--page-gutter) 48px;
+  padding: 16px var(--page-gutter) 48px;
 }
 
 .workspace-main:focus-visible {
@@ -491,9 +520,9 @@ button.side-scope {
 .search-box {
   overflow: hidden;
   border: 1px solid var(--hair-strong);
-  border-radius: 20px;
-  background: linear-gradient(170deg, #102536, #07131d 55%);
-  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.9);
+  border-radius: 12px;
+  background: var(--surface-float);
+  box-shadow: 0 30px 70px -30px rgb(0 0 0 / 0.9);
   animation: rise 200ms var(--ease) both;
 }
 
@@ -546,7 +575,7 @@ button.side-scope {
   align-items: center;
   gap: 14px;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   font-size: 0.84rem;
   cursor: pointer;
 }
@@ -565,7 +594,7 @@ button.side-scope {
 .search-box li code,
 .search-box li time {
   color: var(--text-soft);
-  font-size: 0.76rem;
+  font-size: var(--fs-ui);
   white-space: nowrap;
 }
 

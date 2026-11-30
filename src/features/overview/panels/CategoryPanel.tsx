@@ -18,11 +18,10 @@ export default function CategoryPanel({
   const rest = categories.slice(SHOWN).reduce((sum, item) => sum + item.count, 0)
 
   return (
-    <section className="more-categories" aria-labelledby="more-categories">
-      <h3 id="more-categories">Findings by category</h3>
-      <p className="more-sub">Latest completed reviews</p>
+    <section className="data-block data-categories" aria-labelledby="data-categories">
+      <h2 id="data-categories">Findings by category</h2>
       {categories.length === 0 ? (
-        <p className="more-sub">
+        <p className="data-note">
           {details.pending ? 'Reading findings…' : 'No findings in the latest reviews.'}
         </p>
       ) : (
@@ -43,14 +42,16 @@ export default function CategoryPanel({
                 }
               >
                 <span>{item.name}</span>
+                <i aria-hidden="true">
+                  <b style={{ width: `${(item.count / most) * 100}%` }} />
+                </i>
                 <strong>{item.count}</strong>
-                <i aria-hidden="true" style={{ width: `${(item.count / most) * 100}%` }} />
               </button>
             </li>
           ))}
         </ul>
       )}
-      {rest > 0 && <p className="more-sub">{rest} more in other categories.</p>}
+      {rest > 0 && <p className="data-note">{rest} more in other categories.</p>}
     </section>
   )
 }

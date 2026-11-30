@@ -1,982 +1,701 @@
 /*
- * Review Details: kod inceleme calisma alani. Kod ve aciklama opak yuzeydedir; cam yalnizca
- * baglam, gezinme ve ayrinti panellerinde. Secili bulgunun derecesi sahneye ince bir isik verir.
+ * Review Details: baslik, tam genislikte adim sekmeleri ve uc sutunlu calisma alani (bulgular,
+ * kod inceleme, analiz bilgileri). Sutunlar kartla degil ince cizgiyle ayrilir.
  */
 
-.inspect {
-  container: inspect / inline-size;
-  max-width: 1560px;
-  margin: 0 auto;
+.shell[data-view='detail'] .workspace-main {
+  max-width: none;
+  padding: 0;
 }
 
-/* --- Baglam ------------------------------------------------------------------ */
-
-.run-head {
-  --edge: 0.34;
-
+.detail {
+  container: detail / inline-size;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 30px;
-  padding: 14px 18px 14px 10px;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--topbar-height));
 }
 
-.run-identity {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  min-width: 0;
-}
-
-.run-identity h1 {
+.detail h1,
+.detail h2,
+.detail h3 {
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: 3.2rem;
-  font-weight: 400;
-  line-height: 0.85;
-}
-
-.run-identity p {
-  display: grid;
-  gap: 5px;
-  min-width: 0;
-  margin: 0;
-}
-
-.run-identity b {
-  overflow-wrap: anywhere;
-  font-size: 0.94rem;
+  font-family: var(--font-body);
   font-weight: 500;
 }
 
-.run-identity p > span {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  color: var(--text-soft);
-  font-size: 0.78rem;
-}
-
-.run-identity code {
-  color: var(--ice);
-}
-
-.run-switch {
-  display: grid;
-  justify-items: start;
-  gap: 7px;
-  color: var(--text-faint);
-  font-size: 0.74rem;
-}
-
-.run-switch .trace-line {
-  gap: 15px;
-}
-
-.run-switch .trace-node {
-  width: 13px;
-  height: 13px;
-}
-
-.run-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-}
-
-.run-links > span {
-  margin-right: 2px;
-  color: var(--text-faint);
-  font-size: 0.76rem;
-}
-
-.inspect-notice {
-  margin: 12px 4px 0;
-  color: var(--peach);
-  font-size: 0.84rem;
-}
-
-.inspect-notice a {
-  color: var(--text);
-}
-
-.inspect-notice[data-tone='warning'] {
-  color: var(--medium);
-}
-
-.inspect-tools {
-  display: flex;
-  justify-content: space-between;
-  margin: 8px 0 6px;
-}
-
-/* --- Uc bolmeli calisma alani ----------------------------------------------- */
-
-.inspect-body {
-  display: grid;
-  grid-template-columns: 296px minmax(0, 1fr) 244px;
-  grid-template-areas: 'list stage aside';
-  align-items: start;
-  gap: 14px;
-}
-
-.inspect-body[data-list='closed'] {
-  grid-template-columns: minmax(0, 1fr) 244px;
-  grid-template-areas: 'stage aside';
-}
-
-.inspect-body[data-aside='closed'] {
-  grid-template-columns: 296px minmax(0, 1fr);
-  grid-template-areas: 'list stage';
-}
-
-.inspect-body[data-list='closed'][data-aside='closed'] {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'stage';
-}
-
-.inspect-body[data-single] {
-  grid-template-columns: minmax(0, 1fr) 280px;
-  grid-template-areas: 'stage aside';
-  margin-top: 14px;
-}
-
-/* --- Bulgu listesi ---------------------------------------------------------- */
-
-.finding-nav {
-  --edge: 0.28;
-
-  position: sticky;
-  top: 68px;
-  display: flex;
-  grid-area: list;
-  flex-direction: column;
-  max-height: calc(100vh - 80px);
-  animation: panel-in 380ms var(--ease);
-}
-
-@keyframes panel-in {
-  from {
-    opacity: 0;
-    translate: -12px 0;
-  }
-}
-
-.finding-nav > header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 14px 18px 8px;
-}
-
-.finding-nav h2 {
+.detail ul,
+.detail ol,
+.detail dl,
+.detail dd {
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: 1.45rem;
-  font-weight: 400;
-}
-
-.finding-nav header b {
-  font-family: var(--font-serif);
-  font-size: 1.7rem;
-  font-weight: 400;
-}
-
-.finding-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 0 12px 10px;
-}
-
-.finding-filter button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 11px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text-soft);
-  font: 500 0.76rem var(--font-body);
-  cursor: pointer;
-  transition:
-    background-color var(--fast) ease-out,
-    border-color var(--fast) ease-out;
-}
-
-.finding-filter button[aria-pressed='true'] {
-  border-color: var(--line-strong);
-  background: rgb(245 243 239 / 0.1);
-  color: var(--text);
-}
-
-.finding-nav ul {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  margin: 0;
-  padding: 0 8px;
-  overflow-y: auto;
+  padding: 0;
   list-style: none;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
 }
 
-.finding-nav .finding-glide {
-  position: absolute;
-  top: 0;
-  right: 8px;
-  left: 8px;
-  border-radius: 12px;
-  background: linear-gradient(
-    100deg,
-    color-mix(in srgb, var(--severity) 20%, transparent),
-    rgb(245 243 239 / 0.045) 70%
-  );
-  box-shadow:
-    inset 2px 0 0 var(--severity),
-    inset 0 1px 0 rgb(255 255 255 / 0.1);
-  transition:
-    translate 320ms var(--ease),
-    height 320ms var(--ease);
-  pointer-events: none;
-}
+/* --- Baslik -------------------------------------------------------------------- */
 
-.finding-nav li button {
-  position: relative;
-  display: grid;
-  gap: 5px;
-  width: 100%;
-  padding: 12px 12px 12px 14px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--text-soft);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    color var(--fast) ease-out,
-    background-color var(--fast) ease-out;
-}
-
-.finding-nav li button[aria-current] {
-  color: var(--text);
-}
-
-.finding-rank,
-.stage-rank {
+.detail-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.74rem;
-}
-
-.finding-rank b,
-.stage-rank b {
-  color: var(--severity);
-  font-weight: 600;
-}
-
-.finding-rank span:last-child {
-  color: var(--text-faint);
-}
-
-.finding-title {
-  font-size: 0.85rem;
-  line-height: 1.45;
-}
-
-.finding-nav code {
-  color: var(--text-faint);
-  font-size: 0.7rem;
-  overflow-wrap: anywhere;
-}
-
-.finding-keys {
-  margin: 0;
-  padding: 10px 18px 12px;
-  border-top: 1px solid var(--line);
-  color: var(--text-soft);
-  font-size: 0.73rem;
-}
-
-.finding-keys kbd + kbd,
-.finding-keys kbd:not(:first-child) {
-  margin-left: 10px;
-}
-
-/* --- Bulgu sahnesi ----------------------------------------------------------- */
-
-.stage {
-  position: relative;
-  grid-area: stage;
-  min-width: 0;
-  overflow: hidden;
-  background:
-    radial-gradient(
-      620px 200px at 30% -40px,
-      color-mix(in srgb, var(--severity) 17%, transparent),
-      transparent 75%
-    ),
-    var(--panel);
-  transition: background-color 400ms ease-out;
-}
-
-/* ust kenarda derecenin isik cizgisi */
-.stage::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 18%;
-  left: 6%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--severity), transparent);
-}
-
-.stage-content {
-  container: stage / inline-size;
-  padding: 18px 26px 28px;
-  animation: stage-in 340ms var(--ease);
-}
-
-@keyframes stage-in {
-  from {
-    opacity: 0;
-    translate: 0 8px;
-  }
-}
-
-.stage-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px 24px;
+  padding: 16px var(--page-gutter) 14px;
+  border-bottom: 1px solid var(--hair);
 }
 
-.stage-rank {
-  margin: 0;
-  font-size: 0.82rem;
+.detail .detail-head h1 {
+  font-size: var(--fs-page);
+  line-height: 1.2;
+  letter-spacing: -0.028em;
 }
 
-.stage-rank span:last-child {
-  color: var(--text-soft);
-}
-
-.stage-step {
+.detail-source {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-top: 2px;
+  color: var(--text-soft);
+  font-size: var(--fs-ui);
 }
 
-.stage-step > span {
-  margin-right: 8px;
-  color: var(--text-soft);
-  font-size: 0.78rem;
+.detail-source code {
+  color: var(--beam);
+  font-size: var(--fs-caption);
+}
+
+.detail-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  margin-top: 10px;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
   font-variant-numeric: tabular-nums;
 }
 
-.stage-step .action {
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-}
-
-.stage h2 {
-  max-width: 40ch;
-  margin: 12px 0 20px;
-  font-family: var(--font-body);
-  font-size: 1.5rem;
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: -0.012em;
-  text-wrap: balance;
-}
-
-/* kod kaniti: ekranin odagi */
-.evidence {
-  margin: 0;
-  overflow: hidden;
-  border-radius: 14px;
-  background: var(--ink-deep);
-  box-shadow:
-    inset 0 0 0 1px var(--line),
-    0 24px 50px -30px #000,
-    0 0 60px -34px var(--severity);
-}
-
-.evidence figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  padding: 8px 8px 8px 18px;
-  border-bottom: 1px solid var(--line);
-  background: var(--panel-raised);
-}
-
-.evidence-path {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  font: 0.8rem var(--font-code);
-  overflow-wrap: anywhere;
-}
-
-.evidence-path svg {
-  width: 15px;
-  height: 15px;
-  flex: none;
-  color: var(--ice);
-}
-
-.evidence-path i {
-  color: var(--text-faint);
-  font-style: normal;
-}
-
-.evidence-path b {
-  font-weight: 600;
-}
-
-.evidence-path em {
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--severity) 18%, transparent);
+.detail-facts .run-state {
   color: var(--text);
-  font: 0.72rem var(--font-body);
 }
 
-.evidence-actions {
+.detail-links {
   display: flex;
-  gap: 2px;
-}
-
-.evidence-actions .action {
-  height: 30px;
-  padding: 0 10px;
-  font-size: 0.76rem;
-}
-
-.evidence pre {
-  margin: 0;
-  padding: 16px 0;
-  font-size: 0.9rem;
-  line-height: 1.9;
-}
-
-.evidence-line {
-  display: grid;
-  grid-template-columns: 58px minmax(0, 1fr);
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--severity) 17%, transparent),
-    color-mix(in srgb, var(--severity) 5%, transparent)
-  );
-  box-shadow: inset 3px 0 0 var(--severity);
-  animation: line-in 520ms var(--ease) backwards;
-  animation-delay: calc(var(--order) * 55ms + 120ms);
-}
-
-/* vurgu soldan saga cizilir */
-@keyframes line-in {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-.evidence-number {
-  padding-right: 16px;
-  color: var(--code-gutter);
-  text-align: right;
-  user-select: none;
-}
-
-.evidence-line code {
-  padding-right: 24px;
-  color: #dce8f0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.code-comment {
-  color: var(--code-dim);
-  font-style: italic;
-}
-
-.code-keyword {
-  color: #45bdf5;
-}
-
-.code-call {
-  color: #a9e6ff;
-}
-
-.code-string {
-  color: var(--peach);
-}
-
-.code-number {
-  color: #ffa17e;
-}
-
-.evidence figure p,
-.evidence > p {
-  margin: 0;
-  padding: 9px 18px;
-  border-top: 1px solid var(--line);
-  color: var(--text-faint);
-  font-size: 0.74rem;
-}
-
-.stage-lower {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 232px;
-  gap: 28px;
-  margin-top: 26px;
-}
-
-.stage h3 {
-  margin: 0 0 8px;
-  font-family: var(--font-serif);
-  font-size: 1.35rem;
-  font-weight: 400;
-}
-
-.stage-lower section > p {
-  max-width: 68ch;
-  margin: 0;
-  color: #d5e0e8;
-  font-size: 0.95rem;
-  line-height: 1.75;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.confidence {
-  align-self: start;
-  padding-left: 22px;
-  border-left: 1px solid var(--line);
-}
-
-.stage .confidence h3 {
-  font-family: var(--font-body);
-  font-size: 0.76rem;
-  color: var(--text-soft);
-}
-
-.confidence .confidence-value {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 3rem;
-  line-height: 1;
-}
-
-.confidence-value span {
-  margin-left: 2px;
-  font-size: 1.4rem;
-}
-
-.confidence-scale {
-  display: flex;
-  gap: 3px;
-  margin: 10px 0;
-}
-
-.confidence-scale i {
-  width: 6px;
-  height: 14px;
-  border-radius: 2px;
-  background: rgb(245 243 239 / 0.1);
-}
-
-.confidence-scale i[data-on] {
-  background: var(--ice);
-  box-shadow: 0 0 8px rgb(117 216 255 / 0.6);
-}
-
-.stage-lower .confidence > p:last-child {
-  color: var(--text-faint);
-  font-size: 0.74rem;
-  line-height: 1.5;
-}
-
-/* dar sahnede guven bilgisi aciklamanin altina, tek satira iner */
-@container stage (max-width: 660px) {
-  .stage-lower {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .stage .confidence {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    gap: 4px 20px;
-    padding: 16px 0 0;
-    border-top: 1px solid var(--line);
-    border-left: 0;
-  }
-
-  .stage .confidence h3 {
-    grid-column: 1 / -1;
-    margin: 0;
-  }
-
-  .confidence-scale {
-    margin: 0;
-  }
-
-  .stage-lower .confidence > p:last-child {
-    grid-column: 1 / -1;
-  }
-}
-
-/* --- Ayrinti paneli ---------------------------------------------------------- */
-
-.run-aside {
-  --edge: 0.24;
-
-  grid-area: aside;
-  padding: 4px 18px 8px;
-  animation: aside-in 380ms var(--ease);
-}
-
-@keyframes aside-in {
-  from {
-    opacity: 0;
-    translate: 12px 0;
-  }
-}
-
-.run-aside section {
-  padding: 14px 0;
-}
-
-.run-aside section + section {
-  border-top: 1px solid var(--line);
-}
-
-.run-aside h2 {
-  margin: 0 0 10px;
-  color: var(--text-soft);
-  font-family: var(--font-body);
-  font-size: 0.76rem;
-  font-weight: 500;
-}
-
-.run-aside p {
-  margin: 0;
-  color: var(--text-faint);
-  font-size: 0.8rem;
-}
-
-.run-aside dl {
-  margin: 0;
-  font-size: 0.8rem;
-}
-
-.run-aside dl div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 3px 0;
-}
-
-.run-aside dt {
-  color: var(--text-faint);
-}
-
-.run-aside dd {
-  margin: 0;
-  font-family: var(--font-code);
-  font-size: 0.74rem;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
-.skipped-files {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.76rem;
-}
-
-.skipped-files li {
-  display: grid;
-  padding: 4px 0;
-}
-
-.skipped-files code {
-  overflow-wrap: anywhere;
-}
-
-.skipped-files span {
-  color: var(--text-faint);
-}
-
-.repair {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.repair li {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
-  padding: 5px 0 5px 24px;
+}
+
+.detail-notice {
+  padding: 9px var(--page-gutter);
+  border-bottom: 1px solid var(--hair);
+  background: var(--surface-hover);
+  font-size: var(--fs-ui);
+}
+
+.detail-notice[data-tone='warning'] {
+  color: var(--warm);
+}
+
+/* --- Sekmeler ve govde ---------------------------------------------------------- */
+
+.detail > .stage-tabs {
+  padding-inline: calc(var(--page-gutter) - 12px) var(--page-gutter);
+}
+
+.detail-tools {
+  display: flex;
+  gap: 4px;
+}
+
+.detail .detail-tools .ds-btn {
+  width: 28px;
+  height: 28px;
+  border-color: transparent;
+  background: transparent;
   color: var(--text-faint);
-  font-size: 0.8rem;
 }
 
-.repair li::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 3px;
-  width: 9px;
-  height: 9px;
-  translate: 0 -50%;
-  border: 1px dashed var(--line-strong);
-  border-radius: 50%;
-}
-
-.repair li:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  top: calc(50% + 6px);
-  bottom: calc(-50% + 6px);
-  left: 7.5px;
-  border-left: 1px dashed var(--line);
-}
-
-.repair li[data-current] {
+.detail .detail-tools .ds-btn[aria-pressed='true'] {
+  background: var(--surface-active);
   color: var(--text);
 }
 
-.repair li[data-current]::before {
-  border: 0;
-  background: var(--ice);
-  box-shadow: 0 0 10px var(--ice);
-}
-
-.repair small {
-  color: var(--text-faint);
-  font-size: 0.7rem;
-}
-
-/* --- Sonucsuz, bulgusuz ve hata durumlari ----------------------------------- */
-
-.outcome {
-  grid-area: stage;
+.detail-body {
   display: grid;
-  justify-items: start;
-  align-content: center;
-  gap: 12px;
-  min-height: 340px;
-  padding: 40px;
-  background:
-    radial-gradient(
-      560px 280px at 0% 0%,
-      color-mix(in srgb, var(--tone) 18%, transparent),
-      transparent 75%
-    ),
-    var(--panel);
+  flex: 1;
+  grid-template-columns: 276px minmax(0, 1fr) 272px;
 }
 
-.outcome[data-tone='failed'] {
-  --tone: var(--critical);
+.detail-body[data-list='closed'] {
+  grid-template-columns: minmax(0, 1fr) 272px;
 }
 
-.outcome[data-tone='clean'] {
-  --tone: var(--ok);
+.detail-body[data-aside='closed'] {
+  grid-template-columns: 276px minmax(0, 1fr);
 }
 
-.outcome h2,
-.inspect-message h1 {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 2.4rem;
-  font-weight: 400;
-  line-height: 1.05;
+.detail-body[data-list='closed'][data-aside='closed'] {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.outcome p {
-  max-width: 58ch;
-  margin: 0;
-  color: var(--text-soft);
+/* yan sutunlar sayfa kayarken yerinde kalir */
+.detail-list,
+.detail-aside {
+  min-width: 0;
+  background: var(--surface);
 }
 
-.outcome code {
-  color: var(--text);
-  overflow-wrap: anywhere;
+.detail-list {
+  border-right: 1px solid var(--hair);
 }
 
-.outcome details {
-  max-width: 100%;
+.detail-aside {
+  border-left: 1px solid var(--hair);
+}
+
+.detail-list > div,
+.detail-aside > div {
+  position: sticky;
+  top: var(--topbar-height);
+  max-height: calc(100dvh - var(--topbar-height));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+/* --- Bulgu listesi --------------------------------------------------------------- */
+
+.detail-list header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+}
+
+.detail .detail-list h2,
+.detail .detail-aside h2 {
+  font-size: var(--fs-title);
+}
+
+.detail-list header span {
   color: var(--text-faint);
-  font-size: 0.82rem;
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
 }
 
-.outcome summary {
-  min-height: 32px;
+.detail-filters {
+  display: grid;
+  gap: 6px;
+  padding: 0 12px 12px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.detail-filters select {
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface-hover);
+  color: var(--text);
+  font: 400 var(--fs-ui) var(--font-body);
   cursor: pointer;
 }
 
-.inspect-message {
-  display: grid;
-  justify-items: start;
-  gap: 12px;
-  max-width: 640px;
-  margin: 40px auto 0;
-  padding: 36px;
+.detail-filters option {
+  background: var(--surface-float);
 }
 
-.inspect-message p {
+.detail-list li {
+  border-bottom: 1px solid var(--hair);
+}
+
+.detail-list .finding-row {
+  padding-block: 13px;
+}
+
+.detail-keys {
+  padding: 12px 16px;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.detail-keys .kbd {
+  border-color: var(--hair-strong);
+  font-size: 0.6875rem;
+}
+
+.detail-keys .kbd + .kbd,
+.detail-keys .kbd:last-of-type {
+  margin-left: 10px;
+}
+
+/* --- Kod inceleme ----------------------------------------------------------------- */
+
+.detail-panel {
+  container: panel / inline-size;
+  min-width: 0;
+  padding: 20px clamp(16px, 3vw, 36px) 40px;
+}
+
+.detail-finding,
+.detail-repair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 18px;
+  max-width: 940px;
+  margin-inline: auto;
+  animation: detail-in 220ms var(--ease) both;
+}
+
+@keyframes detail-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+.detail-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px 16px;
+}
+
+.detail-heading > div:first-child p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.detail-heading b {
+  color: var(--severity-text);
+  font-weight: 500;
+}
+
+.detail-heading > div:first-child p span:last-child {
+  padding-left: 10px;
+  border-left: 1px solid var(--hair-strong);
+}
+
+.detail .detail-heading h2 {
+  margin-top: 4px;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  letter-spacing: -0.024em;
+}
+
+.detail-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-step span {
+  margin-right: 4px;
+}
+
+.detail-lede {
+  grid-column: 1 / -1;
+  max-width: 76ch;
+  color: var(--text-soft);
+  font-size: var(--fs-body);
+}
+
+.detail-panel .editor {
+  container: editor / inline-size;
+}
+
+.detail-panel .editor figcaption {
+  padding-block: 6px;
+}
+
+.detail-panel .editor pre {
+  padding: 14px 0 12px;
+  font-size: var(--fs-ui);
+  line-height: 1.95;
+}
+
+.detail-panel .editor-problem {
+  margin-top: 10px;
+  background: color-mix(in oklab, var(--severity) 8%, transparent);
+  font-size: var(--fs-caption);
+}
+
+.detail-panel .editor-status {
+  font-size: var(--fs-caption);
+}
+
+.detail .detail-explain h3 {
+  font-size: var(--fs-lead);
+  letter-spacing: -0.012em;
+}
+
+.detail-explain p {
+  max-width: 72ch;
+  margin-top: 8px;
+  color: #cddae4;
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.detail-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hair);
+}
+
+.detail-next p {
+  flex: 1;
+  min-width: 220px;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.detail-outcome {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  max-width: 62ch;
+  margin-inline: auto;
+  padding-block: 32px;
+}
+
+.detail .detail-outcome h2 {
+  font-size: var(--fs-heading);
+  letter-spacing: -0.02em;
+}
+
+.detail-outcome p {
+  color: var(--text-soft);
+  font-size: var(--fs-body);
+}
+
+.detail-outcome summary {
+  color: var(--text-soft);
+  font-size: var(--fs-ui);
+  cursor: pointer;
+}
+
+.detail-outcome details code {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+/* --- Analiz bilgileri -------------------------------------------------------------- */
+
+.detail-aside > div {
+  padding: 14px 18px 24px;
+}
+
+.detail-confidence {
+  display: grid;
+  gap: 4px;
+  padding: 14px 0 16px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.detail .detail-aside h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+  font-weight: 400;
+}
+
+.detail-confidence p {
+  font-size: var(--fs-metric);
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-confidence p small {
+  margin-left: 2px;
+  color: var(--text-soft);
+  font-size: 1.125rem;
+}
+
+/* ince olcek: dolu cizgiler modelin bildirdigi oran */
+.detail-confidence > span {
+  display: flex;
+  justify-content: space-between;
+  max-width: 236px;
+  height: 14px;
+}
+
+.detail-confidence i {
+  width: 2px;
+  background: var(--hair-strong);
+}
+
+.detail-confidence i[data-on] {
+  background: var(--blue);
+}
+
+.detail-confidence > small {
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.detail-aside dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: var(--fs-ui);
+}
+
+.detail-aside dt {
+  color: var(--text-faint);
+}
+
+.detail-aside dd {
+  font-family: var(--font-code);
+  font-size: var(--fs-caption);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.detail .detail-skipped li {
+  display: grid;
+  gap: 1px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: var(--fs-caption);
+}
+
+.detail-skipped span {
+  color: var(--text-faint);
+}
+
+.detail-runs {
+  display: grid;
+  justify-items: stretch;
+  gap: 8px;
+  padding-top: 18px;
+}
+
+.detail-runs > p {
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.detail .detail-runs ol {
+  margin-inline: -8px;
+}
+
+.detail-runs a {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 10px;
+  padding: 7px 8px 7px 10px;
+  border-radius: var(--radius-small);
+  color: var(--text);
+  font-size: var(--fs-caption);
+  text-decoration: none;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.detail-runs a[aria-current] {
+  background: var(--surface-active);
+}
+
+.detail-runs a[aria-current]::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 0;
+  width: 2px;
+  background: var(--blue);
+}
+
+.detail-runs code {
+  color: var(--beam);
+  font-size: var(--fs-caption);
+}
+
+.detail-runs span {
   color: var(--text-soft);
 }
 
-.inspect-loading > .skeleton {
-  height: 90px;
-  margin-bottom: 14px;
+.detail-runs span[data-status='FAILED'] {
+  color: var(--warm);
 }
 
-.inspect-loading .inspect-body .skeleton {
-  height: 460px;
+.detail-runs time {
+  grid-column: 1 / -1;
+  color: var(--text-faint);
+}
+
+.detail-runs .planned-action {
+  justify-self: start;
+  margin-left: -12px;
+}
+
+/* --- Yukleme ve hata ---------------------------------------------------------------- */
+
+.detail-loading {
+  gap: 16px;
+  padding: 16px var(--page-gutter);
+}
+
+.detail-loading .skeleton:first-of-type {
+  height: 96px;
+}
+
+.detail-loading .skeleton:last-of-type {
+  flex: 1;
+  min-height: 420px;
+}
+
+.detail-message {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  max-width: 560px;
+  margin: 16px var(--page-gutter);
+  padding: 20px 22px;
+}
+
+.detail-message h1 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-lead);
+  font-weight: 500;
+}
+
+.detail-message p {
+  color: var(--text-soft);
+  font-size: var(--fs-body);
 }
 
 @media (hover: hover) {
-  .finding-filter button:hover {
-    border-color: var(--line-strong);
-    color: var(--text);
-  }
-
-  .finding-nav li button:not([aria-current]):hover {
-    background: rgb(245 243 239 / 0.05);
-    color: var(--text);
+  .detail-runs a:hover:not([aria-current]) {
+    background: var(--surface-hover);
   }
 }
 
-/* --- Olculer ----------------------------------------------------------------- */
+/* --- Olculer ------------------------------------------------------------------------- */
 
-/* ayrinti paneli sahnenin altina iner */
-@container inspect (max-width: 1099px) {
-  .inspect-body,
-  .inspect-body[data-single] {
-    grid-template-columns: 270px minmax(0, 1fr);
-    grid-template-areas:
-      'list stage'
-      'list aside';
+@container detail (max-width: 1100px) {
+  .detail-body {
+    grid-template-columns: 232px minmax(0, 1fr) 232px;
   }
 
-  .inspect-body[data-aside='closed'] {
-    grid-template-areas: 'list stage';
+  .detail-body[data-list='closed'] {
+    grid-template-columns: minmax(0, 1fr) 232px;
   }
 
-  .inspect-body[data-list='closed'],
-  .inspect-body[data-list='closed'][data-aside='closed'],
-  .inspect-body[data-single] {
+  .detail-body[data-aside='closed'] {
+    grid-template-columns: 232px minmax(0, 1fr);
+  }
+
+  .detail-body[data-list='closed'][data-aside='closed'] {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'stage'
-      'aside';
-  }
-
-  .inspect-body[data-list='closed'][data-aside='closed'] {
-    grid-template-areas: 'stage';
-  }
-
-  .run-aside {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    column-gap: 28px;
-  }
-
-  .run-aside section + section {
-    border-top: 0;
   }
 }
 
-@container inspect (max-width: 760px) {
-  .inspect-body,
-  .inspect-body[data-aside='closed'],
-  .inspect-body[data-single] {
+/* analiz bilgileri alta iner */
+@container detail (max-width: 900px) {
+  .detail-body,
+  .detail-body[data-aside='closed'] {
+    grid-template-columns: 232px minmax(0, 1fr);
+  }
+
+  .detail-body[data-list='closed'],
+  .detail-body[data-list='closed'][data-aside='closed'] {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'list'
-      'stage'
-      'aside';
   }
 
-  .inspect-body[data-list='closed'],
-  .inspect-body[data-single] {
-    grid-template-areas:
-      'stage'
-      'aside';
+  .detail-aside {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--hair);
+    border-left: 0;
   }
 
-  .finding-nav {
+  .detail-aside > div {
+    position: static;
+    max-height: none;
+    padding-inline: var(--page-gutter);
+  }
+}
+
+/* tek sutun: bulgu listesi ustte yatay serit */
+@container detail (max-width: 620px) {
+  .detail-body,
+  .detail-body[data-aside='closed'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detail-list {
+    border-right: 0;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .detail-list > div {
     position: static;
     max-height: none;
   }
 
-  /* kisa liste: kod ekranin disina itilmesin */
-  .finding-nav ul {
-    max-height: 250px;
+  .detail .detail-list ul {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 220px;
+    overflow-x: auto;
   }
 
-  .finding-keys {
+  .detail-list li {
+    border-right: 1px solid var(--hair);
+    border-bottom: 0;
+  }
+
+  .detail-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .detail-keys {
     display: none;
   }
 
-  .stage-content {
-    padding: 16px 16px 22px;
+  /* tek sutunda panel gizleme gerekmez */
+  .detail-tools {
+    display: none;
   }
+}
 
-  .stage h2 {
-    font-size: 1.25rem;
+@container panel (max-width: 600px) {
+  .editor-actions button,
+  .editor-actions a {
+    gap: 0;
+    width: 30px;
+    justify-content: center;
+    padding: 0;
+    font-size: 0;
   }
+}
 
-  .stage-lower {
+@container panel (max-width: 440px) {
+  .detail-heading {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .confidence {
-    padding: 18px 0 0;
-    border-top: 1px solid var(--line);
-    border-left: 0;
-  }
-
-  .run-links {
-    margin-left: 0;
-  }
-
-  .run-identity h1 {
-    font-size: 2.5rem;
-  }
-
-  .evidence pre {
-    font-size: 0.8rem;
-  }
-
-  .evidence-line {
-    grid-template-columns: 42px minmax(0, 1fr);
-  }
-
-  .outcome {
-    padding: 24px;
   }
 }
