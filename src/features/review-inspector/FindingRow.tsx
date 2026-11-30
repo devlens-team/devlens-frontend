@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { SeverityMark } from '@/features/analyses/marks'
 import { categoryName } from '@/features/analyses/metrics'
 import { SEVERITY_LABEL } from '@/features/analyses/severity'
@@ -5,26 +6,19 @@ import type { Finding } from '@/types/api'
 
 interface Props {
   finding: Finding
-  current: boolean
+  current?: boolean
   /** Birden cok PR'in bulgulari listelenirken hangi PR oldugu yazilir. */
   prNumber?: number
-  onSelect: () => void
+  /** Verilirse satir bir baglantidir; verilmezse secim dugmesi. */
+  to?: string
+  onSelect?: () => void
 }
 
 /** Bulgu listelerinin ortak satiri: derece, kategori ve konum. */
-export default function FindingRow({ finding, current, prNumber, onSelect }: Props) {
+export default function FindingRow({ finding, current = false, prNumber, to, onSelect }: Props) {
   const name = finding.file.slice(finding.file.lastIndexOf('/') + 1)
-
-  return (
-    <button
-      type="button"
-      className="finding-row"
-      data-severity={finding.severity}
-      aria-current={current || undefined}
-      // Modelin basligi uzerine gelince; secilince ayrintida okunur.
-      title={finding.title}
-      onClick={onSelect}
-    >
+  const content = (
+    <>
       <span className="finding-row-rank">
         <SeverityMark severity={finding.severity} />
         {SEVERITY_LABEL[finding.severity]}
@@ -34,6 +28,25 @@ export default function FindingRow({ finding, current, prNumber, onSelect }: Pro
       <code>
         {name}:{finding.lineStart}
       </code>
+    </>
+  )
+  const shared = {
+    className: 'finding-row',
+    'data-severity': finding.severity,
+    // Modelin basligi uzerine gelince; ayrintida okunur.
+    title: finding.title,
+  }
+
+  if (to) {
+    return (
+      <Link {...shared} to={to}>
+        {content}
+      </Link>
+    )
+  }
+  return (
+    <button {...shared} type="button" aria-current={current || undefined} onClick={onSelect}>
+      {content}
     </button>
   )
 }

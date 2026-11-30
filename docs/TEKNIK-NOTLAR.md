@@ -12,6 +12,8 @@ sure, model ve token bilgisi icin Overview her analiz icin `GET /api/v1/analyses
 - Ayni ayrinti ikinci kez istenmez; yoldaki istek paylasilir; ayni anda en fazla 4 istek gider.
 - Overview en fazla su kadarini ister: her PR'in son tamamlanan analizi (12'ye kadar), en yeni 12
   tamamlanan analiz, son basarisiz analiz ve secilen analiz. Tipik ust sinir 25 civarindadir.
+- Reviews tablosu severity, sure ve hata kodu icin ustteki 24 satirin ve onizlenen analizin
+  ayrintisini ister (2026-11-30'da 6'dan yukseltildi). Oneri A gelirse bu istekler gerekmez.
 - Yenilemede yalnizca son 15 dakikanin, GitHub yorum adresi henuz bos olan kayitlari tekrar okunur.
 - Onbellek sayfa yeniden yuklenince sifirlanir.
 - 2026-11-30 olcumu (50 analizlik sahte veri, yuklenirken uc hizli secim): onceden 59 istek, 44'u

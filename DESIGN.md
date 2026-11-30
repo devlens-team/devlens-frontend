@@ -173,8 +173,24 @@ patch, Validation, Approval); uc sutun:
 - Tur (Security, Logic, Other) AI sozlesmesindeki kategoriden turetilir.
 - Bulgu satiri (`FindingRow`) ve sekmeler (`StageTabs`) Overview ile ortaktir (`workbench.css`).
 
-Reviews ve Repositories yeni kabuk ve renklerle calisir; kendi yeniden tasarimlari sonraki
-adimlardadir.
+### Reviews (`pages/AnalysisListPage.tsx`, `features/reviews/`)
+
+Baslik ve arama; tam genislikte sonuc sekmeleri (All runs, With findings, Clean, Failed) ve gorunum
+secici; depo ve siralama; tek tablo; sagda onizleme sutunu.
+
+- Butun analizler tek tablodadir; PR gorunumunde her PR tablo icinde bir baslik satiridir (analiz
+  izi, son sonuc, GitHub). Sutunlar gruplar arasinda hizali kalir ve basliklari yapiskandir.
+- Sutunlar: commit ("Latest result", "Rerun"), durum (basarisizsa hata kodu), bulgu sayisi, dort
+  sabit gozlu severity, sure, tarih. Bulgu ve tarih basligindan da siralanir.
+- Analiz izi grafikle ayni isaretleri kullanir: mavi cubuk bulgulu, yesil cizgi temiz, turuncu
+  baklava basarisiz.
+- Onizleme: PR'daki yeri, derece sayilari, bulgu baglantilari, analiz bilgisi, onarim durumu
+  (Planned), GitHub baglantilari. `J`/`K` satirlarda gezdirir, `Esc` kapatir, `/` aramaya goturur.
+- Dar ekranda sutunlar sirayla gizlenir, 640 pikselin altinda satirlar iki satirlik kayit olur;
+  onizleme 1180 pikselin altinda cekmecedir.
+- Filtre, arama, siralama, gorunum ve onizleme adreste tutulur.
+
+Repositories yeni kabuk ve renklerle calisir; kendi yeniden tasarimi sonraki adimdadir.
 
 ### Kod ve onarim (`features/code/`, `features/repair/`)
 
