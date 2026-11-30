@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DevLens render studio</title>
+    <style>
+      body {
+        margin: 0;
+        background: #02070a;
+        color: #a9bbc8;
+        font:
+          13px system-ui,
+          sans-serif;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      p {
+        position: fixed;
+        left: 12px;
+        bottom: 8px;
+        margin: 0;
+        mix-blend-mode: difference;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas></canvas>
+    <p id="status"></p>
+    <script type="module">
+      // Kullanim: /prototypes/render/?scene=atmosphere&w=2400&h=1500&samples=320
+      import { render } from './studio.js'
+      import * as scenes from './scenes.js'
+      const query = new URLSearchParams(location.search)
+      const name = query.get('scene') ?? 'atmosphere'
+      const options = {
+        width: Number(query.get('w') ?? 1200),
+        height: Number(query.get('h') ?? 750),
+        samples: Number(query.get('samples') ?? 48),
+      }
+      const status = document.getElementById('status')
+      render(document.querySelector('canvas'), scenes[name], {
+        ...options,
+        onProgress: (n) => (status.textContent = `${name} ${n}/${options.samples}`),
+      }).then(
+        (glError) => (window.__done = { glError }),
+        (error) => (window.__done = { error: String(error) }),
+      )
+    </script>
+  </body>
+</html>
