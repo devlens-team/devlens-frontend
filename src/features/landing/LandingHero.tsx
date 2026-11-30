@@ -1,11 +1,14 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import LensStage, { CARD_LIFT, type LensMotion } from './LensStage'
 import './landing.css'
 
 gsap.registerPlugin(ScrollTrigger)
+
+/** Dalisin yapildigi ekranlar; landing.css icindeki medya sorgusuyla ayni olmali. */
+const DIVE = '(min-width: 961px) and (min-height: 620px)'
 
 export type ServiceState = 'loading' | 'ok' | 'error'
 
@@ -31,7 +34,14 @@ const TITLE =
       : 'lens'
   ]
 
-export default function LandingHero({ service }: { service: ServiceState }) {
+interface Props {
+  service: ServiceState
+  paused: boolean
+  onToggleMotion: () => void
+}
+
+export default function LandingHero({ service, paused, onToggleMotion }: Props) {
+  const track = useRef<HTMLDivElement>(null)
   const root = useRef<HTMLElement>(null)
   const slot = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
@@ -42,16 +52,16 @@ export default function LandingHero({ service }: { service: ServiceState }) {
     found: 0,
     emit: 0,
     scroll: 0,
+    dive: 0,
   })
   const opening = useRef<gsap.core.Timeline>(null)
-  const [paused, setPaused] = useState(false)
 
   useLayoutEffect(() => {
-    const media = gsap.matchMedia(root)
+    const media = gsap.matchMedia(track)
     const values = motion.current
 
     media.add('(prefers-reduced-motion: reduce)', () => {
-      Object.assign(values, { intro: 1, assemble: 1, scan: 1, found: 1, emit: 1, scroll: 0 })
+      Object.assign(values, { intro: 1, assemble: 1, scan: 1, found: 1, emit: 1 })
     })
 
     media.add('(prefers-reduced-motion: no-preference)', () => {
@@ -87,11 +97,31 @@ export default function LandingHero({ service }: { service: ServiceState }) {
           { opacity: 0, x: -14, scale: 0.97, duration: 0.9, ease: 'power3.out' },
           4.05,
         )
+    })
 
-      // Kaydirirken mercek geride kalir ve buyur, yazi one dogru cekilir.
+    // Genis ekran: acilis sabitlenir, kaydirdikca mercegin icindeki koda dalinir.
+    media.add(`${DIVE} and (prefers-reduced-motion: no-preference)`, () => {
+      const dive = gsap.timeline({
+        scrollTrigger: {
+          trigger: track.current,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.5,
+        },
+      })
+      dive
+        .fromTo(values, { dive: 0 }, { dive: 1, duration: 1, ease: 'none' }, 0)
+        .to('.lp-copy-inner', { y: -120, autoAlpha: 0, duration: 0.32, ease: 'power1.in' }, 0)
+        .to('.lp-finding-lift', { y: 60, autoAlpha: 0, duration: 0.25, ease: 'power1.in' }, 0)
+        .to('.lp-foot', { autoAlpha: 0, duration: 0.15 }, 0)
+        .fromTo('.lp-hero-veil', { opacity: 0 }, { opacity: 1, duration: 0.32 }, 0.68)
+    })
+
+    // Dar ekran: sayfa akar, mercek geride kalir.
+    media.add('(max-width: 960px) and (prefers-reduced-motion: no-preference)', () => {
       const scrub = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: 0.5 }
       gsap.fromTo(values, { scroll: 0 }, { scroll: 1, ease: 'none', scrollTrigger: scrub })
-      gsap.to('.lp-copy-inner', { y: -110, opacity: 0.15, ease: 'none', scrollTrigger: scrub })
+      gsap.to('.lp-copy-inner', { y: -80, opacity: 0.2, ease: 'none', scrollTrigger: scrub })
       gsap.to('.lp-finding-lift', { y: -CARD_LIFT, ease: 'none', scrollTrigger: scrub })
     })
 
@@ -100,65 +130,68 @@ export default function LandingHero({ service }: { service: ServiceState }) {
 
   function toggleMotion() {
     if (!paused) opening.current?.progress(1)
-    setPaused(!paused)
+    onToggleMotion()
   }
 
   return (
-    <section ref={root} className="lp lp-hero" aria-labelledby="hero-title">
-      <link rel="stylesheet" href={FONTS} precedence="default" />
-      <LensStage motion={motion} slot={slot} card={card} paused={paused} />
-      <div ref={slot} className="lp-lens-slot" aria-hidden="true" />
+    <div ref={track} className="lp-hero-track">
+      <section ref={root} className="lp lp-hero" aria-labelledby="hero-title">
+        <link rel="stylesheet" href={FONTS} precedence="default" />
+        <LensStage motion={motion} slot={slot} card={card} paused={paused} />
+        <div ref={slot} className="lp-lens-slot" aria-hidden="true" />
 
-      <div className="lp-copy">
-        <div className="lp-copy-inner">
-          <h1 id="hero-title">
-            {TITLE.map((line) => (
-              <span className="lp-line" key={line}>
-                <span>{line} </span>
-              </span>
-            ))}
-          </h1>
-          <p className="lp-lede">
-            DevLens reviews every pull request for security flaws and logic errors, then comments on
-            the lines that cause them.
-          </p>
-          <div className="lp-actions">
-            <Link className="lp-button lp-button-solid" to="/app">
-              Open the app
-            </Link>
-            <Link className="lp-button lp-glass" to="#flow-title">
-              How it works
-            </Link>
+        <div className="lp-copy">
+          <div className="lp-copy-inner">
+            <h1 id="hero-title">
+              {TITLE.map((line) => (
+                <span className="lp-line" key={line}>
+                  <span>{line} </span>
+                </span>
+              ))}
+            </h1>
+            <p className="lp-lede">
+              DevLens reviews every pull request for security flaws and logic errors, then comments
+              on the lines that cause them.
+            </p>
+            <div className="lp-actions">
+              <Link className="lp-button lp-button-solid" to="/app">
+                Open the app
+              </Link>
+              <Link className="lp-button lp-glass" to="#how-it-works">
+                How it works
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div ref={card} className="lp-finding-anchor">
-        <div className="lp-finding-lift">
-          <figure className="lp-finding lp-glass">
-            <div className="lp-finding-head">
-              <span className="lp-severity">Critical</span>
-              <span className="lp-preview">Product preview</span>
-            </div>
-            <figcaption>
-              <strong>SQL injection</strong>
-              <span className="lp-finding-text">
-                Request input is written straight into the query.
-              </span>
-              <code>app/db.py, line 5</code>
-            </figcaption>
-          </figure>
+        <div ref={card} className="lp-finding-anchor">
+          <div className="lp-finding-lift">
+            <figure className="lp-finding lp-glass">
+              <div className="lp-finding-head">
+                <span className="lp-severity">Critical</span>
+                <span className="lp-preview">Product preview</span>
+              </div>
+              <figcaption>
+                <strong>SQL injection</strong>
+                <span className="lp-finding-text">
+                  Request input is written straight into the query.
+                </span>
+                <code>app/db.py, line 5</code>
+              </figcaption>
+            </figure>
+          </div>
         </div>
-      </div>
 
-      <div className="lp-foot">
-        <span className="lp-service" data-state={service} role="status">
-          {SERVICE_TEXT[service]}
-        </span>
-        <button type="button" className="lp-motion" onClick={toggleMotion}>
-          {paused ? 'Play motion' : 'Pause motion'}
-        </button>
-      </div>
-    </section>
+        <div className="lp-foot">
+          <span className="lp-service" data-state={service} role="status">
+            {SERVICE_TEXT[service]}
+          </span>
+          <button type="button" className="lp-motion" onClick={toggleMotion}>
+            {paused ? 'Play motion' : 'Pause motion'}
+          </button>
+        </div>
+        <div className="lp-hero-veil" aria-hidden="true" />
+      </section>
+    </div>
   )
 }

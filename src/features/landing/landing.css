@@ -62,7 +62,7 @@
 /* --- Ust cubuk ------------------------------------------------------------ */
 
 .lp-nav {
-  position: absolute;
+  position: fixed;
   inset: 0 0 auto;
   z-index: 10;
   display: grid;
@@ -70,6 +70,26 @@
   align-items: center;
   gap: 16px;
   padding: 24px var(--lp-gutter);
+}
+
+/* Asagida icerik arkasindan gecerken okunurluk icin ince bir karartma */
+.lp-nav::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -28px;
+  z-index: -1;
+  background: linear-gradient(rgb(2 7 10 / 0.88), rgb(2 7 10 / 0.6) 55%, transparent);
+  opacity: 0;
+  transition: opacity 250ms ease-out;
+  pointer-events: none;
+}
+
+.lp-nav[data-scrolled]::before {
+  opacity: 1;
+}
+
+.lp-nav[data-scrolled] {
+  padding-block: 12px;
 }
 
 .lp-brand {
@@ -119,9 +139,9 @@
 /* --- Acilis ekrani -------------------------------------------------------- */
 
 .lp-hero {
-  --r: min(32svh, 20.5vw);
-  --cx: 69%;
-  --cy: 46%;
+  --r: min(28svh, 18vw);
+  --cx: 70%;
+  --cy: 47%;
 
   position: relative;
   isolation: isolate;
@@ -174,7 +194,7 @@
   inset: auto 0 0;
   z-index: -1;
   height: 120px;
-  background: linear-gradient(transparent, var(--ink));
+  background: linear-gradient(transparent, var(--lp-black));
   pointer-events: none;
 }
 
@@ -277,8 +297,8 @@
 
 .lp-finding-anchor {
   position: absolute;
-  left: min(calc(var(--cx) + var(--r) * 0.62), calc(100% - 296px - var(--lp-gutter) * 0.6));
-  top: calc(var(--cy) + var(--r) * 0.6);
+  left: min(calc(var(--cx) + var(--r) * 0.66), calc(100% - 296px - var(--lp-gutter)));
+  top: calc(var(--cy) + var(--r) * 0.64);
   width: 296px;
 }
 
@@ -424,9 +444,78 @@
   }
 }
 
-/* Asagidaki bolumler henuz eski tasarimda; baglanti basligin biraz ustune insin */
-#flow-title {
-  scroll-margin-top: 32px;
+/* --- Sayfa zemini ve bolumler ---------------------------------------------- */
+
+body:has(.lp-page) {
+  background: #02070a;
+}
+
+.lp-page {
+  overflow-x: clip;
+  background: #02070a;
+}
+
+.lp-hero-veil {
+  position: absolute;
+  inset: 0;
+  background: var(--lp-black);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lp-after {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Bolumler boyunca ekranda kalan ortak isik */
+.lp-sky {
+  position: sticky;
+  top: 0;
+  z-index: -2;
+  height: 100svh;
+  margin-bottom: -100svh;
+  pointer-events: none;
+}
+
+.lp-sky canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ust kenar acilisin siyahina baglanir */
+.lp-after::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 70svh;
+  background: linear-gradient(#02070a, transparent);
+  pointer-events: none;
+}
+
+/* alt kenar kapanisin siyahina karisir */
+.lp-after::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 55svh;
+  background: linear-gradient(transparent, #02070a);
+  pointer-events: none;
+}
+
+/* useScene ve LandingHero ile ayni kosul */
+@media (min-width: 961px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+  .lp-hero-track {
+    height: 190svh;
+  }
+
+  .lp-hero-track .lp-hero {
+    position: sticky;
+    top: 0;
+  }
 }
 
 /* --- Dar ve dikey ekranlar ------------------------------------------------ */

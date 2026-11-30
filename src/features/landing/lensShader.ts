@@ -7,12 +7,7 @@
  * Camlar, goruntuyu ornekleme koordinatini bukerek kirar; yansimalari ustune eklenir.
  */
 
-export const VERTEX_SHADER = `#version 300 es
-void main() {
-  vec2 corner = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
-  gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
-}
-`
+import { LIGHT_GLSL } from './shaderCommon'
 
 export const FRAGMENT_SHADER = `#version 300 es
 precision highp float;
@@ -35,60 +30,11 @@ uniform sampler2D uWide;
 uniform sampler2D uFocus;
 uniform vec4 uWideRect;    // x0, yUst, genislik, yukseklik
 uniform vec4 uFocusRect;
+uniform float uQuiet;      // 1: kapanis bolumu, kod ve on cam yok
 
 const float MAGNIFY = 1.56;
 
-// sRGB paletin dogrusal karsiliklari
-const vec3 BLACK = vec3(0.0006, 0.0021, 0.0030);   // #02070A
-const vec3 NAVY = vec3(0.0021, 0.0091, 0.0222);    // #071529
-const vec3 OCEAN = vec3(0.0024, 0.0685, 0.2307);   // #084B85
-const vec3 BLUE = vec3(0.0006, 0.3095, 0.7305);    // #0297DE
-const vec3 ICE = vec3(0.1779, 0.6867, 1.0);        // #75D8FF
-const vec3 ORANGE = vec3(0.9734, 0.1714, 0.0742);  // #FC734D
-const vec3 COPPER = vec3(0.2195, 0.0467, 0.0296);  // #813D30
-const vec3 CORAL = vec3(1.0, 0.3564, 0.1912);      // #FFA17E
-const vec3 PEACH = vec3(1.0, 0.6172, 0.4564);      // #FFCEB4
-const vec3 SOFT = vec3(0.9131, 0.8963, 0.8632);    // #F5F3EF
-
-// Tam sayili karma: kayan noktali surumler bazi ekran kartlarinda hucre sinirlarinda leke birakir.
-float hash(vec2 p) {
-  uvec2 q = uvec2(ivec2(floor(p)) + 32768);
-  uint h = (q.x * 1597334673u) ^ (q.y * 3812015801u);
-  h = (h ^ (h >> 16u)) * 2246822519u;
-  h ^= h >> 13u;
-  return float(h & 16777215u) / 16777216.0;
-}
-
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
-    f.y);
-}
-
-float fbm(vec2 p) {
-  float sum = 0.0;
-  float amp = 0.55;
-  for (int i = 0; i < 3; i++) {
-    sum += amp * noise(p);
-    p = mat2(1.6, 1.2, -1.2, 1.6) * p;
-    amp *= 0.46;
-  }
-  return sum;
-}
-
-float blob(vec2 p, vec2 c, vec2 size) {
-  vec2 d = (p - c) / size;
-  return exp(-dot(d, d));
-}
-
-float sq(float v) {
-  return v * v;
-}
-
+${LIGHT_GLSL}
 mat2 turn(float a) {
   return mat2(cos(a), sin(a), -sin(a), cos(a));
 }
@@ -109,31 +55,6 @@ vec3 blurredCode(vec2 p, float spread) {
     sum += sampleCode(uWide, uWideRect, p + r * vec2(cos(a), sin(a)), 2.8);
   }
   return sum / 8.0;
-}
-
-/*
- * Bir isik akisi. Uclarda acilir, mercekte toplanir (odak).
- * spread.x sol uctaki, spread.y sag uctaki yuksekligi verir.
- */
-float streamY(float x, vec2 spread, float phase) {
-  float fan = 1.0 - exp(-x * x * 0.13);
-  float side = mix(spread.x, spread.y, smoothstep(-1.2, 1.2, x));
-  float wave = 0.26 * sin(x * 0.62 + phase + uTime * 0.12)
-    + 0.09 * sin(x * 1.37 - uTime * 0.17 + phase * 2.3);
-  return (side + wave) * fan;
-}
-
-float silk(vec2 p, vec2 spread, float phase, float width, float speed) {
-  float fan = 1.0 - exp(-p.x * p.x * 0.13);
-  float w = width * (0.2 + 0.8 * fan);
-  float d = (p.y - streamY(p.x, spread, phase)) / w;
-  if (abs(d) > 3.5) return 0.0;
-  // uzun pozlama: gurultu akis yonunde gerilir
-  float broad = noise(vec2(p.x * 0.62 - uTime * speed + phase * 7.0, d * 1.5 + phase));
-  float fine = noise(vec2(p.x * 1.1 - uTime * speed * 1.8, d * 5.5 + phase * 3.0));
-  float body = exp(-d * d * 1.1) * (0.18 + 0.95 * broad * broad);
-  float thread = exp(-sq((d - (fine - 0.5) * 1.6) * 3.2)) * broad * 0.55;
-  return body + thread;
 }
 
 /* Akis uzerinde mercege dogru ilerleyen veri darbeleri */
@@ -160,8 +81,10 @@ vec3 scene(vec2 p, float focus) {
   // hacimli isik: soguk sol ustten, sicak sag alttan
   col += OCEAN * blob(q, vec2(-0.9, 1.15) + drift, vec2(2.1, 1.35)) * (0.78 + 0.16 * breath);
   col += BLUE * blob(q, vec2(-0.25, 0.72) + drift, vec2(0.95, 0.62)) * 0.2;
-  col += COPPER * blob(q, vec2(1.55, -0.95) - drift, vec2(1.85, 1.25)) * (1.02 + 0.18 * (1.0 - breath));
-  col += ORANGE * blob(q, vec2(0.98, -0.66) - drift, vec2(0.9, 0.56)) * 0.3;
+  vec2 q2 = p + warp * 1.7;
+  col += COPPER * blob(q, vec2(1.65, -1.0) - drift, vec2(2.15, 1.45)) * (0.86 + 0.16 * (1.0 - breath));
+  col += ORANGE * blob(q2, vec2(1.05, -0.7) - drift, vec2(1.15, 0.62)) * 0.17;
+  col += CORAL * blob(q2, vec2(1.5, -0.15) - drift, vec2(0.75, 0.34)) * 0.085;
   col += mix(OCEAN, COPPER, smoothstep(-0.8, 1.4, q.x)) * blob(q, vec2(0.2, -1.5), vec2(2.4, 0.7)) * 0.42;
   col += CORAL * blob(q, vec2(2.0, 0.35) - drift * 0.5, vec2(0.8, 1.0)) * 0.07;
 
@@ -184,7 +107,7 @@ vec3 scene(vec2 p, float focus) {
   float s5 = silk(q, vec2(-2.0, 0.15), 5.3, 0.4, 0.13);
 
   vec3 light = vec3(0.0);
-  light += mix(BLUE, ORANGE, heat) * s1 * 0.4;
+  light += mix(BLUE, mix(ORANGE, CORAL, 0.4), heat) * s1 * 0.36;
   light += mix(OCEAN * 1.6, mix(CORAL, PEACH, 0.35), heat) * s2 * 0.3;
   light += mix(ICE, PEACH, heat) * s3 * 0.34;
   light += mix(OCEAN, COPPER, heat) * s4 * 0.55;
@@ -205,7 +128,10 @@ vec3 scene(vec2 p, float focus) {
   }
 
   // mercek parazit isigi keser: kodun oturdugu bolge koyulasir
-  col *= 1.0 - 0.56 * focus * blob(p, vec2(0.02, 0.0), vec2(0.82, 0.56));
+  col *= 1.0 - 0.56 * focus * (1.0 - uQuiet) * blob(p, vec2(0.02, 0.0), vec2(0.82, 0.56));
+  // sade kipte merkezde iki rengin bulustugu yumusak bir cekirdek
+  col += mix(ICE, CORAL, smoothstep(-0.35, 0.35, p.x - p.y)) * blob(p, vec2(0.0), vec2(0.34, 0.2))
+    * uQuiet * focus * (0.2 + 0.07 * breath);
 
   // kod
   vec3 ink = vec3(0.0);
@@ -219,6 +145,7 @@ vec3 scene(vec2 p, float focus) {
     vec3 hazy = blurredCode(p, 0.075) * smoothstep(-3.2, -1.1, p.x);
     ink = mix(hazy, ink, focus);
   }
+  ink *= 1.0 - uQuiet;
   float gain = mix(0.2, 1.0, focus);
   vec3 plain = mix(ICE, SOFT, 0.55);
   col += plain * ink.r * 0.38 * gain;
@@ -306,7 +233,7 @@ void main() {
 
   // ornekleme koordinatini onden arkaya buk; mercekteki kodun ustunde kirma yapma
   vec2 at = p;
-  at += shard.dir * shard.mask * (1.0 - lens.mask) * 0.15 * pow(min(shard.r, 1.0), 4.0);
+  at += shard.dir * shard.mask * (1.0 - uQuiet) * (1.0 - lens.mask) * 0.15 * pow(min(shard.r, 1.0), 4.0);
 
   float focus = lens.mask * (1.0 - smoothstep(0.8, 0.99, lens.r));
   float bend = pow(min(lens.r, 1.0), 7.0);
@@ -349,9 +276,9 @@ void main() {
   col += mix(BLUE, ICE, 0.4) * film * lens.mask * smoothstep(0.2, 0.95, lens.r) * 0.065 * present;
 
   // on cam: buzlu govde ve yumusak kenar
-  float frost = shard.mask * present;
+  float frost = shard.mask * present * (1.0 - uQuiet);
   col = mix(col, col * 0.93 + mix(ICE, PEACH, smoothstep(-1.2, 0.0, p.x)) * 0.02, frost);
-  col += sheen(shard, 0.03) * 0.4 * present;
+  col += sheen(shard, 0.03) * 0.4 * present * (1.0 - uQuiet);
 
   // isik teli: bulunan satirdan bulgu kartina
   if (uEmit > 0.001) {
@@ -397,10 +324,9 @@ void main() {
 
   // ton esleme, kose karartma, gren
   col *= mix(0.1, 1.0, smoothstep(0.0, 0.7, uIntro));
-  col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
   vec2 uv = gl_FragCoord.xy / uResolution;
   col *= mix(0.62, 1.0, pow(clamp(16.0 * uv.x * uv.y * (1.0 - uv.x) * (1.0 - uv.y), 0.0, 1.0), 0.2));
-  col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+  col = develop(col);
   col += (hash(gl_FragCoord.xy + fract(uTime * 7.0) * 91.0) - 0.5) * 0.034;
 
   outColor = vec4(col, 1.0);

@@ -1,5 +1,6 @@
 import { type CodeRect, drawCode, FOCUS_RECT, WIDE_RECT } from './codeTexture'
-import { FRAGMENT_SHADER, VERTEX_SHADER } from './lensShader'
+import { FRAGMENT_SHADER } from './lensShader'
+import { VERTEX_SHADER } from './shaderCommon'
 
 export interface LensFrame {
   /** Mercek merkezi ve yaricapi, CSS pikseli (sol-ust). */
@@ -19,6 +20,8 @@ export interface LensFrame {
   anchorY: number
   pointerX: number
   pointerY: number
+  /** 1: kodsuz, sade kapanis sahnesi. */
+  quiet: number
 }
 
 export interface LensRenderer {
@@ -44,6 +47,7 @@ const UNIFORMS = [
   'uFocus',
   'uWideRect',
   'uFocusRect',
+  'uQuiet',
 ] as const
 
 /** WebGL2 yoksa ya da shader derlenemezse null doner; sayfa duragan zemine duser. */
@@ -137,6 +141,7 @@ export function createLensRenderer(canvas: HTMLCanvasElement): LensRenderer | nu
         (frame.centerY - frame.anchorY) / frame.radius,
       )
       gl.uniform2f(location.uPointer, frame.pointerX, frame.pointerY)
+      gl.uniform1f(location.uQuiet, frame.quiet)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     },
     dispose() {
