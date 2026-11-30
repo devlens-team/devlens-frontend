@@ -8,16 +8,17 @@ import {
   useSearchParams,
 } from 'react-router-dom'
 import {
-  CodeIcon,
   CrossIcon,
-  DashboardIcon,
   ExternalIcon,
   LogoMark,
   MenuIcon,
+  OverviewMark,
   RefreshIcon,
-  RepoIcon,
+  ReposMark,
+  ReviewsMark,
   SidebarIcon,
 } from '@/components/icons'
+import { RunTrace } from '@/features/analyses/marks'
 import {
   analysesHref,
   githubRepoUrl,
@@ -38,9 +39,15 @@ const API_TEXT = {
 }
 
 const NAV = [
-  { to: '/app', label: 'Overview', icon: DashboardIcon, end: true },
-  { to: '/app/analyses', label: 'Reviews', icon: CodeIcon, end: false },
-  { to: '/app/repositories', label: 'Repositories', icon: RepoIcon, end: false },
+  { to: '/app', label: 'Overview', view: 'overview', icon: OverviewMark, end: true },
+  { to: '/app/analyses', label: 'Reviews', view: 'reviews', icon: ReviewsMark, end: false },
+  {
+    to: '/app/repositories',
+    label: 'Repositories',
+    view: 'repositories',
+    icon: ReposMark,
+    end: false,
+  },
 ]
 
 function useCompact(): boolean {
@@ -88,6 +95,7 @@ export default function AppLayout() {
   // Menu acildigi gezinme anina baglidir; yeni bir sayfaya ya da filtreye gecince kendiliginden kapanir.
   const [menuOpenAt, setMenuOpenAt] = useState<string | null>(null)
   const menuOpen = menuOpenAt === location.key
+  const [scrolled, setScrolled] = useState(false)
   const content = useRef<HTMLElement>(null)
   const menuButton = useRef<HTMLButtonElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
@@ -95,6 +103,13 @@ export default function AppLayout() {
   const pendingFocus = useRef<'content' | 'menu' | null>(null)
   const wasOpen = useRef(false)
   const sidebar = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 8)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
 
   // Sayfa degistiyse odak icerige tasinir; ilk yuklemede dokunulmaz.
   useEffect(() => {
@@ -159,14 +174,16 @@ export default function AppLayout() {
   const githubRepo =
     pathname === '/app' ? (scope ?? (repos.length === 1 ? repos[0].repo : null)) : null
   const githubUrl = githubRepo ? githubRepoUrl(githubRepo) : null
+  const view = detailId ? 'detail' : activeIndex === -1 ? 'other' : NAV[activeIndex].view
   // Dar ekranda kapali menu klavye ve ekran okuyucudan da gizlenir.
   const hidden = compact && !menuOpen
 
   return (
-    <div className="shell" data-collapsed={collapsed || undefined}>
+    <div className="shell" data-collapsed={collapsed || undefined} data-view={view}>
       <a className="skip-link" href="#content">
         Skip to content
       </a>
+      <div className="shell-air" aria-hidden="true" />
 
       {compact && menuOpen && (
         <button
@@ -188,7 +205,9 @@ export default function AppLayout() {
       >
         <div className="sidebar-head">
           <Link className="sidebar-brand" to="/" title="DevLens website">
-            <LogoMark />
+            <span className="brand-optic">
+              <LogoMark />
+            </span>
             <span className="sidebar-text">DevLens</span>
           </Link>
           {compact ? (
@@ -220,7 +239,9 @@ export default function AppLayout() {
             {NAV.map((item) => (
               <li key={item.to}>
                 <NavLink className="nav-item" to={item.to} end={item.end} title={item.label}>
-                  <item.icon />
+                  <span className="nav-optic">
+                    <item.icon />
+                  </span>
                   <span className="sidebar-text">{item.label}</span>
                 </NavLink>
               </li>
@@ -245,7 +266,14 @@ export default function AppLayout() {
                     <span className="repo-mark" data-status={latestStatus} aria-hidden="true">
                       {repoName(repo).charAt(0)}
                     </span>
-                    <span className="sidebar-text">{repoName(repo)}</span>
+                    <span className="repo-text sidebar-text">
+                      <span>{repoName(repo)}</span>
+                      {/* Son analizlerin izi; en yeni sagda. */}
+                      <RunTrace
+                        runs={list.filter((run) => run.repo === repo).toReversed()}
+                        limit={7}
+                      />
+                    </span>
                     <span className="visually-hidden">
                       , latest run {latestStatus.toLowerCase()}
                     </span>
@@ -258,13 +286,15 @@ export default function AppLayout() {
 
         <div className="sidebar-planned sidebar-text">
           <p className="sidebar-label">Planned</p>
-          <p>Patch history</p>
-          <p>Experiments</p>
+          <ul>
+            <li>Patch history</li>
+            <li>Experiments</li>
+          </ul>
         </div>
 
         <div className="sidebar-foot">
           <p className="api-state" data-state={api.state} role="status" title={API_TEXT[api.state]}>
-            <span className="api-dot" aria-hidden="true" />
+            <span key={api.checkedAt?.getTime() ?? 0} className="api-dot" aria-hidden="true" />
             <span className="sidebar-text">
               {API_TEXT[api.state]}
               {api.checkedAt && (
@@ -287,7 +317,7 @@ export default function AppLayout() {
 
       {/* Menu acikken arkadaki sayfa klavyeyle de ulasilamaz olur. */}
       <div className="workspace" inert={compact && menuOpen}>
-        <header className="topbar">
+        <header className="topbar" data-scrolled={scrolled || undefined}>
           {compact && (
             <button
               ref={menuButton}
@@ -317,30 +347,32 @@ export default function AppLayout() {
             <span className="topbar-note" role="status">
               {workspace.refreshFailed && analyses.status === 'ok' ? 'Refresh failed' : ''}
             </span>
-            {/* Ayrinti sayfasi kendi istegini yapar; liste yenilemesi orada bir sey degistirmez. */}
+            {/* Ayrinti sayfasi kendi istegini yapar; liste yenilemesi orada gosterilmez. */}
             {!detailId && activeIndex >= 0 && (
-              <button
-                type="button"
-                className="topbar-button"
-                onClick={workspace.refresh}
-                disabled={workspace.refreshing}
-                data-busy={workspace.refreshing || undefined}
-              >
-                <RefreshIcon />
-                <span>{workspace.refreshing ? 'Refreshing' : 'Refresh'}</span>
-              </button>
-            )}
-            {githubUrl && (
-              <a className="topbar-button" href={githubUrl} target="_blank" rel="noreferrer">
-                <ExternalIcon />
-                <span>GitHub</span>
-                <span className="visually-hidden">: open {githubRepo} in a new tab</span>
-              </a>
+              <div className="topbar-cluster">
+                <button
+                  type="button"
+                  className="topbar-button"
+                  onClick={workspace.refresh}
+                  disabled={workspace.refreshing}
+                  data-busy={workspace.refreshing || undefined}
+                >
+                  <RefreshIcon />
+                  <span>{workspace.refreshing ? 'Refreshing' : 'Refresh'}</span>
+                </button>
+                {githubUrl && (
+                  <a className="topbar-button" href={githubUrl} target="_blank" rel="noreferrer">
+                    <ExternalIcon />
+                    <span>GitHub</span>
+                    <span className="visually-hidden">: open {githubRepo} in a new tab</span>
+                  </a>
+                )}
+              </div>
             )}
           </div>
         </header>
 
-        <main className="workspace-main" id="content" tabIndex={-1} ref={content}>
+        <main className="workspace-main" id="content" tabIndex={-1} ref={content} key={view}>
           <Outlet context={workspace} />
         </main>
       </div>

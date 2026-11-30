@@ -1,5 +1,5 @@
-import { useMemo } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import LatestReview from '@/features/overview/LatestReview'
 import { groupByPullRequest, plural, summarize, type Totals } from '@/features/overview/model'
 import ReviewActivity from '@/features/overview/ReviewActivity'
@@ -16,6 +16,7 @@ const LIST_LIMIT = 50
 export default function OverviewPage() {
   const { analyses, attempt, refresh } = useWorkspace()
   const [params, setParams] = useSearchParams()
+  const [activeId, setActiveId] = useState<string | null>(null)
   const repo = params.get('repo')
   useDocumentTitle('Overview')
 
@@ -60,6 +61,7 @@ export default function OverviewPage() {
         : scoped.length === 0
           ? 'No runs'
           : undefined
+  const multipleRepos = !repo && repos.length > 1
 
   return (
     <div className="overview">
@@ -67,8 +69,11 @@ export default function OverviewPage() {
         pullRequests={pullRequests}
         totals={totals}
         severity={severity}
-        multipleRepos={!repo && repos.length > 1}
+        multipleRepos={multipleRepos}
         placeholder={placeholder}
+        activeId={activeId}
+        onActive={setActiveId}
+        findingsOf={(id) => details.get(id)?.findings}
       >
         <h1 id="overview-title">Overview</h1>
         {repos.length > 1 ? (
@@ -91,11 +96,11 @@ export default function OverviewPage() {
         ) : (
           <p className="overview-repo">{repo ?? repos[0] ?? 'Review activity'}</p>
         )}
-        {!placeholder && <Metrics totals={totals} />}
+        {!placeholder && <Metrics totals={totals} severity={severity} />}
         {analyses.status === 'error' && (
           <div className="overview-message" role="alert">
             <p>The review list did not load. Check that the backend is running.</p>
-            <button type="button" onClick={refresh}>
+            <button type="button" className="action" data-primary onClick={refresh}>
               Try again
             </button>
           </div>
@@ -108,7 +113,12 @@ export default function OverviewPage() {
                 : 'Open a pull request in a repository where the DevLens GitHub App is installed. Its review will appear here.'}
             </p>
             {repo && (
-              <button type="button" onClick={() => setParams({}, { replace: true })}>
+              <button
+                type="button"
+                className="action"
+                data-primary
+                onClick={() => setParams({}, { replace: true })}
+              >
                 Show all repositories
               </button>
             )}
@@ -119,7 +129,12 @@ export default function OverviewPage() {
       {!placeholder && (
         <>
           <div className="overview-lower">
-            <ReviewActivity pullRequests={pullRequests} multipleRepos={!repo && repos.length > 1} />
+            <ReviewActivity
+              pullRequests={pullRequests}
+              multipleRepos={multipleRepos}
+              activeId={activeId}
+              onActive={setActiveId}
+            />
             <LatestReview
               run={latest}
               detail={latest ? details.get(latest.id) : undefined}
@@ -137,7 +152,7 @@ export default function OverviewPage() {
 }
 
 /** Pull request ve analiz sayisi farkli seylerdir; agirliklari da farklidir. */
-function Metrics({ totals }: { totals: Totals }) {
+function Metrics({ totals, severity }: { totals: Totals; severity: SeverityState }) {
   return (
     <div className="overview-metrics">
       <dl>
@@ -166,6 +181,27 @@ function Metrics({ totals }: { totals: Totals }) {
           </span>
         </p>
       </div>
+      <p className="overview-history">
+        {plural(totals.allFindings, 'finding')} across all completed runs, reruns included
+        {severity.known < totals.latestFindings && !severity.pending && (
+          <span>
+            Severity read for {severity.known} of {totals.latestFindings}
+          </span>
+        )}
+      </p>
+      {totals.newerFailed > 0 && (
+        <p className="overview-warning">
+          <Link to="/app/analyses?filter=failed">
+            {plural(totals.newerFailed, 'pull request has', 'pull requests have')} a newer run that
+            failed
+          </Link>
+        </p>
+      )}
+      {totals.withoutResult > 0 && (
+        <p className="overview-warning">
+          {plural(totals.withoutResult, 'pull request has', 'pull requests have')} no completed run
+        </p>
+      )}
     </div>
   )
 }

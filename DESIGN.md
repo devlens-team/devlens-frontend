@@ -84,8 +84,14 @@ renklendirme veya italik yapma ve gradyan yazi yoktur.
 
 ## Uygulama (`/app`)
 
-Yon: sinematik bir muhendislik calisma alani. Atmosfer yalnizca Overview'un ust kompozisyonundadir;
-calisma ekranlari opak, sakin ve okunurdur.
+Yon: sinematik bir muhendislik calisma alani. Her ekran ayni aileden, ama kendi isine gore
+kurulur.
+
+| Ekran | Rol | Atmosfer |
+|---|---|---|
+| Overview | Kontrol merkezi: butun ekran tek kompozisyon | Guclu, hareketli (WebGL) |
+| Reviews | Analizleri bulma ve yonetme | Sakin, duragan isik |
+| Review Details | Kod inceleme calisma alani | En kontrollu; seciliden gelen ince derece isigi |
 
 ### Degiskenler (`src/styles/base.css`)
 
@@ -95,42 +101,72 @@ calisma ekranlari opak, sakin ve okunurdur.
 | Cizgi | `--line`, `--line-strong` |
 | Metin | `--text`, `--text-soft`, `--text-faint` |
 | Severity | `--critical` `#F5366F`, `--high` `#FF8A4C`, `--medium` `#F5D155`, `--low` `#9FB8CC` |
-| Kose | 6 / 10 / 16 piksel (`--radius-small`, `--radius`, `--radius-large`) |
+| Kose | 6 / 10 / 16 piksel; gezinme rayi 20, hap dugmeler tam yuvarlak |
 | Hareket | `--fast` 120 ms, `--mid` 200 ms, `--ease` |
 | Bosluk | `--space-1` ... `--space-8`, sayfa kenari `--page-gutter` |
 
 - Completed buz mavisidir: analizin bittigini soyler, kodun guvenli oldugunu degil. Yesil yalnizca
   "Clean", kirmizi "Failed" icindir.
-- Severity her zaman adiyla yazilir; cubuk isaretinde dolu cubuk sayisi da dereceyi soyler.
-  Kritik ve yuksek tonlari renk korlugu ayrimi icin denetlenmistir.
-- Uygulamada basliklar Geist'tir; Instrument Serif yalnizca Overview basligindadir.
+- Severity her zaman adiyla ya da ekran okuyucu metniyle verilir; dolu cubuk sayisi dereceyi
+  soyler. Kritik ve yuksek tonlari renk korlugu ayrimi icin denetlenmistir.
 
-### Malzemeler
+### Malzemeler (`src/styles/system.css`)
 
-- **Cam** (`.glass`): yalnizca Review Streams'in isigi ustunde.
-- **Calisma yuzeyi** (`.surface`, `.panel`): opak, ince cizgi, isiksiz. Tablo ve kod burada durur.
+- **Cam** (`.glass`): isigin onundeki arama ve ipucu.
+- **Guverte** (`.deck`): isigi suzen yari saydam yuzey; isik alan ince kenar (sol ust soguk, sag
+  alt sicak). Overview panelleri, filtre dagilimi, onizleme, baglam ve gezinme panelleri.
+- **Calisma yuzeyi** (`.surface`): opak. Analiz listesi, kod ve aciklama burada durur.
+- Malzeme kurallari `:where` ile yazilir; yerlesim ve boyut sayfa stillerine aittir.
+
+### Ortak isaretler (`src/features/analyses/marks.tsx`)
+
+`RunState`, `SeverityMark`, `SeveritySplit` ve `RunTrace`. Analiz izi, Review Streams'teki akisin
+kucuk halidir; kenar menusu, Reviews ve ayrintida ayni anlami tasir: yuvarlak tamamlanan, kare
+basarisiz, halkali secili.
+
+### Yazi
+
+Instrument Serif: sayfa basliklari, PR numaralari ve buyuk rakamlar. Geist: arayuz ve bulgu
+metinleri. JetBrains Mono: kod, SHA, dosya yolu.
 
 ### Kabuk (`shell.css`, `AppLayout.tsx`)
 
-- Kenar menusu 232 piksel, 68 piksele daralir; tercih yalnizca tarayicida saklanir. 960 pikselin
-  altinda acilir menuye donusur.
-- Ust cubuk 52 piksel: bulunulan yer ve o sayfada gercekten calisan eylemler. Profil, bildirim,
-  model secici yoktur.
+- Tek atmosfer uzerinde yuzen cam gezinme rayi (244 piksel, 88'e daralir; tercih tarayicida).
+  960 pikselin altinda acilir menu.
+- Ust cubuk cercevesizdir: bulunulan yer ve o sayfada gercekten calisan eylemler.
 - Durum gostergesi yalnizca ping yanitini anlatir: "API reachable".
-- Planlanan sayfalar duz metindir, tiklanmaz.
+- Planlanan sayfalar tiklanmayan kesikli etiketlerdir.
 
 ### Review Streams (`src/features/overview/`)
 
-- Her PR bir isik akisi, her analiz bir dugum; akislar mercekte birlesir.
+- Her PR bir isik akisi, her analiz bir dugum; akislar mercekte birlesir, isik asagidaki
+  guvertelerin arkasina dokulur.
 - Mercekteki sayi **her PR'in son tamamlanan analizindeki bulgular**dir. Guncel guvenlik durumu ya
   da acik sayisi diye adlandirilmaz. Butun tamamlanan analizlerin toplami ikincil yazilir.
-- Dugumler zaman sirasinda ama esit aralikli; ekranda belirtilir.
+- Severity mercegin yorungesinde adlariyla durur.
+- Dugumler zaman sirasinda ama esit aralikli; ekranda belirtilir. Dugum ile "Review activity"
+  satiri karsilikli vurgulanir.
 - Tek geometri kaynagi `geometry.ts`; `streamShader.ts` ayni akis denklemini kullanir.
-- Akisin mercege yaklasirken isinmasi, son tamamlanan analizinde bulgu oldugunu gosterir.
 - En fazla 4 akis ve 18 dugum cizilir; fazlasi metinle belirtilir. Severity icin en fazla 6 ayrinti
   istegi yapilir; eksikse "x of y" yazilir.
-- Isik saniyede 30 kare ve yavastir; durdurulabilir, azaltilmis harekette durur, WebGL yoksa ince
-  cizgiler tek basina kalir.
+- Isik saniyede 30 karedir; durdurulabilir, azaltilmis harekette durur, WebGL yoksa ince cizgiler
+  tek basina kalir.
+
+### Reviews (`src/features/reviews/`)
+
+- Varsayilan gorunum PR'a goredir; "All runs" tek zaman sirasidir. Ayni commit'in sonraki
+  analizleri "rerun" olarak isaretlenir.
+- Filtre dugmeleri sonuclarin dagilimini da gosterir. Filtre, arama, depo, siralama, gorunum ve
+  onizleme adres cubugunda tutulur.
+- Onizleme genis ekranda listenin yaninda, darda ustunde acilir; `Esc` kapatir.
+
+### Review Details (`src/features/inspect/`)
+
+- Bulgu listesi, kod kaniti ve ayrinti paneli; yan paneller kapatilabilir. `J`/`K` gezinir.
+- Backend yalnizca kanit satirlarini verir: tam dosya ya da diff gibi gosterilmez. Satir numarasi
+  yalnizca kanit bildirilen aralikla birebir ortusuyorsa yazilir.
+- Guven degeri "Model-reported confidence" olarak, olculmus dogruluk olmadigi notuyla yazilir.
+- Onarim akisinda yalnizca "Finding" calisir; diger adimlar "Planned" bilgi satiridir.
 
 ## Kalite tabani
 

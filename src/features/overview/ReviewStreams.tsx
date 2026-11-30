@@ -1,9 +1,11 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatDate, shortSha } from '@/features/analyses/format'
+import { SeverityMark } from '@/features/analyses/marks'
+import { countBySeverity } from '@/features/analyses/metrics'
 import { SEVERITIES, SEVERITY_LABEL } from '@/features/analyses/severity'
 import { repoName } from '@/features/workspace/workspace'
-import type { Severity } from '@/types/api'
+import type { Finding, Severity } from '@/types/api'
 import { buildScene, laneY, type Node } from './geometry'
 import { plural, type PullRequestRuns, type Totals } from './model'
 import StreamCanvas from './StreamCanvas'
@@ -15,6 +17,9 @@ export interface SeverityState {
   pending: boolean
 }
 
+/** Onem derecelerinin mercek yorungesindeki acilari, derece. */
+const ORBIT = [-48, -17, 17, 48]
+
 interface Props {
   pullRequests: PullRequestRuns[]
   totals: Totals
@@ -24,6 +29,10 @@ interface Props {
   children: ReactNode
   /** Veri yokken, yuklenirken ya da hatada mercekte yazan. */
   placeholder?: string
+  activeId: string | null
+  onActive: (id: string | null) => void
+  /** Ayrintisi okunmus analizin bulgulari. */
+  findingsOf: (id: string) => Finding[] | undefined
 }
 
 function describe(node: Node, multipleRepos: boolean) {
@@ -34,6 +43,13 @@ function describe(node: Node, multipleRepos: boolean) {
   return `${where}pull request ${run.prNumber}, commit ${shortSha(run.headSha)}, ${result}, ${formatDate(run.createdAt)}${node.counted ? '. Counted in the lens' : ''}`
 }
 
+function severityText(findings: Finding[]) {
+  const counts = countBySeverity(findings)
+  return SEVERITIES.filter((name) => counts[name] > 0)
+    .map((name) => `${counts[name]} ${name}`)
+    .join(', ')
+}
+
 export default function ReviewStreams({
   pullRequests,
   totals,
@@ -41,10 +57,12 @@ export default function ReviewStreams({
   multipleRepos,
   children,
   placeholder,
+  activeId,
+  onActive,
+  findingsOf,
 }: Props) {
   const field = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ width: 0, height: 0, narrow: false })
-  const [active, setActive] = useState<Node | null>(null)
   const [paused, setPaused] = useState(false)
 
   useEffect(() => {
@@ -64,7 +82,16 @@ export default function ReviewStreams({
     () => (size.width ? buildScene(pullRequests, size.width, size.height, size.narrow) : null),
     [pullRequests, size],
   )
-  const ring = scene ? scene.lens.radius + 11 : 0
+  const active = scene?.nodes.find((node) => node.run.id === activeId) ?? null
+  const activeFindings = active ? findingsOf(active.run.id) : undefined
+  const ring = scene ? scene.lens.radius + 12 : 0
+  // Tarih satiri en alttaki dugume degmez, alt aciklama satirina da inmez.
+  const lowest = Math.max(0, ...(scene?.nodes.map((node) => node.y + node.size / 2) ?? []))
+  const dateTop = scene
+    ? scene.narrow
+      ? scene.height - 30
+      : Math.min(scene.height - 70, Math.max(scene.height - 78, lowest + 8))
+    : 0
   const total = totals.latestFindings
 
   // Mercegin cevresindeki yaylar: bilinen severity dagilimi, bilinmeyen kisim kesikli.
@@ -78,7 +105,7 @@ export default function ReviewStreams({
     const length = (segment.count / total) * circumference
     return {
       ...segment,
-      length: Math.max(1, length - (segments.length > 1 ? 5 : 0)),
+      length: Math.max(1, length - (segments.length > 1 ? 6 : 0)),
       offset: -(before / total) * circumference,
     }
   })
@@ -106,7 +133,7 @@ export default function ReviewStreams({
                       x1={day.line}
                       x2={day.line}
                       y1={scene.height * 0.08}
-                      y2={scene.height - 48}
+                      y2={scene.height - 60}
                     />
                   ),
               )}
@@ -114,11 +141,11 @@ export default function ReviewStreams({
                 <line
                   key={node.run.id}
                   className="streams-guide"
-                  data-active={active?.run.id === node.run.id || undefined}
+                  data-active={activeId === node.run.id || undefined}
                   x1={node.x}
                   x2={node.x}
-                  y1={node.y + node.size / 2 + 8}
-                  y2={scene.height - 70}
+                  y1={node.y + node.size / 2 + 9}
+                  y2={scene.height - (scene.narrow ? 40 : 82)}
                 />
               ))}
               {scene.lanes.map((lane, index) => (
@@ -137,8 +164,10 @@ export default function ReviewStreams({
                 className="streams-ticks"
                 cx={scene.lens.x}
                 cy={scene.lens.y}
-                r={ring + 9}
-                strokeDasharray={`1 ${(2 * Math.PI * (ring + 9)) / 96 - 1}`}
+                r={ring + 10}
+                strokeDasharray={`1 ${(2 * Math.PI * (ring + 10)) / 120 - 1}`}
+                style={{ transformOrigin: `${scene.lens.x}px ${scene.lens.y}px` }}
+                data-paused={paused || undefined}
               />
               {total > 0 &&
                 arcs.map((arc) => (
@@ -154,6 +183,23 @@ export default function ReviewStreams({
                     transform={`rotate(-90 ${scene.lens.x} ${scene.lens.y})`}
                   />
                 ))}
+              {/* yorungedeki derecelere giden ince kilavuzlar */}
+              {!scene.narrow &&
+                !placeholder &&
+                ORBIT.map((angle) => {
+                  const cos = Math.cos((angle * Math.PI) / 180)
+                  const sin = Math.sin((angle * Math.PI) / 180)
+                  return (
+                    <line
+                      key={angle}
+                      className="streams-leader"
+                      x1={scene.lens.x + cos * (ring + 16)}
+                      y1={scene.lens.y + sin * (ring + 16)}
+                      x2={scene.lens.x + cos * (ring + 32)}
+                      y2={scene.lens.y + sin * (ring + 32)}
+                    />
+                  )
+                })}
             </svg>
 
             {scene.lanes.map((lane, index) => {
@@ -173,7 +219,7 @@ export default function ReviewStreams({
             })}
 
             <ol className="streams-nodes" aria-label="Analysis runs, oldest first">
-              {scene.nodes.map((node) => (
+              {scene.nodes.map((node, index) => (
                 <li key={node.run.id}>
                   <Link
                     className="streams-node"
@@ -183,18 +229,20 @@ export default function ReviewStreams({
                       (node.run.status === 'COMPLETED' && node.run.findingCount === 0) || undefined
                     }
                     data-counted={node.counted || undefined}
+                    data-active={activeId === node.run.id || undefined}
                     style={
                       {
                         left: node.x,
                         top: node.y,
                         '--size': `${node.size}px`,
+                        '--order': index,
                       } as CSSProperties
                     }
                     aria-label={describe(node, multipleRepos)}
-                    onPointerEnter={() => setActive(node)}
-                    onPointerLeave={() => setActive(null)}
-                    onFocus={() => setActive(node)}
-                    onBlur={() => setActive(null)}
+                    onPointerEnter={() => onActive(node.run.id)}
+                    onPointerLeave={() => onActive(null)}
+                    onFocus={() => onActive(node.run.id)}
+                    onBlur={() => onActive(null)}
                   >
                     {node.run.status === 'FAILED' ? (
                       <svg viewBox="0 0 12 12" aria-hidden="true">
@@ -215,7 +263,7 @@ export default function ReviewStreams({
               <p
                 key={day.label}
                 className="streams-date"
-                style={{ left: day.x, top: scene.height - (scene.narrow ? 30 : 60) }}
+                style={{ left: day.x, top: dateTop }}
                 aria-hidden="true"
               >
                 {day.label}
@@ -225,9 +273,9 @@ export default function ReviewStreams({
             {active && (
               <div
                 className="streams-tip glass"
-                data-below={active.y < scene.height * 0.42 || undefined}
+                data-below={active.y < scene.height * 0.44 || undefined}
                 style={{
-                  left: Math.min(Math.max(active.x, 108), scene.width - 108),
+                  left: Math.min(Math.max(active.x, 116), scene.width - 116),
                   top: active.y,
                 }}
                 aria-hidden="true"
@@ -240,6 +288,9 @@ export default function ReviewStreams({
                     ? 'Run failed'
                     : plural(active.run.findingCount, 'finding')}
                 </span>
+                {activeFindings && activeFindings.length > 0 && (
+                  <span>{severityText(activeFindings)}</span>
+                )}
                 <span>{formatDate(active.run.createdAt)}</span>
                 {active.counted && <em>Counted in the lens</em>}
               </div>
@@ -267,54 +318,38 @@ export default function ReviewStreams({
         )}
       </div>
 
-      {!placeholder && (
-        <aside className="streams-side glass" aria-labelledby="severity-title">
-          <h2 id="severity-title">Severity in the lens</h2>
-          {total > 0 ? (
-            <ul>
-              {SEVERITIES.map((name) => (
-                <li key={name} data-severity={name} data-zero={severity.counts[name] === 0}>
-                  <span className="severity-bars" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </span>
+      {!placeholder && scene && (
+        <ul
+          className="orbit"
+          data-narrow={scene.narrow || undefined}
+          aria-label="Findings in the lens by severity"
+        >
+          {SEVERITIES.map((name, index) => {
+            const angle = (ORBIT[index] * Math.PI) / 180
+            return (
+              <li
+                key={name}
+                data-severity={name}
+                data-zero={severity.counts[name] === 0}
+                style={
+                  scene.narrow
+                    ? undefined
+                    : {
+                        left: scene.lens.x + Math.cos(angle) * (ring + 38),
+                        top: scene.lens.y + Math.sin(angle) * (ring + 38),
+                      }
+                }
+              >
+                <b>{severity.known === 0 && severity.pending ? '…' : severity.counts[name]}</b>
+                <span>
+                  <SeverityMark severity={name} />
                   {SEVERITY_LABEL[name]}
-                  <b>{severity.known === 0 && severity.pending ? '…' : severity.counts[name]}</b>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="streams-clean">No findings in the latest completed runs.</p>
-          )}
-          {total > 0 && severity.known < total && (
-            <p className="streams-partial">
-              {severity.pending
-                ? 'Reading severity'
-                : `Severity read for ${severity.known} of ${total} findings`}
-            </p>
-          )}
-          <p className="streams-history">
-            {plural(totals.allFindings, 'finding')} across all completed runs, reruns included
-          </p>
-          {totals.newerFailed > 0 && (
-            <p className="streams-warning">
-              <Link to="/app/analyses?filter=failed">
-                {plural(totals.newerFailed, 'pull request has', 'pull requests have')} a newer run
-                that failed
-              </Link>
-            </p>
-          )}
-          {totals.withoutResult > 0 && (
-            <p className="streams-warning">
-              {plural(totals.withoutResult, 'pull request has', 'pull requests have')} no completed
-              run
-            </p>
-          )}
-        </aside>
+                </span>
+              </li>
+            )
+          })}
+        </ul>
       )}
-
       <div className="streams-foot">
         {!placeholder && (
           <ul className="streams-key">

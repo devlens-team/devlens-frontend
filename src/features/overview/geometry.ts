@@ -10,6 +10,10 @@ export const MAX_LANES = 4
 const MAX_NODES = 18
 /** Iki tarih etiketinin merkezleri arasinda en az bu kadar yer olmali. */
 const DATE_ROOM = 54
+/** Isik sahnenin altinda, calisma guvertelerinin arkasinda bu kadar daha surer. */
+const DEPTH = 460
+const NARROW_DEPTH = 90
+
 export interface Lane {
   pullRequest: PullRequestRuns
   /** Akisin sol uctaki ve mercege vardigi yukseklik. */
@@ -30,7 +34,10 @@ export interface Node {
 
 export interface Scene {
   width: number
+  /** Veri sahnesinin yuksekligi. */
   height: number
+  /** Isik tuvalinin sahnenin altina tasan kismi. */
+  depth: number
   narrow: boolean
   lens: { x: number; y: number; radius: number }
   /** Dugumlerin basladigi yer. */
@@ -68,11 +75,12 @@ export function buildScene(
   narrow: boolean,
 ): Scene {
   const radius = narrow
-    ? Math.min(height * 0.3, width * 0.21)
-    : Math.min(height * 0.31, width * 0.095, 116)
+    ? Math.min(height * 0.31, width * 0.21)
+    : Math.min(height * 0.29, width * 0.095, 118)
+  // Genis ekranda mercegin saginda onem derecesi yorungesi icin yer kalir.
   const lens = {
-    x: narrow ? width - radius - 18 : width - radius - 244,
-    y: height * (narrow ? 0.5 : 0.49),
+    x: narrow ? width - radius - 18 : width - radius - 196,
+    y: height * (narrow ? 0.5 : 0.46),
     radius,
   }
   const start = narrow ? 30 : 362
@@ -81,8 +89,8 @@ export function buildScene(
 
   const shown = pullRequests.slice(0, MAX_LANES)
   const lanes: Lane[] = shown.map((pullRequest, index) => {
-    const [top, range] = narrow ? [0.2, 0.48] : [0.21, 0.56]
-    const spread = shown.length === 1 ? 0.5 : top + (range * index) / (shown.length - 1)
+    const [top, range] = narrow ? [0.2, 0.48] : [0.19, 0.55]
+    const spread = shown.length === 1 ? 0.48 : top + (range * index) / (shown.length - 1)
     const from = height * spread
     return { pullRequest, from, to: lens.y + (from - lens.y) * 0.12, phase: index * 2.3 + 0.8 }
   })
@@ -99,7 +107,7 @@ export function buildScene(
 
   const nodes: Node[] = drawn.map(({ run, lane }, index) => {
     const x = drawn.length === 1 ? end : first + gap * index
-    const base = run.status === 'FAILED' ? 18 : 18 + Math.min(run.findingCount, 6) * 2.6
+    const base = run.status === 'FAILED' ? 19 : 19 + Math.min(run.findingCount, 6) * 2.8
     const room = gap > 0 ? Math.max(14, gap * 1.02) : base
     return {
       run,
@@ -123,7 +131,6 @@ export function buildScene(
     })
     groupStart = index
   }
-
   // Sigmayan tarihler yazilmaz; en yeni gunlerden geriye dogru yer ayrilir.
   let free = Infinity
   const labelled = days
@@ -138,6 +145,7 @@ export function buildScene(
   return {
     width,
     height,
+    depth: narrow ? NARROW_DEPTH : DEPTH,
     narrow,
     lens,
     start,

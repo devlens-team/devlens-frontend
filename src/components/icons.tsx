@@ -42,14 +42,6 @@ export function ExternalIcon() {
   )
 }
 
-export function AlertIcon() {
-  return (
-    <Icon>
-      <path d="M12 3 2 20h20L12 3ZM12 10v4M12 17.5v.01" />
-    </Icon>
-  )
-}
-
 export function CheckIcon() {
   return (
     <Icon>
@@ -62,25 +54,6 @@ export function CrossIcon() {
   return (
     <Icon>
       <path d="M6 6l12 12M18 6 6 18" />
-    </Icon>
-  )
-}
-
-export function DashboardIcon() {
-  return (
-    <Icon>
-      <rect x="3" y="3" width="7" height="9" rx="1.5" />
-      <rect x="14" y="3" width="7" height="5" rx="1.5" />
-      <rect x="14" y="12" width="7" height="9" rx="1.5" />
-      <rect x="3" y="16" width="7" height="5" rx="1.5" />
-    </Icon>
-  )
-}
-
-export function CodeIcon() {
-  return (
-    <Icon>
-      <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
     </Icon>
   )
 }
@@ -122,23 +95,6 @@ export function FileIcon() {
   )
 }
 
-export function SparkIcon() {
-  return (
-    <Icon>
-      <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" />
-    </Icon>
-  )
-}
-
-export function FlaskIcon() {
-  return (
-    <Icon>
-      <path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3" />
-      <path d="M7.5 15h9" />
-    </Icon>
-  )
-}
-
 export function RefreshIcon() {
   return (
     <Icon>
@@ -151,6 +107,84 @@ export function SidebarIcon() {
   return (
     <Icon>
       <path d="M4 5h16v14H4zM9.5 5v14" />
+    </Icon>
+  )
+}
+
+export function OverviewMark() {
+  return (
+    <Icon>
+      <circle cx="15" cy="12" r="6" />
+      <circle cx="15" cy="12" r="2" />
+      <path d="M2 6c4 0 5 3.5 7.5 4.5M2 18c4 0 5-3.500 7.5-4.5" />
+    </Icon>
+  )
+}
+
+export function ReviewsMark() {
+  return (
+    <Icon>
+      <path d="M3 7h6M15 7h6M3 17h10M19 17h2" />
+      <circle cx="12" cy="7" r="3" />
+      <circle cx="16" cy="17" r="3" />
+    </Icon>
+  )
+}
+
+export function ReposMark() {
+  return (
+    <Icon>
+      <path d="M12 3 21 8l-9 5-9-5 9-5Z" />
+      <path d="m3 13 9 5 9-5M3 17.500 12 22l9-4.500" />
+    </Icon>
+  )
+}
+
+export function CopyIcon() {
+  return (
+    <Icon>
+      <path d="M9 9h11v11H9zM15 5V4H4v11h1" />
+    </Icon>
+  )
+}
+
+export function PanelLeftIcon() {
+  return (
+    <Icon>
+      <path d="M4 5h16v14H4zM9.500 5v14M6.500 9h0M6.500 12h0" />
+    </Icon>
+  )
+}
+
+export function PanelRightIcon() {
+  return (
+    <Icon>
+      <path d="M4 5h16v14H4zM14.500 5v14M17.500 9h0M17.500 12h0" />
+    </Icon>
+  )
+}
+
+export function PreviewIcon() {
+  return (
+    <Icon>
+      <path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z" />
+      <circle cx="12" cy="12" r="2.800" />
+    </Icon>
+  )
+}
+
+export function UpIcon() {
+  return (
+    <Icon>
+      <path d="m6 15 6-6 6 6" />
+    </Icon>
+  )
+}
+
+export function DownIcon() {
+  return (
+    <Icon>
+      <path d="m6 9 6 6 6-6" />
     </Icon>
   )
 }

@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
 import { ChevronIcon } from '@/components/icons'
 import { formatDate, formatLines, shortSha } from '@/features/analyses/format'
-import { SEVERITIES, SEVERITY_LABEL } from '@/features/analyses/severity'
+import { SeverityMark } from '@/features/analyses/marks'
+import { bySeverity } from '@/features/analyses/metrics'
+import { SEVERITY_LABEL } from '@/features/analyses/severity'
 import { repoName } from '@/features/workspace/workspace'
 import type { AnalysisDetail, AnalysisSummary } from '@/types/api'
 
@@ -15,32 +17,41 @@ interface Props {
 
 /** Son tamamlanan analizin kisa ozeti; aciklama ve kod ayrinti sayfasindadir. */
 export default function LatestReview({ run, detail, failed }: Props) {
-  const findings = (detail?.findings ?? []).toSorted(
-    (a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity),
-  )
+  const findings = bySeverity(detail?.findings ?? [])
 
   return (
-    <section className="surface latest" aria-labelledby="latest-title">
-      <header className="surface-head">
+    <section
+      className="deck latest"
+      data-severity={findings[0]?.severity}
+      aria-labelledby="latest-title"
+    >
+      <header className="deck-head">
         <h2 id="latest-title">Latest completed review</h2>
+        {run && (
+          <Link to={`/app/analyses/${run.id}`}>
+            Inspect review
+            <ChevronIcon />
+          </Link>
+        )}
       </header>
 
       {run === null ? (
-        <p className="surface-empty">No run has completed yet.</p>
+        <p className="deck-empty">No run has completed yet.</p>
       ) : (
         <>
           <p className="latest-context">
-            <b>
-              {repoName(run.repo)} #{run.prNumber}
-            </b>
-            <code>{shortSha(run.headSha)}</code>
-            <time dateTime={run.createdAt}>{formatDate(run.createdAt)}</time>
+            <b>#{run.prNumber}</b>
+            <span>
+              {repoName(run.repo)}
+              <code>{shortSha(run.headSha)}</code>
+              <time dateTime={run.createdAt}>{formatDate(run.createdAt)}</time>
+            </span>
           </p>
 
           {run.findingCount === 0 ? (
-            <p className="surface-empty">The model reported no findings in this run.</p>
+            <p className="deck-empty">The model reported no findings in this run.</p>
           ) : failed ? (
-            <p className="surface-empty" role="alert">
+            <p className="deck-empty" role="alert">
               The findings did not load. Refresh, or open the review.
             </p>
           ) : !detail ? (
@@ -53,32 +64,25 @@ export default function LatestReview({ run, detail, failed }: Props) {
             <ul>
               {findings.slice(0, SHOWN).map((finding) => (
                 <li key={finding.id} data-severity={finding.severity}>
-                  <span className="severity-bars" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                  <p className="latest-title">{finding.title}</p>
-                  <p className="latest-meta">
-                    <span className="latest-severity">{SEVERITY_LABEL[finding.severity]}</span>
-                    <span>{finding.category.replaceAll('_', ' ')}</span>
-                    <code>
-                      {finding.file}, {formatLines(finding.lineStart, finding.lineEnd)}
-                    </code>
-                  </p>
+                  <Link to={`/app/analyses/${run.id}?finding=${finding.id}`}>
+                    <SeverityMark severity={finding.severity} />
+                    <span className="latest-title">{finding.title}</span>
+                    <span className="latest-meta">
+                      <b>{SEVERITY_LABEL[finding.severity]}</b>
+                      <span>{finding.category.replaceAll('_', ' ')}</span>
+                      <code>
+                        {finding.file}, {formatLines(finding.lineStart, finding.lineEnd)}
+                      </code>
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>
           )}
 
-          <footer>
-            <Link className="latest-open" to={`/app/analyses/${run.id}`}>
-              Inspect review
-              <ChevronIcon />
-            </Link>
-            {findings.length > SHOWN && <span>{findings.length - SHOWN} more in the review</span>}
-          </footer>
+          {findings.length > SHOWN && (
+            <p className="latest-more">{findings.length - SHOWN} more in the review</p>
+          )}
         </>
       )}
     </section>
