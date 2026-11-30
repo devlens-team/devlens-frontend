@@ -200,12 +200,6 @@ a {
   }
 }
 
-.app-header nav a.active {
-  color: var(--text);
-  background: var(--panel-raised);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-
 .app-main {
   max-width: 1180px;
   margin: 0 auto;
@@ -235,12 +229,6 @@ a {
   height: 18px;
 }
 
-.button-primary {
-  background: linear-gradient(100deg, var(--beam), #8fc4ff 55%, var(--prism));
-  color: var(--on-beam);
-  box-shadow: 0 8px 32px -10px rgb(77 232 255 / 0.7);
-}
-
 .button:active {
   scale: 0.96;
 }
@@ -251,10 +239,6 @@ a {
 }
 
 @media (hover: hover) {
-  .button-primary:hover {
-    box-shadow: 0 12px 44px -8px rgb(77 232 255 / 0.85);
-  }
-
   .button-quiet:hover {
     border-color: var(--beam);
   }
