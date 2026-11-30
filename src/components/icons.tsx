@@ -96,14 +96,6 @@ export function RepoIcon() {
   )
 }
 
-export function ActivityIcon() {
-  return (
-    <Icon>
-      <path d="M3 12h4l3-8 4 16 3-8h4" />
-    </Icon>
-  )
-}
-
 export function MenuIcon() {
   return (
     <Icon>
@@ -117,23 +109,6 @@ export function SearchIcon() {
     <Icon>
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-3.5-3.5" />
-    </Icon>
-  )
-}
-
-export function ZapIcon() {
-  return (
-    <Icon>
-      <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
-    </Icon>
-  )
-}
-
-export function ShieldIcon() {
-  return (
-    <Icon>
-      <path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z" />
-      <path d="m9 12 2 2 4-4" />
     </Icon>
   )
 }
@@ -160,6 +135,22 @@ export function FlaskIcon() {
     <Icon>
       <path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3" />
       <path d="M7.5 15h9" />
+    </Icon>
+  )
+}
+
+export function RefreshIcon() {
+  return (
+    <Icon>
+      <path d="M20 11a8 8 0 0 0-14.5-3.5M4 4v4h4M4 13a8 8 0 0 0 14.5 3.5M20 20v-4h-4" />
+    </Icon>
+  )
+}
+
+export function SidebarIcon() {
+  return (
+    <Icon>
+      <path d="M4 5h16v14H4zM9.5 5v14" />
     </Icon>
   )
 }

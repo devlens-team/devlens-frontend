@@ -47,8 +47,9 @@
   height: 14px;
 }
 
+/* "Completed" analizin bittigini soyler, kodun guvenli oldugunu degil; yesil kullanilmaz. */
 .badge[data-status='COMPLETED'] {
-  --severity: var(--ok);
+  --severity: var(--ice);
 }
 
 .badge[data-status='FAILED'] {
@@ -92,7 +93,6 @@
 
 .spectrum-bar span {
   background: var(--severity);
-  box-shadow: 0 0 18px var(--severity);
 }
 
 .spectrum-legend {

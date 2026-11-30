@@ -1,30 +1,47 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
-import { listAnalyses } from '@/api/analysisApi'
-import { ping } from '@/api/healthApi'
+import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
-  ActivityIcon,
-  ChevronIcon,
+  Link,
+  NavLink,
+  Outlet,
+  ScrollRestoration,
+  useLocation,
+  useSearchParams,
+} from 'react-router-dom'
+import {
   CodeIcon,
   CrossIcon,
   DashboardIcon,
+  ExternalIcon,
   LogoMark,
   MenuIcon,
+  RefreshIcon,
   RepoIcon,
+  SidebarIcon,
 } from '@/components/icons'
-import { analysesHref, groupByRepo, repoName } from '@/features/workspace/workspace'
-import { useApiData } from '@/hooks/useApiData'
+import {
+  analysesHref,
+  githubRepoUrl,
+  groupByRepo,
+  repoName,
+  useWorkspaceData,
+} from '@/features/workspace/workspace'
+import '@/styles/shell.css'
 
 /** Bu genislikten dar ekranda menu gizlenir, ust cubuktaki dugmeyle acilir. */
 const COMPACT = '(max-width: 959px)'
+const COLLAPSE_KEY = 'devlens.sidebar'
 
-type ServiceState = 'loading' | 'ok' | 'error'
-
-const SERVICE_TEXT: Record<ServiceState, string> = {
-  loading: 'Checking the service',
-  ok: 'All systems running',
-  error: 'Backend unreachable',
+const API_TEXT = {
+  checking: 'Checking the API',
+  reachable: 'API reachable',
+  unreachable: 'API unreachable',
 }
+
+const NAV = [
+  { to: '/app', label: 'Overview', icon: DashboardIcon, end: true },
+  { to: '/app/analyses', label: 'Reviews', icon: CodeIcon, end: false },
+  { to: '/app/repositories', label: 'Repositories', icon: RepoIcon, end: false },
+]
 
 function useCompact(): boolean {
   return useSyncExternalStore(
@@ -37,22 +54,40 @@ function useCompact(): boolean {
   )
 }
 
-function pageTitle(pathname: string): string {
-  if (pathname.startsWith('/app/analyses/')) return 'Analysis'
-  if (pathname.startsWith('/app/analyses')) return 'Reviews'
-  if (pathname.startsWith('/app/repositories')) return 'Repositories'
-  return 'Overview'
+/** Daraltma tercihi yalnizca bu tarayicida saklanir; saklanamazsa genis acilir. */
+function useCollapsed() {
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(COLLAPSE_KEY) === 'collapsed'
+    } catch {
+      return false
+    }
+  })
+
+  function toggle() {
+    setCollapsed(!collapsed)
+    try {
+      localStorage.setItem(COLLAPSE_KEY, collapsed ? 'expanded' : 'collapsed')
+    } catch {
+      // Depolama kapaliysa tercih yalnizca bu oturumda kalir.
+    }
+  }
+
+  return [collapsed, toggle] as const
 }
 
 export default function AppLayout() {
   const location = useLocation()
-  const { pathname, search } = location
-  const analyses = useApiData(listAnalyses)
+  const { pathname } = location
+  const [params] = useSearchParams()
+  const { workspace, api } = useWorkspaceData()
+  const { analyses } = workspace
   const compact = useCompact()
+  const [collapsedChoice, toggleCollapsed] = useCollapsed()
+  const collapsed = collapsedChoice && !compact
   // Menu acildigi gezinme anina baglidir; yeni bir sayfaya ya da filtreye gecince kendiliginden kapanir.
   const [menuOpenAt, setMenuOpenAt] = useState<string | null>(null)
   const menuOpen = menuOpenAt === location.key
-  const [service, setService] = useState<ServiceState>('loading')
   const content = useRef<HTMLElement>(null)
   const menuButton = useRef<HTMLButtonElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
@@ -60,13 +95,6 @@ export default function AppLayout() {
   const pendingFocus = useRef<'content' | 'menu' | null>(null)
   const wasOpen = useRef(false)
   const sidebar = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    ping().then(
-      () => setService('ok'),
-      () => setService('error'),
-    )
-  }, [])
 
   // Sayfa degistiyse odak icerige tasinir; ilk yuklemede dokunulmaz.
   useEffect(() => {
@@ -108,14 +136,34 @@ export default function AppLayout() {
     setMenuOpenAt(null)
   }
 
-  const repos = analyses.status === 'ok' ? groupByRepo(analyses.data) : []
-  const activeRepo = pathname === '/app/analyses' ? new URLSearchParams(search).get('repo') : null
-  const reviewCount = analyses.status === 'ok' ? analyses.data.length : null
+  const list = analyses.status === 'ok' ? analyses.data : []
+  const repos = groupByRepo(list)
+  const scope = params.get('repo')
+  const activeRepo = pathname === '/app/analyses' ? scope : null
+  const activeIndex = NAV.findIndex((item) =>
+    item.end ? pathname === item.to : pathname.startsWith(item.to),
+  )
+
+  // Ust cubuk: bulunulan yer ve yalnizca o sayfada gercekten calisan eylemler.
+  const detailId = pathname.startsWith('/app/analyses/') ? pathname.split('/')[3] : null
+  const detail = list.find((analysis) => analysis.id === detailId)
+  const crumbs: { label: string; to?: string }[] =
+    activeIndex === -1
+      ? [{ label: 'Not found' }]
+      : [{ label: NAV[activeIndex].label, to: NAV[activeIndex].to }]
+  if (detailId) {
+    crumbs.push({ label: detail ? `${repoName(detail.repo)} #${detail.prNumber}` : 'Analysis' })
+  } else if (scope && activeIndex !== 2) {
+    crumbs.push({ label: scope })
+  }
+  const githubRepo =
+    pathname === '/app' ? (scope ?? (repos.length === 1 ? repos[0].repo : null)) : null
+  const githubUrl = githubRepo ? githubRepoUrl(githubRepo) : null
   // Dar ekranda kapali menu klavye ve ekran okuyucudan da gizlenir.
   const hidden = compact && !menuOpen
 
   return (
-    <div className="shell">
+    <div className="shell" data-collapsed={collapsed || undefined}>
       <a className="skip-link" href="#content">
         Skip to content
       </a>
@@ -139,14 +187,11 @@ export default function AppLayout() {
         aria-label="Sidebar"
       >
         <div className="sidebar-head">
-          <Link className="brand" to="/">
+          <Link className="sidebar-brand" to="/" title="DevLens website">
             <LogoMark />
-            <span>
-              DevLens
-              <small>AI code review</small>
-            </span>
+            <span className="sidebar-text">DevLens</span>
           </Link>
-          {compact && (
+          {compact ? (
             <button
               ref={closeButton}
               type="button"
@@ -156,65 +201,54 @@ export default function AppLayout() {
             >
               <CrossIcon />
             </button>
+          ) : (
+            <button
+              type="button"
+              className="icon-button sidebar-toggle"
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-expanded={!collapsed}
+              onClick={toggleCollapsed}
+            >
+              <SidebarIcon />
+            </button>
           )}
         </div>
 
-        <nav className="sidebar-section" aria-labelledby="workspace-label">
-          <p className="sidebar-label" id="workspace-label">
-            Workspace
-          </p>
-          <ul>
-            <li>
-              <NavLink className="nav-item" to="/app" end>
-                <DashboardIcon />
-                Overview
-              </NavLink>
-            </li>
-            <li>
-              <NavLink className="nav-item" to="/app/analyses">
-                <CodeIcon />
-                Reviews
-                {reviewCount !== null && (
-                  <span className="nav-count">
-                    {reviewCount}
-                    <span className="visually-hidden"> reviews</span>
-                  </span>
-                )}
-              </NavLink>
-            </li>
-            <li>
-              <NavLink className="nav-item" to="/app/repositories">
-                <RepoIcon />
-                Repositories
-              </NavLink>
-            </li>
-            <li>
-              {/* Backend'de karsiligi yok; neden tiklanamadigi yaninda yazar. */}
-              <span className="nav-item" aria-disabled="true">
-                <ActivityIcon />
-                Experiments
-                <span className="nav-soon">Soon</span>
-              </span>
-            </li>
+        <nav aria-label="Workspace">
+          <ul className="nav-list" style={{ '--active': activeIndex } as CSSProperties}>
+            {activeIndex >= 0 && <li className="nav-glide" aria-hidden="true" />}
+            {NAV.map((item) => (
+              <li key={item.to}>
+                <NavLink className="nav-item" to={item.to} end={item.end} title={item.label}>
+                  <item.icon />
+                  <span className="sidebar-text">{item.label}</span>
+                </NavLink>
+              </li>
+            ))}
           </ul>
         </nav>
 
         {repos.length > 0 && (
           <nav className="sidebar-section" aria-labelledby="repos-label">
-            <p className="sidebar-label" id="repos-label">
+            <p className="sidebar-label sidebar-text" id="repos-label">
               Repositories
             </p>
             <ul>
-              {repos.map(({ repo }) => (
+              {repos.map(({ repo, latestStatus }) => (
                 <li key={repo}>
                   <Link
-                    className="nav-item nav-repo"
+                    className="repo-link"
                     to={analysesHref(repo)}
                     aria-current={activeRepo === repo ? 'page' : undefined}
-                    title={repo}
+                    title={`${repo}: latest run ${latestStatus.toLowerCase()}`}
                   >
-                    <RepoIcon />
-                    <span>{repoName(repo)}</span>
+                    <span className="repo-mark" data-status={latestStatus} aria-hidden="true">
+                      {repoName(repo).charAt(0)}
+                    </span>
+                    <span className="sidebar-text">{repoName(repo)}</span>
+                    <span className="visually-hidden">
+                      , latest run {latestStatus.toLowerCase()}
+                    </span>
                   </Link>
                 </li>
               ))}
@@ -222,10 +256,32 @@ export default function AppLayout() {
           </nav>
         )}
 
+        <div className="sidebar-planned sidebar-text">
+          <p className="sidebar-label">Planned</p>
+          <p>Patch history</p>
+          <p>Experiments</p>
+        </div>
+
         <div className="sidebar-foot">
-          <span className="service-state" data-state={service} role="status">
-            {SERVICE_TEXT[service]}
-          </span>
+          <p className="api-state" data-state={api.state} role="status" title={API_TEXT[api.state]}>
+            <span className="api-dot" aria-hidden="true" />
+            <span className="sidebar-text">
+              {API_TEXT[api.state]}
+              {api.checkedAt && (
+                <small>
+                  checked{' '}
+                  {api.checkedAt.toLocaleTimeString('en-GB', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </small>
+              )}
+            </span>
+          </p>
+          <Link className="website-link" to="/" title="Back to website">
+            <ExternalIcon />
+            <span className="sidebar-text">Back to website</span>
+          </Link>
         </div>
       </aside>
 
@@ -247,19 +303,45 @@ export default function AppLayout() {
           )}
           <nav aria-label="Breadcrumb" className="breadcrumb">
             <ol>
-              <li>
-                <Link to="/app">Workspace</Link>
-              </li>
-              <li aria-current="page">
-                <ChevronIcon />
-                {pageTitle(pathname)}
-              </li>
+              {crumbs.map((crumb, index) => {
+                const last = index === crumbs.length - 1
+                return (
+                  <li key={crumb.label} aria-current={last ? 'page' : undefined}>
+                    {!last && crumb.to ? <Link to={crumb.to}>{crumb.label}</Link> : crumb.label}
+                  </li>
+                )
+              })}
             </ol>
           </nav>
+          <div className="topbar-actions">
+            <span className="topbar-note" role="status">
+              {workspace.refreshFailed && analyses.status === 'ok' ? 'Refresh failed' : ''}
+            </span>
+            {/* Ayrinti sayfasi kendi istegini yapar; liste yenilemesi orada bir sey degistirmez. */}
+            {!detailId && activeIndex >= 0 && (
+              <button
+                type="button"
+                className="topbar-button"
+                onClick={workspace.refresh}
+                disabled={workspace.refreshing}
+                data-busy={workspace.refreshing || undefined}
+              >
+                <RefreshIcon />
+                <span>{workspace.refreshing ? 'Refreshing' : 'Refresh'}</span>
+              </button>
+            )}
+            {githubUrl && (
+              <a className="topbar-button" href={githubUrl} target="_blank" rel="noreferrer">
+                <ExternalIcon />
+                <span>GitHub</span>
+                <span className="visually-hidden">: open {githubRepo} in a new tab</span>
+              </a>
+            )}
+          </div>
         </header>
 
         <main className="workspace-main" id="content" tabIndex={-1} ref={content}>
-          <Outlet context={analyses} />
+          <Outlet context={workspace} />
         </main>
       </div>
       <ScrollRestoration />

@@ -1,0 +1,1077 @@
+/*
+ * Overview: ustte tek bir isik kompozisyonu (Review Streams ve ana rakamlar), altta sade calisma
+ * yuzeyleri. Cam yalnizca ustte, isigin onunde kullanilir.
+ */
+
+.overview {
+  container: overview / inline-size;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+.glass {
+  position: relative;
+  background: linear-gradient(150deg, rgb(245 243 239 / 0.085), rgb(7 21 41 / 0.34) 58%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 24px 50px -30px rgb(0 0 0 / 0.85);
+  backdrop-filter: blur(18px) saturate(1.25) brightness(0.8);
+}
+
+/* isik alan ince kenar */
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    145deg,
+    rgb(190 234 255 / 0.42),
+    rgb(245 243 239 / 0.08) 36%,
+    rgb(245 243 239 / 0.03) 64%,
+    rgb(255 161 126 / 0.38)
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* --- Kompozisyon ------------------------------------------------------------ */
+
+.streams {
+  position: relative;
+  height: clamp(356px, 52svh, 440px);
+  /* cerceve yok: isik sayfaya karisir */
+  margin: -24px calc(var(--page-gutter) * -1) 0;
+}
+
+.streams-field {
+  position: absolute;
+  inset: 0;
+}
+
+.streams-light,
+.streams-lines {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.streams-lines {
+  fill: none;
+}
+
+.streams-lines path {
+  stroke: rgb(191 234 255 / 0.2);
+  stroke-width: 1;
+  transition: stroke var(--mid) ease-out;
+}
+
+.streams-lines path[data-active] {
+  stroke: rgb(245 243 239 / 0.72);
+}
+
+.streams-guide {
+  stroke: rgb(191 234 255 / 0.16);
+  stroke-dasharray: 1 4;
+  transition: stroke var(--mid) ease-out;
+}
+
+.streams-guide[data-active] {
+  stroke: rgb(245 243 239 / 0.75);
+}
+
+.streams-ticks {
+  stroke: rgb(245 243 239 / 0.26);
+  stroke-width: 5;
+}
+
+.streams-day {
+  stroke: rgb(245 243 239 / 0.12);
+  stroke-dasharray: 2 5;
+}
+
+.streams-ring {
+  stroke: rgb(245 243 239 / 0.1);
+  stroke-width: 1;
+}
+
+.streams-arc {
+  stroke: var(--severity, var(--text-faint));
+  stroke-width: 3;
+  stroke-linecap: butt;
+  animation: arc-in 800ms var(--ease);
+}
+
+.streams-arc[data-severity='unknown'] {
+  opacity: 0.45;
+}
+
+@keyframes arc-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* sol sutun */
+.streams-copy {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 340px;
+  height: calc(100% - 28px);
+  padding-left: var(--page-gutter);
+  pointer-events: none;
+}
+
+.streams-copy > * {
+  pointer-events: auto;
+}
+
+.overview h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 3.9rem;
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.overview-repo {
+  margin: 8px 0 0;
+  color: var(--text-soft);
+  font-family: var(--font-code);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.overview-scope select {
+  max-width: 100%;
+  height: 34px;
+  margin-top: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  background: rgb(2 7 10 / 0.7);
+  color: var(--text);
+  font: 0.8rem var(--font-code);
+}
+
+.overview-metrics {
+  margin-top: 26px;
+}
+
+.overview-metrics dl {
+  display: flex;
+  align-items: flex-end;
+  gap: 26px;
+  margin: 0;
+}
+
+.overview-metrics dl div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.overview-metrics dt {
+  color: var(--text-soft);
+  font-size: 0.8rem;
+}
+
+.overview-metrics dd {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.overview-metrics .metric-primary dd {
+  font-size: 3.5rem;
+  font-weight: 300;
+  line-height: 0.95;
+}
+
+.completion {
+  max-width: 232px;
+  margin-top: 18px;
+}
+
+.completion-bar {
+  display: flex;
+  gap: 3px;
+  height: 4px;
+}
+
+.completion-bar i {
+  border-radius: 2px;
+  background: var(--ice);
+}
+
+.completion-bar i[data-status='FAILED'] {
+  background: var(--critical);
+}
+
+.completion p {
+  display: flex;
+  gap: 16px;
+  margin: 9px 0 0;
+  font-size: 0.8rem;
+}
+
+/* durum isareti: renk ve sekil birlikte */
+.run-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.run-state::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ice);
+}
+
+.run-state[data-status='FAILED']::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
+  background: var(--critical);
+  clip-path: polygon(
+    18% 0,
+    50% 32%,
+    82% 0,
+    100% 18%,
+    68% 50%,
+    100% 82%,
+    82% 100%,
+    50% 68%,
+    18% 100%,
+    0 82%,
+    32% 50%,
+    0 18%
+  );
+}
+
+.overview-message {
+  max-width: 270px;
+  margin-top: 20px;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+.overview-message button {
+  height: 36px;
+  margin-top: 12px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--text);
+  color: var(--ground);
+  font: 600 0.85rem var(--font-body);
+  cursor: pointer;
+}
+
+/* akis etiketleri ve tarihler */
+.streams-lane {
+  position: absolute;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 0;
+  translate: 0 calc(-100% - 15px);
+  color: var(--text-soft);
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.streams-lane b {
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.streams-lane span {
+  max-width: 108px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.streams-lane[data-active] span {
+  color: var(--text);
+}
+
+.streams-date {
+  position: absolute;
+  margin: 0;
+  translate: -50% 0;
+  color: var(--text-faint);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* dugumler: cam boncuklar */
+.streams-nodes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.streams-node {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  translate: -50% -50%;
+  border: 1px solid rgb(205 240 255 / 0.85);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.85), transparent 30%),
+    radial-gradient(circle at 50% 60%, rgb(7 31 52 / 0.92) 45%, rgb(2 151 222 / 0.75) 100%);
+  box-shadow:
+    0 0 0 2px rgb(2 7 10 / 0.75),
+    0 0 18px -2px rgb(117 216 255 / 0.75);
+  color: var(--text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    scale var(--mid) var(--ease),
+    box-shadow var(--mid) ease-out;
+  animation: node-in 600ms var(--ease) backwards;
+}
+
+@keyframes node-in {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
+/* tiklama alani gorunenden buyuk */
+.streams-node::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+
+.streams-node[data-clean] {
+  border-color: var(--ok);
+  box-shadow:
+    0 0 0 2px rgb(2 7 10 / 0.75),
+    0 0 16px -2px var(--ok);
+}
+
+.streams-node[data-status='FAILED'] {
+  border-color: var(--critical);
+  background: rgb(36 6 18 / 0.88);
+  box-shadow:
+    0 0 0 2px rgb(2 7 10 / 0.75),
+    0 0 14px -3px var(--critical);
+}
+
+.streams-node svg {
+  width: 52%;
+  height: 52%;
+  stroke: var(--critical);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+/* mercege sayilan analiz: ikinci, sicak halka */
+.streams-node[data-counted]::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border: 1px solid var(--peach);
+  border-radius: 50%;
+  box-shadow: 0 0 14px -2px rgb(252 115 77 / 0.9);
+}
+
+.streams-node:hover,
+.streams-node:focus-visible {
+  z-index: 4;
+  scale: 1.22;
+}
+
+.streams-tip {
+  position: absolute;
+  z-index: 6;
+  display: grid;
+  gap: 2px;
+  width: 200px;
+  padding: 11px 14px 12px;
+  translate: -50% calc(-100% - 26px);
+  border-radius: var(--radius);
+  background: linear-gradient(150deg, rgb(14 34 54 / 0.94), rgb(5 14 24 / 0.94));
+  font-size: 0.78rem;
+  pointer-events: none;
+  animation: tip-in var(--fast) ease-out;
+}
+
+.streams-tip[data-below] {
+  translate: -50% 26px;
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.streams-tip strong {
+  font-weight: 600;
+}
+
+.streams-tip code {
+  margin-left: 6px;
+  color: var(--ice);
+  font-weight: 400;
+}
+
+.streams-tip span {
+  color: var(--text-soft);
+}
+
+.streams-tip em {
+  color: var(--peach);
+  font-style: normal;
+}
+
+/* mercek */
+.streams-lens {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  translate: -50% -50%;
+  text-align: center;
+  pointer-events: none;
+}
+
+.streams-lens p {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+}
+
+/* yazi boyutu mercek yaricapiyla olceklenir (satir ici font-size) */
+.streams-lens strong {
+  font-size: 0.8em;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  text-shadow: 0 0 34px rgb(2 7 10 / 0.9);
+}
+
+.streams-lens span {
+  max-width: 15ch;
+  margin-top: 6px;
+  color: var(--text);
+  font-size: clamp(0.7rem, 0.11em, 0.8rem);
+  line-height: 1.35;
+  text-shadow: 0 0 12px rgb(2 7 10);
+}
+
+.streams-lens .streams-placeholder {
+  color: var(--text-soft);
+  font-size: 0.85rem;
+}
+
+/* sag cam panel */
+.streams-side {
+  position: absolute;
+  top: 50%;
+  right: var(--page-gutter);
+  z-index: 3;
+  width: 186px;
+  padding: 11px 15px;
+  translate: 0 calc(-50% - 13px);
+  border-radius: var(--radius-large);
+  background: linear-gradient(150deg, rgb(245 243 239 / 0.07), rgb(4 12 20 / 0.58) 58%);
+  backdrop-filter: blur(20px) saturate(1.1) brightness(0.58);
+  font-size: 0.82rem;
+}
+
+.overview .streams-side h2 {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.streams-side ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.streams-side li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 24px;
+}
+
+.streams-side li b {
+  margin-left: auto;
+  font-size: 1rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.streams-side li[data-zero='true'] {
+  color: var(--text-soft);
+}
+
+/* severity: dort cubuktan dolu olanlarin sayisi da dereceyi soyler */
+.severity-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  flex: none;
+}
+
+.severity-bars i {
+  width: 3px;
+  border-radius: 1px;
+  background: rgb(245 243 239 / 0.2);
+}
+
+.severity-bars i:nth-child(1) {
+  height: 5px;
+}
+
+.severity-bars i:nth-child(2) {
+  height: 7px;
+}
+
+.severity-bars i:nth-child(3) {
+  height: 9px;
+}
+
+.severity-bars i:nth-child(4) {
+  height: 12px;
+}
+
+[data-severity='low'] .severity-bars i:nth-child(-n + 1),
+[data-severity='medium'] .severity-bars i:nth-child(-n + 2),
+[data-severity='high'] .severity-bars i:nth-child(-n + 3),
+[data-severity='critical'] .severity-bars i {
+  background: var(--severity);
+}
+
+.streams-side p {
+  margin: 7px 0 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  color: #d3dee6;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.streams-side .streams-clean {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+}
+
+.streams-side .streams-warning,
+.streams-side .streams-warning a {
+  color: var(--peach);
+}
+
+.streams-foot {
+  position: absolute;
+  right: var(--page-gutter);
+  bottom: 4px;
+  left: var(--page-gutter);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.streams-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-soft);
+  font-size: 0.73rem;
+}
+
+.streams-key li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.streams-key li[data-key]:not([data-key='note'])::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--ice);
+  border-radius: 50%;
+  background: rgb(2 151 222 / 0.55);
+}
+
+.streams-key li[data-key='failed']::before {
+  border-color: var(--critical) !important;
+  border-radius: 0 !important;
+  background: rgb(245 54 111 / 0.35) !important;
+}
+
+.streams-key li[data-key='counted']::before {
+  border-color: var(--peach) !important;
+  background: transparent !important;
+  box-shadow: 0 0 0 2px rgb(255 206 180 / 0.25);
+}
+
+.streams-key li[data-key='note'] {
+  color: var(--text-faint);
+}
+
+.streams-key a {
+  color: var(--ice);
+}
+
+.streams-pause {
+  min-height: 30px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-soft);
+  font: 0.75rem var(--font-body);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* --- Calisma yuzeyleri ------------------------------------------------------- */
+
+.overview-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.surface {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.surface-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 16px;
+}
+
+.overview .surface-head h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.surface-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 36px;
+  color: var(--ice);
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+.surface-head svg,
+.latest-open svg {
+  width: 14px;
+  height: 14px;
+}
+
+.surface-empty {
+  margin: 0;
+  padding: 18px 16px;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+.activity table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.activity thead th {
+  padding: 4px 16px 6px;
+  color: var(--text-faint);
+  font-size: 0.73rem;
+  font-weight: 400;
+  text-align: left;
+}
+
+.activity-group th {
+  padding: 7px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--panel-raised);
+  font-weight: 400;
+  text-align: left;
+}
+
+.activity-group th > * {
+  margin-right: 14px;
+}
+
+.activity-group b {
+  font-weight: 600;
+}
+
+.activity-group span,
+.activity-group a {
+  color: var(--text-soft);
+  font-size: 0.78rem;
+}
+
+.activity-group a {
+  float: right;
+  margin: 0;
+  color: var(--ice);
+}
+
+.activity-run {
+  position: relative;
+  transition: background-color var(--fast) ease-out;
+}
+
+.activity-run td {
+  height: 36px;
+  padding: 0 16px;
+  border-top: 1px solid var(--line);
+}
+
+.activity-run a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* satirin tamami tiklanir */
+.activity-run a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.activity-run a:focus-visible {
+  outline: none;
+}
+
+.activity-run:has(a:focus-visible) {
+  outline: 2px solid var(--ice);
+  outline-offset: -2px;
+}
+
+.activity-run small {
+  margin-left: 10px;
+  color: var(--text-faint);
+  font-size: 0.72rem;
+}
+
+.activity th.activity-count,
+.activity td.activity-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.activity-clean {
+  color: var(--ok);
+}
+
+.activity-none {
+  color: var(--text-faint);
+}
+
+.activity-time {
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.activity thead th:last-child {
+  text-align: right;
+}
+
+.latest-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0 16px 11px;
+  font-size: 0.8rem;
+}
+
+.latest-context b {
+  font-weight: 600;
+}
+
+.latest-context code {
+  color: var(--ice);
+}
+
+.latest-context time {
+  color: var(--text-soft);
+}
+
+.latest ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.latest li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+  padding: 11px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.latest li .severity-bars {
+  margin-top: 4px;
+}
+
+.latest-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.latest-meta {
+  display: flex;
+  grid-column: 2;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.75rem;
+}
+
+.latest-severity {
+  color: var(--severity);
+  font-weight: 600;
+}
+
+.latest footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--text-soft);
+  font-size: 0.78rem;
+}
+
+.latest-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-small);
+  background: var(--text);
+  color: var(--ground);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    scale var(--fast) ease-out,
+    box-shadow var(--mid) ease-out;
+}
+
+.latest-open:active {
+  scale: 0.96;
+}
+
+.latest-loading {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.latest-loading .skeleton {
+  display: block;
+  height: 48px;
+}
+
+.overview-scope-note {
+  margin: 14px 0 0;
+  color: var(--text-faint);
+  font-size: 0.78rem;
+}
+
+@media (hover: hover) {
+  .surface-head a:hover,
+  .activity-group a:hover {
+    text-decoration: underline;
+  }
+
+  .activity-run:hover {
+    background: rgb(117 216 255 / 0.07);
+  }
+
+  .latest-open:hover {
+    box-shadow:
+      -10px 4px 28px -12px rgb(117 216 255 / 0.85),
+      10px 4px 28px -12px rgb(252 115 77 / 0.9);
+  }
+
+  .streams-pause:hover {
+    color: var(--text);
+  }
+}
+
+/* --- Yaygin olmayan olculer -------------------------------------------------- */
+
+@media (max-width: 1100px) {
+  .overview-lower {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Calisma alani dar: yazi ustte, akislar ortada, panel altta (geometry.ts NARROW ile uyumlu) */
+@container overview (max-width: 939px) {
+  .streams {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+
+  .streams-copy {
+    width: auto;
+    height: auto;
+    padding: 24px var(--page-gutter) 0;
+  }
+
+  .streams-field {
+    position: relative;
+    height: 270px;
+  }
+
+  .streams-side {
+    position: static;
+    width: auto;
+    margin: 0 var(--page-gutter);
+    translate: none;
+  }
+
+  .streams-side ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 22px;
+  }
+
+  .streams-side li b {
+    margin-left: 0;
+  }
+
+  .streams-foot {
+    position: static;
+    flex-wrap: wrap;
+    margin: 10px var(--page-gutter) 0;
+  }
+}
+
+/* Orta genislik: baslik ve rakamlar yan yana durur, calisma yuzeyleri ilk ekranda kalir */
+@container overview (min-width: 600px) and (max-width: 939px) {
+  .streams-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: 32px;
+  }
+
+  .streams-copy > h1,
+  .streams-copy > p,
+  .streams-copy > label {
+    grid-column: 1;
+  }
+
+  .streams-copy > .overview-metrics {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-top: 0;
+  }
+
+  .streams-field {
+    height: 240px;
+  }
+}
+
+@media (max-width: 600px) {
+  .overview h1 {
+    font-size: 3rem;
+  }
+
+  .streams-field {
+    height: 260px;
+  }
+
+  .streams-date {
+    font-size: 0.66rem;
+  }
+
+  .activity thead th:last-child,
+  .activity-time {
+    display: none;
+  }
+
+  .activity thead th,
+  .activity-group th,
+  .activity-run td {
+    padding-inline: 12px;
+  }
+
+  .activity-run td {
+    height: 44px;
+  }
+}

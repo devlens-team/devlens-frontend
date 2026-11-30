@@ -19,7 +19,7 @@ export default function RepositoriesPage() {
     <>
       <div className="page-head">
         <div>
-          <p className="eyebrow">Connected repositories</p>
+          <p className="eyebrow">Reviewed repositories</p>
           <h1>
             Keep your codebase <span className="accent">safe.</span>
           </h1>
@@ -78,7 +78,7 @@ function Summary({ repos }: { repos: RepoStats[] }) {
     ['Repositories', repos.length],
     ['Reviews', reviews],
     ['Findings', findings],
-    ['Success rate', `${Math.round(((reviews - failed) / reviews) * 100)}%`],
+    ['Completion rate', `${Math.round(((reviews - failed) / reviews) * 100)}%`],
   ]
 
   return (

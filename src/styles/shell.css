@@ -1,0 +1,504 @@
+/* Uygulama kabugu (/app): daraltilabilir kenar menusu, ince ust cubuk ve calisma alani. */
+
+.shell {
+  --sidebar-width: 232px;
+  --topbar-height: 52px;
+
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100vh;
+  transition: grid-template-columns 240ms var(--ease);
+}
+
+.shell[data-collapsed] {
+  --sidebar-width: 68px;
+}
+
+/* --- Kenar menusu ----------------------------------------------------------- */
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  height: 100vh;
+  padding: 10px 12px 14px;
+  overflow: hidden auto;
+  background:
+    radial-gradient(260px 300px at -10% -4%, rgb(2 151 222 / 0.2), transparent 70%),
+    radial-gradient(240px 280px at -20% 106%, rgb(252 115 77 / 0.14), transparent 70%),
+    linear-gradient(180deg, #050f1b, #03090f 55%, #04080c);
+  scrollbar-width: none;
+}
+
+/* Sag kenar: yukarida soguk, asagida sicak ince isik */
+.sidebar::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 1px;
+  background: linear-gradient(
+    rgb(117 216 255 / 0.42),
+    rgb(117 216 255 / 0.07) 34%,
+    rgb(245 243 239 / 0.07) 68%,
+    rgb(252 115 77 / 0.36)
+  );
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+}
+
+.sidebar-brand {
+  --prism: var(--orange);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding-left: 8px;
+  color: var(--text);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.sidebar-brand svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.icon-button.sidebar-toggle {
+  width: 34px;
+  height: 34px;
+  border-color: transparent;
+}
+
+.sidebar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-list {
+  position: relative;
+  display: grid;
+  gap: 2px;
+}
+
+/* Secili oge: ogeler arasinda kayan cam yuzey ve isik cizgisi */
+.nav-list .nav-glide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 38px;
+  border-radius: var(--radius-small);
+  background: linear-gradient(100deg, rgb(117 216 255 / 0.14), rgb(245 243 239 / 0.035) 70%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    inset 0 0 0 1px rgb(190 234 255 / 0.1);
+  transform: translateY(calc(var(--active) * 40px));
+  transition: transform 320ms var(--ease);
+}
+
+.nav-glide::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(var(--ice), var(--orange));
+  box-shadow: 0 0 12px 1px rgb(117 216 255 / 0.7);
+}
+
+.nav-item,
+.repo-link,
+.website-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--radius-small);
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color var(--fast) ease-out,
+    background-color var(--fast) ease-out;
+}
+
+.nav-item svg,
+.website-link svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+.nav-item.active {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.nav-item.active svg {
+  color: var(--ice);
+}
+
+.sidebar-label {
+  margin: 0 0 6px;
+  padding: 0 12px;
+  color: var(--text-faint);
+  font-size: 0.75rem;
+}
+
+.repo-link {
+  gap: 10px;
+  padding-left: 9px;
+  overflow: hidden;
+}
+
+.repo-link .sidebar-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.repo-link[aria-current='page'] {
+  background: rgb(245 243 239 / 0.06);
+  color: var(--text);
+}
+
+/* Depo isareti: bas harf ve son analizin durumu */
+.repo-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  color: var(--text);
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+}
+
+.repo-mark::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ice);
+  box-shadow: 0 0 0 2px #040c15;
+}
+
+.repo-mark[data-status='FAILED']::after {
+  border-radius: 1px;
+  background: var(--critical);
+}
+
+.sidebar-planned {
+  color: var(--text-faint);
+  font-size: 0.82rem;
+}
+
+.sidebar-planned p:not(.sidebar-label) {
+  margin: 0;
+  padding: 3px 12px;
+}
+
+.sidebar-foot {
+  display: grid;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.api-state {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 16px;
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+
+.api-state small {
+  display: block;
+  color: var(--text-faint);
+  font-size: 0.74rem;
+}
+
+.api-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.api-state[data-state='reachable'] .api-dot {
+  background: var(--ice);
+  box-shadow: 0 0 10px var(--ice);
+}
+
+.api-state[data-state='unreachable'] .api-dot {
+  border-radius: 1px;
+  background: var(--critical);
+}
+
+@media (hover: hover) {
+  .nav-item:hover,
+  .repo-link:hover,
+  .website-link:hover {
+    color: var(--text);
+  }
+
+  .nav-item:not(.active):hover,
+  .repo-link:hover,
+  .website-link:hover {
+    background: rgb(245 243 239 / 0.05);
+  }
+}
+
+/* Daraltilmis menu: yazilar ekran okuyucu icin kalir, gorselden cikar */
+.shell[data-collapsed] .sidebar-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.shell[data-collapsed] .sidebar-head {
+  flex-direction: column;
+}
+
+.shell[data-collapsed] .sidebar-brand {
+  padding: 0;
+}
+
+.shell[data-collapsed] .sidebar-planned {
+  display: none;
+}
+
+.shell[data-collapsed] .repo-link {
+  justify-content: center;
+  padding: 0;
+  overflow: visible;
+}
+
+.shell[data-collapsed] .api-state {
+  justify-content: center;
+  padding: 0;
+}
+
+/* --- Ust cubuk -------------------------------------------------------------- */
+
+.workspace {
+  min-width: 0;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--topbar-height);
+  padding: 0 var(--page-gutter);
+  border-bottom: 1px solid var(--line);
+  background: rgb(2 7 10 / 0.72);
+  backdrop-filter: blur(16px) saturate(1.3);
+}
+
+.breadcrumb {
+  min-width: 0;
+}
+
+.breadcrumb ol {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-soft);
+  font-size: 0.88rem;
+}
+
+.breadcrumb li {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.breadcrumb li + li::before {
+  content: '/';
+  margin: 0 10px;
+  color: var(--text-faint);
+}
+
+.breadcrumb li[aria-current] {
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--text-soft);
+  text-decoration: none;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.topbar-note {
+  color: var(--critical);
+  font-size: 0.82rem;
+}
+
+.topbar-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--text-soft);
+  font: 500 0.82rem var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color var(--fast) ease-out,
+    border-color var(--fast) ease-out,
+    scale var(--fast) ease-out;
+}
+
+.topbar-button:active:not(:disabled) {
+  scale: 0.96;
+}
+
+.topbar-button:disabled {
+  cursor: progress;
+}
+
+.topbar-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.topbar-button[data-busy] svg {
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (hover: hover) {
+  .breadcrumb a:hover {
+    color: var(--ice);
+  }
+
+  .topbar-button:hover {
+    border-color: var(--line-strong);
+    color: var(--text);
+  }
+}
+
+.workspace-main {
+  padding: 24px var(--page-gutter) 56px;
+  animation: page-in 320ms var(--ease);
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.workspace-main:focus {
+  outline: none;
+}
+
+.sidebar-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  border: 0;
+  background: rgb(1 4 6 / 0.72);
+}
+
+/* --- Dar ekran --------------------------------------------------------------- */
+
+@media (max-width: 959px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(280px, 86vw);
+    transform: translateX(-100%);
+    transition: transform 240ms var(--ease);
+  }
+
+  .sidebar[data-open='true'] {
+    transform: none;
+    box-shadow: 0 0 60px rgb(0 0 0 / 0.7);
+  }
+
+  .nav-item,
+  .repo-link,
+  .website-link {
+    height: 44px;
+  }
+
+  .nav-list .nav-glide {
+    height: 44px;
+    transform: translateY(calc(var(--active) * 46px));
+  }
+
+  .topbar-button {
+    height: 40px;
+  }
+
+  .topbar-button span:not(.visually-hidden) {
+    display: none;
+  }
+}

@@ -3,9 +3,8 @@
 Koyu tema, Ingilizce arayuz. Fikir: **mercek**. Soguk isik kodun icinden gecer, mercek sorunu
 gorunur kilar, sorun sicak isik olarak ayrisir.
 
-Bu belge **karsilama sayfasinin** (`/`) kimligini anlatir. Uygulama ekranlari (`/app`) henuz eski
-temayi (`src/styles/base.css`, `app.css`, `analyses.css`) kullanir; yeniden tasarimi ayri bir
-asamadir.
+Belge once **karsilama sayfasini** (`/`), sonra **uygulamayi** (`/app`) anlatir. Marka renkleri,
+yazi aileleri ve durustluk kurallari ikisinde ortaktir.
 
 ## Marka renkleri
 
@@ -83,11 +82,62 @@ renklendirme veya italik yapma ve gradyan yazi yoktur.
 - Uydurma sayi, kullanici veya sonuc yoktur.
 - Bulgu metinleri duz metin basilir.
 
+## Uygulama (`/app`)
+
+Yon: sinematik bir muhendislik calisma alani. Atmosfer yalnizca Overview'un ust kompozisyonundadir;
+calisma ekranlari opak, sakin ve okunurdur.
+
+### Degiskenler (`src/styles/base.css`)
+
+| Grup | Degiskenler |
+|---|---|
+| Yuzey | `--ground` zemin, `--panel` calisma yuzeyi, `--panel-raised` yukseltilmis panel |
+| Cizgi | `--line`, `--line-strong` |
+| Metin | `--text`, `--text-soft`, `--text-faint` |
+| Severity | `--critical` `#F5366F`, `--high` `#FF8A4C`, `--medium` `#F5D155`, `--low` `#9FB8CC` |
+| Kose | 6 / 10 / 16 piksel (`--radius-small`, `--radius`, `--radius-large`) |
+| Hareket | `--fast` 120 ms, `--mid` 200 ms, `--ease` |
+| Bosluk | `--space-1` ... `--space-8`, sayfa kenari `--page-gutter` |
+
+- Completed buz mavisidir: analizin bittigini soyler, kodun guvenli oldugunu degil. Yesil yalnizca
+  "Clean", kirmizi "Failed" icindir.
+- Severity her zaman adiyla yazilir; cubuk isaretinde dolu cubuk sayisi da dereceyi soyler.
+  Kritik ve yuksek tonlari renk korlugu ayrimi icin denetlenmistir.
+- Uygulamada basliklar Geist'tir; Instrument Serif yalnizca Overview basligindadir.
+
+### Malzemeler
+
+- **Cam** (`.glass`): yalnizca Review Streams'in isigi ustunde.
+- **Calisma yuzeyi** (`.surface`, `.panel`): opak, ince cizgi, isiksiz. Tablo ve kod burada durur.
+
+### Kabuk (`shell.css`, `AppLayout.tsx`)
+
+- Kenar menusu 232 piksel, 68 piksele daralir; tercih yalnizca tarayicida saklanir. 960 pikselin
+  altinda acilir menuye donusur.
+- Ust cubuk 52 piksel: bulunulan yer ve o sayfada gercekten calisan eylemler. Profil, bildirim,
+  model secici yoktur.
+- Durum gostergesi yalnizca ping yanitini anlatir: "API reachable".
+- Planlanan sayfalar duz metindir, tiklanmaz.
+
+### Review Streams (`src/features/overview/`)
+
+- Her PR bir isik akisi, her analiz bir dugum; akislar mercekte birlesir.
+- Mercekteki sayi **her PR'in son tamamlanan analizindeki bulgular**dir. Guncel guvenlik durumu ya
+  da acik sayisi diye adlandirilmaz. Butun tamamlanan analizlerin toplami ikincil yazilir.
+- Dugumler zaman sirasinda ama esit aralikli; ekranda belirtilir.
+- Tek geometri kaynagi `geometry.ts`; `streamShader.ts` ayni akis denklemini kullanir.
+- Akisin mercege yaklasirken isinmasi, son tamamlanan analizinde bulgu oldugunu gosterir.
+- En fazla 4 akis ve 18 dugum cizilir; fazlasi metinle belirtilir. Severity icin en fazla 6 ayrinti
+  istegi yapilir; eksikse "x of y" yazilir.
+- Isik saniyede 30 kare ve yavastir; durdurulabilir, azaltilmis harekette durur, WebGL yoksa ince
+  cizgiler tek basina kalir.
+
 ## Kalite tabani
 
 - 320 piksel genislikte yatay kaydirma olmaz.
 - Klavyeyle odaklanilan bolge gorunur olur.
 - Karsilama stilleri `.lp` ile baslar ve diger ekranlari etkilemez.
+- Butun rakamlar API verisinden hesaplanir; kapsam (son en fazla 50 analiz) ekranda yazar.
 
 ## Gelistirme notu
 
