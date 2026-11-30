@@ -1,0 +1,292 @@
+/* Onarim calisma alanlari: yama, dogrulama, onay. */
+
+.repair-panel {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.repair-panel > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+
+.repair-panel h3 {
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+.repair-panel header p {
+  max-width: 62ch;
+  margin-top: 4px;
+  color: var(--text-soft);
+  font-size: 0.85rem;
+}
+
+.planned-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--ground);
+  font: 500 0.82rem var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.planned-action:disabled {
+  border: 1px dashed var(--line-strong);
+  background: transparent;
+  color: var(--text-soft);
+  font-weight: 400;
+  cursor: default;
+}
+
+.planned-action small {
+  padding: 1px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.66rem;
+}
+
+.repair-switch {
+  display: inline-flex;
+  justify-self: start;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.repair-switch button {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-soft);
+  font: 400 0.76rem var(--font-body);
+  cursor: pointer;
+}
+
+.repair-switch button[aria-pressed='true']:enabled {
+  background: rgb(150 205 245 / 0.16);
+  color: var(--text);
+}
+
+.repair-switch button:disabled {
+  color: var(--text-faint);
+  cursor: default;
+}
+
+.repair-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.repair-compare[data-ratio='checks'] {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+
+.repair-compare > section {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+}
+
+.repair-compare > section > p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--text-soft);
+  font-size: 0.78rem;
+}
+
+.repair-compare > section > p span {
+  color: var(--text-faint);
+}
+
+.repair-compare pre.diff {
+  min-height: 132px;
+  margin: 0;
+  padding: 12px 0;
+  border: 1px solid rgb(180 214 240 / 0.14);
+  border-radius: 12px;
+  background: #050c13;
+}
+
+.repair-empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  min-height: 132px;
+  padding: 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.repair-empty b {
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.repair-empty span {
+  max-width: 36ch;
+  color: var(--text-soft);
+  font-size: 0.8rem;
+}
+
+.repair-checks {
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.repair-checks li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 14px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+
+.repair-checks b {
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.repair-checks span {
+  grid-column: 1;
+  color: var(--text-soft);
+  font-size: 0.8rem;
+}
+
+.repair-checks small {
+  grid-area: 1 / 2 / span 2;
+  align-self: center;
+  color: var(--text-soft);
+  font-size: 0.74rem;
+}
+
+.repair-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* --- Fark gorunumu ------------------------------------------------------------ */
+
+figure.diff {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgb(180 214 240 / 0.14);
+  border-radius: 12px;
+  background: #050c13;
+}
+
+figure.diff figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 14px;
+  border-bottom: 1px solid rgb(180 214 240 / 0.12);
+  background: #0b1822;
+  font-size: 0.76rem;
+}
+
+.diff b[data-kind='added'] {
+  color: var(--ok);
+}
+
+.diff b[data-kind='removed'] {
+  color: var(--critical);
+}
+
+.diff pre,
+pre.diff {
+  overflow-x: auto;
+  font-size: 0.8rem;
+  line-height: 1.8;
+}
+
+.diff pre {
+  margin: 0;
+  padding: 10px 0;
+}
+
+.diff-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.diff-split > div {
+  min-width: 0;
+}
+
+.diff-split > div + div {
+  border-left: 1px solid rgb(180 214 240 / 0.12);
+}
+
+.diff-split > div > p {
+  padding: 6px 14px;
+  color: var(--text-soft);
+  font-size: 0.74rem;
+}
+
+.diff-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  min-height: 1.8em;
+  padding-right: 14px;
+}
+
+.diff-row > code {
+  grid-column: 2;
+  white-space: pre;
+}
+
+.diff-sign {
+  grid-column: 1;
+  text-align: center;
+}
+
+.diff-row[data-kind='added'] {
+  background: rgb(95 224 168 / 0.12);
+}
+
+.diff-row[data-kind='removed'] {
+  background: rgb(245 54 111 / 0.14);
+}
+
+@media (max-width: 860px) {
+  .repair-compare,
+  .repair-compare[data-ratio='checks'],
+  .diff-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .diff-split > div + div {
+    border-top: 1px solid rgb(180 214 240 / 0.12);
+    border-left: 0;
+  }
+}
+
+/* kanit alintisi karsilastirma kutusuna sigsin diye sarilir */
+.repair-compare .diff-row > code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

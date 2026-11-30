@@ -1,0 +1,897 @@
+/*
+ * Overview, "Atmosphere" yonu: ortam gorselinin onunde farkli boyut ve malzemede veri panelleri.
+ * Cam yalnizca burada; asagidaki inceleyici opak ve sakindir.
+ */
+
+.atmosphere {
+  max-width: 1560px;
+  margin: 0 auto;
+}
+
+/* --- Baslik -------------------------------------------------------------------- */
+
+.atmosphere h1 {
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.atmosphere-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 20px;
+  margin: 0 0 16px;
+}
+
+.atmosphere-head > div {
+  margin-right: auto;
+}
+
+.atmosphere-head p {
+  margin-top: 4px;
+  color: #cddbe5;
+  font-size: 0.9rem;
+}
+
+.scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scope a,
+.scope-more,
+.head-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 36px;
+  padding: 0 8px 0 14px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: rgb(5 18 30 / 0.5);
+  backdrop-filter: blur(20px);
+  color: var(--text);
+  font: 400 0.82rem var(--font-body);
+  text-decoration: none;
+}
+
+.scope a span {
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.13);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.scope-more {
+  padding-right: 14px;
+}
+
+.head-action {
+  padding: 0 16px;
+  border-color: #eef3f6;
+  background: #eef3f6;
+  color: #07141f;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.scope a:hover {
+  background: rgb(34 66 90 / 0.7);
+}
+
+.head-action:hover {
+  background: #fff;
+}
+
+/* --- Panel izgarasi ------------------------------------------------------------- */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 14px;
+}
+
+.tile-severity {
+  grid-column: span 3;
+}
+
+.tile-activity {
+  grid-column: span 6;
+  background:
+    linear-gradient(170deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.01)), rgb(4 16 27 / 0.46);
+}
+
+.tile-runs {
+  grid-column: span 3;
+}
+
+.tile-latest {
+  grid-column: span 5;
+}
+
+.tile-categories {
+  grid-column: span 3;
+}
+
+.tile-engine {
+  grid-column: span 4;
+}
+
+.tiles > .skeleton {
+  min-height: 220px;
+  border-radius: 22px;
+  opacity: 0.6;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  padding: 15px 18px 14px;
+  border: 1px solid var(--hair);
+  border-radius: 22px;
+  background:
+    linear-gradient(170deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.015)), rgb(4 16 27 / 0.54);
+  backdrop-filter: blur(24px) saturate(1.35);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 30px 60px -44px rgb(0 6 12 / 0.95);
+  animation: tile-in 360ms var(--ease) both;
+}
+
+/* grafik paneli en saydam cam: gorsel arkasindan okunur */
+.tile-activity {
+  background:
+    linear-gradient(170deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.01)), rgb(4 17 29 / 0.24);
+  animation-delay: 40ms;
+}
+
+.tile-runs {
+  animation-delay: 80ms;
+}
+
+.tile-latest {
+  animation-delay: 120ms;
+}
+
+.tile-categories {
+  animation-delay: 160ms;
+}
+
+.tile-engine {
+  animation-delay: 200ms;
+}
+
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+.tile h2 {
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.tile ul,
+.tile ol,
+.tile dl,
+.tile dd {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile button {
+  font-family: var(--font-body);
+  color: inherit;
+  cursor: pointer;
+}
+
+.tile button:disabled {
+  cursor: default;
+}
+
+.figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-size: 2.9rem;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.figure span {
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.tile-note {
+  margin-top: auto;
+  color: #b4c6d3;
+  font-size: 0.76rem;
+}
+
+/* --- Onem derecesi -------------------------------------------------------------- */
+
+.tile-severity [data-severity='critical'],
+.tile-latest [data-severity='critical'] {
+  --severity: var(--critical);
+}
+
+.tile-severity [data-severity='high'],
+.tile-latest [data-severity='high'] {
+  --severity: var(--high);
+}
+
+.tile-severity [data-severity='medium'],
+.tile-latest [data-severity='medium'] {
+  --severity: var(--medium);
+}
+
+.tile-severity [data-severity='low'],
+.tile-latest [data-severity='low'] {
+  --severity: var(--low);
+}
+
+.tile-severity li button {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% + 16px);
+  height: 25px;
+  margin: 0 -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 0.82rem;
+  text-align: left;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.tile-severity li button:enabled:hover {
+  background: rgb(255 255 255 / 0.09);
+}
+
+.tile-severity li button:disabled {
+  color: #9fb4c4;
+}
+
+.tile-severity i {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.14)) 0 50% / 100% 1px
+    no-repeat;
+}
+
+.tile-severity i b {
+  flex: 0 1 20px;
+  min-width: 3px;
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(color-mix(in oklab, var(--severity), white 30%), var(--severity));
+  animation: unit-in 300ms var(--ease) both;
+}
+
+@keyframes unit-in {
+  from {
+    scale: 1 0.2;
+    opacity: 0;
+  }
+}
+
+.tile-severity strong {
+  font-weight: 500;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Etkinlik grafigi ------------------------------------------------------------ */
+
+.tile-activity header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.tile-activity header h2 {
+  margin-right: auto;
+}
+
+.tile-activity header a {
+  color: var(--text);
+  font-size: 0.78rem;
+}
+
+.tile-switch {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.24);
+}
+
+.tile-switch button {
+  height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 0.75rem;
+}
+
+.tile-switch button[aria-pressed='true'] {
+  background: rgb(255 255 255 / 0.16);
+}
+
+.activity-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  min-height: 22px;
+  color: #dbe6ee;
+  font-size: 0.8rem;
+}
+
+.activity-readout b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.activity-readout code {
+  font-size: 0.76rem;
+}
+
+.activity-readout [data-status='FAILED'] {
+  color: var(--high);
+}
+
+.activity-bars {
+  display: grid;
+  flex: 1;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  min-height: 92px;
+}
+
+.activity-bars li {
+  display: grid;
+  grid-template-rows: 1fr 18px 16px;
+  justify-items: center;
+  min-width: 0;
+}
+
+.activity-bars button {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 min(4px, 12%);
+  border: 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.activity-bars button:hover {
+  background: rgb(255 255 255 / 0.07);
+}
+
+.activity-bars button[aria-current] {
+  border-bottom: 2px solid #fff;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.activity-bars button span,
+.activity-key li::before {
+  background: rgb(190 224 248 / 0.4);
+}
+
+.activity-bars button span {
+  width: min(100%, 30px);
+  border-radius: 6px 6px 2px 2px;
+  transform-origin: bottom;
+  transition: height 320ms var(--ease);
+  animation: bar-in 420ms var(--ease) both;
+}
+
+@keyframes bar-in {
+  from {
+    scale: 1 0;
+  }
+}
+
+.activity-bars button[data-counted] span,
+.activity-key li[data-key='counted']::before {
+  background: linear-gradient(#fff, #a9d6f3);
+}
+
+.activity-bars button[data-status='FAILED'] span,
+.activity-key li[data-key='failed']::before {
+  height: 12px;
+  border: 1.5px solid var(--high);
+  background: rgb(252 115 77 / 0.16);
+}
+
+.activity-bars button[data-unread] span,
+.activity-key li[data-key='unread']::before {
+  height: 36%;
+  border: 1px dashed rgb(255 255 255 / 0.4);
+  background: transparent;
+}
+
+.activity-bars small {
+  align-self: center;
+  max-width: 100%;
+  overflow: hidden;
+  color: #c4d4df;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.activity-bars em {
+  justify-self: start;
+  color: #a9bdcc;
+  font-size: 0.68rem;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.activity-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: #b4c6d3;
+  font-size: 0.72rem;
+}
+
+.activity-key li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.activity-key li::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.activity-key li[data-key='failed']::before,
+.activity-key li[data-key='unread']::before {
+  height: 9px;
+}
+
+/* --- Analiz sayilari -------------------------------------------------------------- */
+
+.split-meter {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+}
+
+.split-meter i {
+  border-radius: 4px;
+  background: linear-gradient(90deg, #7ac9f5, #e6f4fd);
+}
+
+.split-meter i[data-failed] {
+  background: linear-gradient(90deg, #ff9d75, var(--orange));
+}
+
+.tile-runs dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.tile-runs dt {
+  color: var(--text-soft);
+  font-size: 0.74rem;
+}
+
+.tile-runs dd {
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.tile-runs [data-failed] dd {
+  color: #ffb199;
+}
+
+.tile-failure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--hair);
+}
+
+.tile-failure p {
+  color: #b4c6d3;
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+
+.tile-failure b {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.tile-failure button {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.07);
+  font-size: 0.74rem;
+}
+
+.tile-failure button:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+
+.tile-warning {
+  color: var(--peach);
+  font-size: 0.74rem;
+}
+
+/* --- Son analiz: acik yuzey -------------------------------------------------------- */
+
+.tile-latest {
+  --critical: #c2124a;
+  --high: #b3470a;
+  --medium: #7d6000;
+  --low: #47657a;
+  --line-strong: #c9d3da;
+  border-color: transparent;
+  background: rgb(242 245 247 / 0.97);
+  color: #0c1a26;
+}
+
+.tile-latest header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.tile-latest time,
+.tile-latest .tile-note {
+  color: #4c6072;
+  font-size: 0.78rem;
+}
+
+.latest-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.latest-title b {
+  font-size: 1.55rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.latest-title code {
+  color: #0a5f9a;
+  font-size: 0.8rem;
+}
+
+.latest-summary {
+  color: #2c4152;
+  font-size: 0.84rem;
+}
+
+.latest-severity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.latest-severity li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: #e4e9ec;
+  font-size: 0.78rem;
+}
+
+.latest-severity b {
+  font-weight: 600;
+}
+
+.latest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: auto;
+}
+
+.latest-actions button,
+.latest-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid #b9c6cf;
+  border-radius: 999px;
+  background: transparent;
+  color: #0c1a26;
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.tile-latest .latest-actions button {
+  border-color: #0c1a26;
+  background: #0c1a26;
+  color: #fff;
+}
+
+.latest-actions a:hover {
+  border-color: #0c1a26;
+}
+
+.latest-actions svg {
+  width: 13px;
+  height: 13px;
+}
+
+.tile-latest :focus-visible {
+  outline-color: #0268a3;
+}
+
+/* --- Kategoriler ------------------------------------------------------------------- */
+
+.tile-categories li button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 10px;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 4px 8px 5px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 0.82rem;
+  text-align: left;
+}
+
+.tile-categories li button:hover,
+.tile-categories li button[aria-pressed='true'] {
+  background: rgb(255 255 255 / 0.09);
+}
+
+.tile-categories li strong {
+  font-weight: 500;
+}
+
+.tile-categories li i {
+  grid-column: 1 / -1;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #5fbdf2, #e9f5fd);
+  transform-origin: left;
+  animation: line-in 520ms var(--ease) both;
+}
+
+@keyframes line-in {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* --- Sure ve model ------------------------------------------------------------------ */
+
+.tile-engine .figure {
+  font-size: 2.2rem;
+}
+
+.range {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgb(122 201 245 / 0.65), rgb(252 115 77 / 0.65));
+}
+
+.range i {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 12px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: #fff;
+}
+
+.range-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -6px;
+  color: #b4c6d3;
+  font-size: 0.72rem;
+}
+
+.engine-model {
+  display: grid;
+  gap: 5px;
+  margin-top: auto;
+}
+
+.engine-model span {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-soft);
+  font-size: 0.74rem;
+}
+
+.engine-model small {
+  font-size: 0.7rem;
+}
+
+.engine-model select {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  background: rgb(0 0 0 / 0.2);
+  color: var(--text);
+  font: 400 0.8rem var(--font-code);
+  opacity: 1;
+}
+
+.tile-engine dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  font-size: 0.76rem;
+}
+
+.tile-engine dt {
+  color: var(--text-soft);
+}
+
+.tile-engine dd {
+  font-family: var(--font-code);
+}
+
+/* --- Bos ve hata durumlari, kapsam notu --------------------------------------------- */
+
+.atmosphere-message {
+  max-width: 520px;
+  margin-top: 24px;
+  padding: 22px 24px;
+  border: 1px solid var(--hair);
+  border-radius: 22px;
+  background: rgb(5 18 30 / 0.7);
+  backdrop-filter: blur(24px);
+}
+
+.atmosphere-message h2 {
+  font-size: 1.1rem;
+}
+
+.atmosphere-message p {
+  margin-top: 6px;
+  color: var(--text-soft);
+}
+
+.atmosphere-message button,
+.atmosphere-message a {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  margin-top: 16px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--ground);
+  font: 500 0.84rem var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.atmosphere-note {
+  margin-top: 16px;
+  color: var(--text-faint);
+  font-size: 0.76rem;
+}
+
+/* --- Olculer ------------------------------------------------------------------------- */
+
+@media (max-width: 1180px) {
+  .tile-severity,
+  .tile-runs,
+  .tile-categories,
+  .tile-engine {
+    grid-column: span 6;
+  }
+
+  .tile-activity,
+  .tile-latest {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 680px) {
+  .tile-severity,
+  .tile-runs,
+  .tile-categories,
+  .tile-engine {
+    grid-column: 1 / -1;
+  }
+
+  .head-action {
+    display: none;
+  }
+
+  .activity-bars {
+    min-height: 130px;
+  }
+
+  /* dar sutunda numaralar sigmaz; secili analiz ustte yazili */
+  .activity-bars small {
+    display: none;
+  }
+}
+
+.latest-top {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #0c1a26;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.tile {
+  --text-soft: #cbd9e3;
+}
+
+.tile-latest {
+  --text-soft: #4c6072;
+}
+
+/* cok sutunda numaralar ust uste biner; secili analiz ustteki satirda yazilidir */
+.activity-bars[data-dense] small {
+  visibility: hidden;
+}

@@ -7,6 +7,7 @@ import HomePage from '@/pages/HomePage'
 import LegacyAnalysisRedirect from '@/pages/LegacyAnalysisRedirect'
 import NotFoundPage from '@/pages/NotFoundPage'
 import OverviewPage from '@/pages/OverviewPage'
+import PlannedPage from '@/pages/PlannedPage'
 import RepositoriesPage from '@/pages/RepositoriesPage'
 
 export const router = createBrowserRouter([
@@ -18,6 +19,9 @@ export const router = createBrowserRouter([
       { path: 'analyses', element: <AnalysisListPage /> },
       { path: 'analyses/:id', element: <AnalysisDetailPage /> },
       { path: 'repositories', element: <RepositoriesPage /> },
+      { path: 'patches', element: <PlannedPage key="patches" screen="patches" /> },
+      { path: 'validation', element: <PlannedPage key="validation" screen="validation" /> },
+      { path: 'experiments', element: <PlannedPage key="experiments" screen="experiments" /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

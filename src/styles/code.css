@@ -1,0 +1,226 @@
+/*
+ * Kod yuzeyi: opak, blur ve saydamlik yok. Okunabilirlik ortam gorselinden bagimsizdir.
+ */
+
+.editor {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgb(180 214 240 / 0.14);
+  border-radius: 14px;
+  background: #050c13;
+}
+
+.editor[data-severity] {
+  --severity: var(--low);
+}
+
+.editor[data-severity='critical'] {
+  --severity: var(--critical);
+}
+
+.editor[data-severity='high'] {
+  --severity: var(--high);
+}
+
+.editor[data-severity='medium'] {
+  --severity: var(--medium);
+}
+
+.editor figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 8px 8px 8px 14px;
+  border-bottom: 1px solid rgb(180 214 240 / 0.12);
+  background: #0b1822;
+}
+
+.editor-file {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-family: var(--font-code);
+  font-size: 0.76rem;
+}
+
+.editor-file svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--beam);
+}
+
+.editor-file span {
+  overflow-wrap: anywhere;
+}
+
+.editor-file i {
+  color: var(--text-faint);
+  font-style: normal;
+}
+
+.editor-file b {
+  font-weight: 600;
+}
+
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.editor-actions button,
+.editor-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-soft);
+  font: 400 0.76rem var(--font-body);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.editor-actions button:hover,
+.editor-actions a:hover {
+  background: rgb(150 205 245 / 0.12);
+  color: var(--text);
+}
+
+.editor-actions svg {
+  width: 14px;
+  height: 14px;
+}
+
+.editor pre {
+  margin: 0;
+  padding: 12px 0;
+  font-size: 0.82rem;
+  line-height: 1.85;
+}
+
+.editor pre:focus-visible {
+  outline-offset: -2px;
+}
+
+.editor-line {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  position: relative;
+}
+
+.editor-number {
+  padding-right: 18px;
+  color: var(--code-gutter);
+  text-align: right;
+  user-select: none;
+}
+
+.editor-line > code {
+  padding-right: 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* isaretli satir: derece renginde ince kenar ve zemin; secimde bir kez belirir */
+.editor-line[data-flagged] {
+  background: color-mix(in oklab, var(--severity) 13%, transparent);
+  box-shadow: inset 3px 0 0 var(--severity);
+  animation: flag 600ms var(--ease) both;
+  animation-delay: calc(var(--order) * 40ms);
+}
+
+.editor-line[data-flagged] .editor-number {
+  color: var(--text);
+}
+
+@keyframes flag {
+  from {
+    background: color-mix(in oklab, var(--severity) 34%, transparent);
+  }
+}
+
+.editor-problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 9px;
+  margin: 8px 18px 0 62px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: color-mix(in oklab, var(--severity) 9%, #0a141d);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+.editor-problem b {
+  color: var(--severity);
+  font-weight: 600;
+}
+
+.editor-problem > span:last-child {
+  color: var(--text-soft);
+}
+
+.editor-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 8px 14px;
+  border-top: 1px solid rgb(180 214 240 / 0.12);
+  background: #08131c;
+  color: var(--text-soft);
+  font-size: 0.73rem;
+}
+
+.editor-status > span:first-child {
+  color: var(--beam);
+  font-family: var(--font-code);
+}
+
+:is(.editor, .diff) .code-keyword {
+  color: #7fd0ff;
+}
+
+:is(.editor, .diff) .code-string {
+  color: #ffbd9e;
+}
+
+:is(.editor, .diff) .code-number {
+  color: #f2d57e;
+}
+
+:is(.editor, .diff) .code-comment {
+  color: var(--code-dim);
+  font-style: italic;
+}
+
+:is(.editor, .diff) .code-call {
+  color: #dff3ff;
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .editor-line {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  .editor-number {
+    padding-right: 10px;
+  }
+
+  .editor-problem {
+    margin-inline: 12px;
+  }
+}

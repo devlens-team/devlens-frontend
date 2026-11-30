@@ -24,3 +24,14 @@ export function runLabel(run: AnalysisSummary): string {
         : `completed, ${run.findingCount} ${run.findingCount === 1 ? 'finding' : 'findings'}`
   return `Commit ${shortSha(run.headSha)}, ${result}, ${formatDate(run.createdAt)}`
 }
+
+const CATEGORY_NAMES: Record<string, string> = {
+  sql_injection: 'SQL injection',
+  authz: 'Authorization',
+}
+
+/** AI sozlesmesindeki kategori kodunun okunur adi. */
+export function categoryName(code: string): string {
+  const name = CATEGORY_NAMES[code] ?? code.replaceAll('_', ' ')
+  return name.charAt(0).toUpperCase() + name.slice(1)
+}

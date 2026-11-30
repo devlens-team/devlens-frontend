@@ -1,0 +1,71 @@
+.planned {
+  max-width: 940px;
+  margin: 24px auto 0;
+}
+
+.planned h1 {
+  font-size: 2.2rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.planned header p {
+  max-width: 56ch;
+  margin-top: 8px;
+  color: var(--text-soft);
+}
+
+.planned header .planned-state {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 6px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+.planned-columns {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.planned-columns section {
+  padding: 20px 22px;
+  border: 1px solid var(--hair);
+  border-radius: 22px;
+  background: linear-gradient(170deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.025));
+  backdrop-filter: blur(24px);
+}
+
+.planned-columns h2 {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.planned-columns ul {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planned-columns li {
+  padding: 10px 0;
+  border-top: 1px solid var(--hair);
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+.planned-back {
+  margin-top: 24px;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 720px) {
+  .planned-columns {
+    grid-template-columns: 1fr;
+  }
+}
