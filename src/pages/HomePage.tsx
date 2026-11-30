@@ -1,20 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { listAnalyses } from '@/api/analysisApi'
 import { ping } from '@/api/healthApi'
-import { ChevronIcon } from '@/components/icons'
-import LensDemo from '@/features/home/LensDemo'
+import LandingHero, { type ServiceState } from '@/features/landing/LandingHero'
 import { useApiData } from '@/hooks/useApiData'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import type { AnalysisSummary } from '@/types/api'
-
-type ServiceState = 'loading' | 'ok' | 'error'
-
-const SERVICE_TEXT: Record<ServiceState, string> = {
-  loading: 'Checking the service',
-  ok: 'Service online',
-  error: 'Service unreachable',
-}
 
 const STEPS = [
   ['You open a pull request', 'GitHub tells DevLens as soon as it is opened or updated.'],
@@ -37,39 +27,24 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="hero">
-        <div>
-          <h1>See the bug before it ships</h1>
-          <p className="hero-text">
-            DevLens reviews every pull request for security holes and logic errors, then comments on
-            the exact lines that cause them.
-          </p>
-          <div className="hero-actions">
-            <Link className="button button-primary" to="/app">
-              Open the app
-              <ChevronIcon />
-            </Link>
-            <span className="service-state" data-state={service} role="status">
-              {SERVICE_TEXT[service]}
-            </span>
-          </div>
-        </div>
-        <LensDemo />
-      </section>
+      <LandingHero service={service} />
 
-      {analyses.status === 'ok' && analyses.data.length > 0 && <Stats analyses={analyses.data} />}
+      {/* Alttaki bolumler henuz yeni tasarima tasinmadi. */}
+      <div className="app-main">
+        {analyses.status === 'ok' && analyses.data.length > 0 && <Stats analyses={analyses.data} />}
 
-      <section className="section" aria-labelledby="flow-title">
-        <h2 id="flow-title">From pull request to comment</h2>
-        <ol className="flow">
-          {STEPS.map(([title, text]) => (
-            <li key={title}>
-              <strong>{title}</strong>
-              <span>{text}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <section className="section" aria-labelledby="flow-title">
+          <h2 id="flow-title">From pull request to comment</h2>
+          <ol className="flow">
+            {STEPS.map(([title, text]) => (
+              <li key={title}>
+                <strong>{title}</strong>
+                <span>{text}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
     </>
   )
 }
