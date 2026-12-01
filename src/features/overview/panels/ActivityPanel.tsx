@@ -33,16 +33,9 @@ export default function ActivityPanel({
   const [hover, setHover] = useState<string | null>(null)
   const runs = overview.runs.slice(0, BARS).toReversed()
   const counted = new Set(overview.latestRuns.map((run) => run.id))
-  const secondsOf = (id: string) => {
-    const latency = overview.details.get(id)?.latencyMs
-    return latency === null || latency === undefined ? null : latency / 1000
-  }
+  const secondsOf = (run: AnalysisSummary) => (run.latencyMs === null ? null : run.latencyMs / 1000)
   const amountOf = (run: AnalysisSummary) =>
-    run.status !== 'COMPLETED'
-      ? null
-      : measure === 'findings'
-        ? run.findingCount
-        : secondsOf(run.id)
+    run.status !== 'COMPLETED' ? null : measure === 'findings' ? run.findingCount : secondsOf(run)
   const { top, lines } = scaleOf(Math.max(1, ...runs.map((run) => amountOf(run) ?? 0)))
   const median = measure === 'duration' ? (overview.timing?.median ?? null) : null
   const day = (iso: string) =>
@@ -55,7 +48,7 @@ export default function ActivityPanel({
       : run.status === 'FAILED'
         ? 'failed'
         : measure === 'duration'
-          ? secondsOf(run.id) === null
+          ? secondsOf(run) === null
             ? 'unread'
             : 'value'
           : run.findingCount === 0
@@ -115,7 +108,7 @@ export default function ActivityPanel({
           {runs.map((run, index) => {
             const amount = amountOf(run)
             const mark = markOf(run)
-            const seconds = secondsOf(run.id)
+            const seconds = secondsOf(run)
             const height = mark === 'value' ? `${((amount ?? 0) / top) * 100}%` : undefined
             return (
               <li key={run.id} data-side={index >= runs.length / 2 ? 'left' : undefined}>

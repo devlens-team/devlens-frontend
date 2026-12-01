@@ -164,6 +164,12 @@ Repositories yeni kabuk ve renklerle calisir; kendi yeniden tasarimi sonraki adi
   acilir; `PatchPanel` `patch` verisini alinca once/sonra ve unified/split farki gosterir.
 - Yama, test sonucu, log ya da commit icin ornek veri gosterilmez.
 
+## Giris ekrani (`features/auth/`)
+
+Karsilama sayfasinin devami: ayni mercek (`LensStage`), cam, dugmeler ve Instrument Serif; yerlesim
+`styles/signin.css`. Uygulama icindeki "serif yok" kurali buraya uygulanmaz. Cikis her zaman onay
+kutusu ister (`features/shell/ConfirmDialog.tsx`); odak "Stay signed in" uzerinde baslar.
+
 ## Kalite tabani
 
 - 320 piksel genislikte yatay kaydirma olmaz.

@@ -51,6 +51,7 @@ export default function RunList({ overview, repo, selectedId, onSelect }: Props)
               <span>
                 {repoName(run.repo)} · {statusText(run.status)}
               </span>
+              {run.prTitle && <span className="run-row-title">{run.prTitle}</span>}
               {earlier && <small>Earlier run {shortSha(run.headSha)}</small>}
               {newerFailed && <small data-tone="warning">A newer run failed</small>}
               {newerRunning && <small>A newer run is in progress</small>}

@@ -364,6 +364,34 @@
   font-weight: 400;
 }
 
+.rv-pr h2 .rv-title {
+  max-width: 42ch;
+  overflow: hidden;
+  color: var(--text);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rv-pull small {
+  display: block;
+  max-width: 28ch;
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+  text-overflow: ellipsis;
+}
+
+.rv-preview-title {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.rv-preview > div > footer .rerun {
+  flex: 1;
+}
+
 .rv-history {
   display: flex;
   align-items: center;

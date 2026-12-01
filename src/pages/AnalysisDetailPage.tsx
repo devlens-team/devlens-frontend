@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { getAnalysis } from '@/api/analysisApi'
 import { describeFailure } from '@/features/analyses/failure'
 import { bySeverity } from '@/features/analyses/metrics'
+import RerunButton from '@/features/analyses/RerunButton'
 import FindingNav from '@/features/inspect/FindingNav'
 import FindingStage from '@/features/inspect/FindingStage'
 import RunAside from '@/features/inspect/RunAside'
@@ -191,8 +192,9 @@ function Workspace({ analysis, onCheck }: { analysis: AnalysisDetail; onCheck: (
                   <code>{analysis.errorMessage}</code>
                 </details>
               )}
+              <RerunButton key={analysis.id} id={analysis.id} primary />
               {completed && (
-                <Link className="ds-btn" data-primary to={`/app/analyses/${completed.id}`}>
+                <Link className="ds-btn" to={`/app/analyses/${completed.id}`}>
                   Open the latest completed analysis
                 </Link>
               )}

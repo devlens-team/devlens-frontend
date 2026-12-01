@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   CrossIcon,
@@ -9,6 +9,7 @@ import {
   SignOutIcon,
 } from '@/components/icons'
 import { useSession } from '@/features/auth/session'
+import ConfirmDialog from '@/features/shell/ConfirmDialog'
 import { API_TEXT, isActive, NAV_GROUPS } from '@/features/shell/navigation'
 import { repoName, type ApiState } from '@/features/workspace/workspace'
 
@@ -41,6 +42,7 @@ export default function Sidebar({
   })
 
   const { user, signOut } = useSession()
+  const [leaving, setLeaving] = useState(false)
 
   const nav = useRef<HTMLElement>(null)
   const marker = useRef<HTMLSpanElement>(null)
@@ -171,10 +173,26 @@ export default function Sidebar({
               {user.avatarUrl && <img src={user.avatarUrl} alt="" referrerPolicy="no-referrer" />}
               <span className="side-text">{user.login}</span>
             </p>
-            <button type="button" className="side-back" title="Sign out" onClick={signOut}>
+            <button
+              type="button"
+              className="side-back"
+              title="Sign out"
+              aria-haspopup="dialog"
+              onClick={() => setLeaving(true)}
+            >
               <SignOutIcon />
               <span className="side-text">Sign out</span>
             </button>
+            {leaving && (
+              <ConfirmDialog
+                title="Sign out of DevLens?"
+                message={`You are signed in as ${user.login}. You will need to sign in with GitHub again to read reviews.`}
+                confirmLabel="Sign out"
+                cancelLabel="Stay signed in"
+                onConfirm={signOut}
+                onClose={() => setLeaving(false)}
+              />
+            )}
           </>
         )}
       </div>

@@ -1,0 +1,67 @@
+/* Onay kutusu. Degiskenler icinde durdugu .shell'den gelir. */
+
+.confirm-dialog {
+  width: min(400px, calc(100vw - 32px));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  white-space: normal;
+  text-align: left;
+}
+
+.confirm-dialog::backdrop {
+  background: rgb(1 5 9 / 0.66);
+  backdrop-filter: blur(6px);
+}
+
+.confirm-box {
+  display: grid;
+  gap: 8px;
+  padding: 22px 24px 20px;
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--radius-panel);
+  background: var(--surface-float);
+  box-shadow: 0 30px 70px -30px rgb(0 0 0 / 0.9);
+  animation: confirm-rise 200ms var(--ease) both;
+}
+
+.confirm-box h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-lead);
+  font-weight: 600;
+}
+
+.confirm-box p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+}
+
+.confirm-box > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.confirm-box .ds-btn {
+  height: 36px;
+}
+
+@keyframes confirm-rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirm-box {
+    animation: none;
+  }
+}

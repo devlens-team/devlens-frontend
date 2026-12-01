@@ -2,7 +2,15 @@
 
 import type { AnalysisDetail, AnalysisSummary } from '@/types/api'
 
-export const SNAPSHOT: { list: AnalysisSummary[]; details: AnalysisDetail[] } = {
+/* Kayit, API'ye sonradan eklenen alanlardan onceye aittir; onlar bos olarak tamamlanir. */
+type PullRequestFields = 'prTitle' | 'prAuthor' | 'headBranch'
+type ListFields =
+  PullRequestFields | 'severityCounts' | 'categoryCounts' | 'model' | 'latencyMs' | 'errorCode'
+
+const RECORDED: {
+  list: Omit<AnalysisSummary, ListFields>[]
+  details: Omit<AnalysisDetail, PullRequestFields>[]
+} = {
   list: [
     {
       id: 'd2366fc2-c7cc-43c1-af5e-4e65e1f0f03a',
@@ -322,4 +330,19 @@ export const SNAPSHOT: { list: AnalysisSummary[]; details: AnalysisDetail[] } = 
       ],
     },
   ],
+}
+
+const UNKNOWN = { prTitle: null, prAuthor: null, headBranch: null }
+
+export const SNAPSHOT: { list: AnalysisSummary[]; details: AnalysisDetail[] } = {
+  list: RECORDED.list.map((run) => ({
+    ...run,
+    ...UNKNOWN,
+    severityCounts: { critical: 0, high: 0, medium: 0, low: 0 },
+    categoryCounts: {},
+    model: null,
+    latencyMs: null,
+    errorCode: null,
+  })),
+  details: RECORDED.details.map((detail) => ({ ...detail, ...UNKNOWN })),
 }

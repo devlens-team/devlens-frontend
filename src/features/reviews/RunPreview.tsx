@@ -4,11 +4,11 @@ import { CrossIcon, ExternalIcon } from '@/components/icons'
 import { describeFailure } from '@/features/analyses/failure'
 import { formatDate, shortSha } from '@/features/analyses/format'
 import { RunState, SeverityMark } from '@/features/analyses/marks'
+import RerunButton from '@/features/analyses/RerunButton'
 import { bySeverity, countBySeverity } from '@/features/analyses/metrics'
 import { SEVERITIES, SEVERITY_LABEL } from '@/features/analyses/severity'
 import { CAPABILITIES } from '@/features/capabilities'
 import type { PullRequestRuns } from '@/features/overview/model'
-import PlannedAction from '@/features/repair/PlannedAction'
 import FindingRow from '@/features/review-inspector/FindingRow'
 import { githubRepoUrl } from '@/features/workspace/workspace'
 import type { AnalysisDetail, AnalysisSummary } from '@/types/api'
@@ -103,7 +103,14 @@ export default function RunPreview({ run, siblings, detail, failed, onClose }: P
 
           <div className="rv-preview-body" key={run.id}>
             <div className="rv-preview-meta">
+              {run.prTitle && <p className="rv-preview-title">{run.prTitle}</p>}
               <p>{run.repo}</p>
+              {run.prAuthor && (
+                <p>
+                  Opened by {run.prAuthor}
+                  {run.headBranch && ` from ${run.headBranch}`}
+                </p>
+              )}
               <p>
                 <RunState status={run.status} />
                 <time dateTime={run.createdAt}>{formatDate(run.createdAt)}</time>
@@ -235,7 +242,7 @@ export default function RunPreview({ run, siblings, detail, failed, onClose }: P
             <Link className="ds-btn" data-primary to={`/app/analyses/${run.id}`}>
               Open review
             </Link>
-            <PlannedAction label="Re-run" available={CAPABILITIES.rerun} />
+            {run.status !== 'RUNNING' && <RerunButton key={run.id} id={run.id} />}
           </footer>
         </div>
       </aside>

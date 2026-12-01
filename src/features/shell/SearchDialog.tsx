@@ -63,12 +63,12 @@ export default function SearchDialog({
       <div className="search-box">
         <label>
           <SearchIcon />
-          <span className="visually-hidden">Search by repository, pull request or commit</span>
+          <span className="visually-hidden">Search by title, author, repository or commit</span>
           <input
             type="search"
             autoFocus
             value={query}
-            placeholder="Repository, pull request or commit"
+            placeholder="Title, author, repository or commit"
             role="combobox"
             aria-expanded="true"
             aria-controls="search-results"
@@ -97,6 +97,7 @@ export default function SearchDialog({
               <code>{shortSha(run.headSha)}</code>
               <RunState status={run.status} />
               <time dateTime={run.createdAt}>{formatDate(run.createdAt)}</time>
+              {run.prTitle && <span className="search-title">{run.prTitle}</span>}
             </li>
           ))}
         </ul>

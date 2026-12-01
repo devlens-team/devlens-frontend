@@ -66,6 +66,35 @@
   font-size: var(--fs-ui);
 }
 
+.detail-byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin-top: 2px;
+  color: var(--text-soft);
+  font-size: var(--fs-ui);
+  overflow-wrap: anywhere;
+}
+
+.detail-byline b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.detail-byline code {
+  color: var(--text);
+  font-size: var(--fs-caption);
+}
+
+.detail-aside .rerun {
+  padding-top: 14px;
+  border-top: 1px solid var(--hair);
+}
+
+.detail-outcome .rerun {
+  margin-bottom: 6px;
+}
+
 .detail-facts {
   display: flex;
   flex-wrap: wrap;

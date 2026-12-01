@@ -6,7 +6,11 @@ const FAILURES: Record<string, string> = {
   model_error: 'The model could not complete the review. Check the AI service log, then retry.',
   invalid_response: 'The AI service sent an unreadable answer. Check its log, then retry.',
   invalid_request: 'The AI service rejected the request. Check the backend log.',
-  github_error: 'The changes could not be read from GitHub. Check the access token, then retry.',
+  github_error:
+    'The changes could not be read from GitHub. Check that the DevLens app can read this repository, then run the review again.',
+  interrupted: 'The backend stopped while this review was running. Run the review again.',
+  busy: 'Too many reviews were waiting. Run the review again in a few minutes.',
+  internal: 'Something went wrong while saving the review. Check the backend log, then retry.',
 }
 
 export function describeFailure(code: string | null): string {

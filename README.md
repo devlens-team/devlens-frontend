@@ -69,10 +69,11 @@ ekraninda `/` arama kutusu.
 | `POST /api/v1/auth/logout` | Cikis |
 | `GET /api/v1/analyses` | Son 50 analiz; liste, olculer ve depolar bundan turetilir |
 | `GET /api/v1/analyses/{id}` | Bulgular, model, sure, token, atlanan dosyalar |
+| `POST /api/v1/analyses/{id}/rerun` | "Run analysis again": PR'in guncel commit'ini yeniden analiz eder |
 
-Liste yaniti severity ve sure bilgisi tasimadigi icin Overview ve Reviews bazi analizlerin
-ayrintisini ayrica ister (`features/analyses/detailStore.ts`: onbellekli, ayni anda en fazla 4
-istek).
+Reviews tablosu listedeki severity, sure ve hata kodundan cizilir. Bulgu metni, kod kaniti ve token
+bilgisi icin ayrinti ayrica istenir (`features/analyses/detailStore.ts`: onbellekli, ayni anda en
+fazla 4 istek).
 
 ## API baglantisi
 

@@ -43,11 +43,15 @@ export function sortRuns(runs: AnalysisSummary[], sort: SortKey): AnalysisSummar
   return runs.toSorted(newest)
 }
 
-/** "#12" ya da "12" yalnizca PR numarasina, diger aramalar depo, PR ve commit'e bakar. */
+/** Depo, PR numarasi, commit, baslik, yazar ve dalda arar. */
 export function matchesQuery(run: AnalysisSummary, query: string): boolean {
   const needle = query.trim().toLowerCase()
   if (!needle) return true
-  return `${run.repo} #${run.prNumber} ${run.headSha}`.toLowerCase().includes(needle)
+  return [run.repo, `#${run.prNumber}`, run.headSha, run.prTitle, run.prAuthor, run.headBranch]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase()
+    .includes(needle)
 }
 
 export interface Group {

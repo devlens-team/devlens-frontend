@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CrossIcon, SearchIcon } from '@/components/icons'
 import { groupByPullRequest, plural } from '@/features/overview/model'
-import { DETAIL_LIMIT, useRunDetails } from '@/features/overview/useRunDetails'
+import { useRunDetails } from '@/features/overview/useRunDetails'
 import {
   asFilter,
   asSort,
@@ -85,10 +85,8 @@ export default function AnalysisListPage() {
   /** Ekrandaki satir sirasi; J ve K bu sirada gezer. */
   const order = flat ? visible : groups.flatMap((group) => group.runs)
 
-  // Onem derecesi ve sure icin yalnizca ustteki satirlarin ve onizlenenin ayrintisi istenir.
-  const wanted = order.slice(0, DETAIL_LIMIT).map((run) => run.id)
-  if (preview && !wanted.includes(preview.id)) wanted.push(preview.id)
-  const details = useRunDetails(wanted, attempt)
+  // Tablo listeden cizilir; ayrinti yalnizca onizlenen analiz icin istenir.
+  const details = useRunDetails(preview ? [preview.id] : [], attempt)
 
   // "/" arama kutusuna goturur; J ve K satirlar arasinda onizlemeyi gezdirir.
   useEffect(() => {
@@ -146,7 +144,7 @@ export default function AnalysisListPage() {
               ref={search}
               type="search"
               value={query}
-              placeholder="Search repository, PR or commit"
+              placeholder="Search title, author or commit"
               aria-keyshortcuts="/"
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -263,13 +261,11 @@ export default function AnalysisListPage() {
             onSort={(next: SortKey) => update({ sort: next === 'newest' ? null : next })}
             previewId={previewId}
             onPreview={togglePreview}
-            detailOf={details.get}
           />
         )}
         {ready && data.length > 0 && (
           <p className="rv-note">
             Showing the latest {plural(data.length, 'run')}; the API lists at most {LIST_LIMIT}.
-            Severity and duration are read for the top {DETAIL_LIMIT} rows and any run you preview.
           </p>
         )}
       </div>

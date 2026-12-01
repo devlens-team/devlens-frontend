@@ -9,8 +9,6 @@ export const CAPABILITIES = {
   validation: false,
   /** Onay ve commit icin uc nokta yok. */
   approval: false,
-  /** POST /analyses yalnizca local profilinde ve diff ister; arayuzden tekrar calistirilamaz. */
-  rerun: false,
   /** Saglayici backend ayarindan gelir; secim ucu yok. */
   modelSelection: false,
 } as const

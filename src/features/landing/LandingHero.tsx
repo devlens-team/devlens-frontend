@@ -2,6 +2,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { LANDING_FONTS } from './fonts'
 import LensStage, { CARD_LIFT, type LensMotion } from './LensStage'
 import './landing.css'
 
@@ -17,9 +18,6 @@ const SERVICE_TEXT: Record<ServiceState, string> = {
   ok: 'Service online',
   error: 'Service unreachable',
 }
-
-const FONTS =
-  'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif&display=swap'
 
 const TITLES = {
   lens: ['Your code.', 'Under a', 'smarter lens.'],
@@ -136,7 +134,7 @@ export default function LandingHero({ service, paused, onToggleMotion }: Props) 
   return (
     <div ref={track} className="lp-hero-track">
       <section ref={root} className="lp lp-hero" aria-labelledby="hero-title">
-        <link rel="stylesheet" href={FONTS} precedence="default" />
+        <link rel="stylesheet" href={LANDING_FONTS} precedence="default" />
         <LensStage motion={motion} slot={slot} card={card} paused={paused} />
         <div ref={slot} className="lp-lens-slot" aria-hidden="true" />
 

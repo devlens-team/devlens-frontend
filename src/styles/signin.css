@@ -1,0 +1,146 @@
+/*
+ * Giris ekrani. Karsilama sayfasinin malzemelerini (landing.css: .lp, cam, dugmeler, yazi) kullanir;
+ * burada yalnizca yerlesim vardir.
+ */
+
+body:has(.lp-signin) {
+  background: #02070a;
+}
+
+.lp-signin {
+  --r: min(27svh, 20vw);
+  --cx: 70%;
+  --cy: 50%;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: max(640px, 100svh);
+  overflow: hidden;
+  background: var(--lp-black);
+}
+
+.lp-signin:has(.lp-stage[data-fallback]) {
+  background:
+    radial-gradient(
+      circle at var(--cx) var(--cy),
+      rgb(117 216 255 / 0.04) 0,
+      rgb(117 216 255 / 0.14) calc(var(--r) - 2px),
+      rgb(255 161 126 / 0.55) var(--r),
+      transparent calc(var(--r) + 2px)
+    ),
+    radial-gradient(60% 60% at 48% 14%, rgb(8 75 133 / 0.8), transparent 72%),
+    radial-gradient(58% 56% at 92% 84%, rgb(252 115 77 / 0.55), transparent 72%), var(--lp-black);
+}
+
+/* yazinin arkasi sakin kalir */
+.lp-signin::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(
+    62% 86% at 6% 56%,
+    rgb(2 7 10 / 0.78),
+    rgb(2 7 10 / 0.4) 55%,
+    transparent 78%
+  );
+  pointer-events: none;
+}
+
+.lp-signin > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px var(--lp-gutter);
+}
+
+.lp-signin > header .lp-button {
+  min-height: 46px;
+  padding: 0 22px;
+  font-size: 0.9rem;
+}
+
+.lp-signin-copy {
+  margin-block: auto;
+  padding: 8px var(--lp-gutter) 72px;
+}
+
+.lp-signin h1 {
+  margin: 0;
+  font-family: var(--lp-display);
+  font-size: clamp(3.25rem, min(8vw, 14svh), 8.5rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.026em;
+  text-shadow: 0 2px 48px rgb(2 7 10 / 0.55);
+}
+
+.lp-signin .lp-lede {
+  margin-bottom: 0;
+}
+
+.lp-signin .lp-button svg {
+  width: 20px;
+  height: 20px;
+  margin-right: 10px;
+}
+
+.lp-signin-problem {
+  max-width: 46ch;
+  margin: 20px 0 0;
+  padding: 12px 18px;
+  border-radius: 16px;
+  color: #ffe0d3;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.lp-signin-note {
+  margin-top: 18px;
+  color: var(--lp-soft-dim);
+  font-size: 0.85rem;
+}
+
+.lp-signin > .lp-motion {
+  position: absolute;
+  right: var(--lp-gutter);
+  bottom: 28px;
+  color: var(--lp-soft-dim);
+  font-size: 0.85rem;
+}
+
+/* dar ekran: mercek ustte, yazi altta */
+@media (max-width: 960px) {
+  .lp-signin {
+    --r: min(30vw, 16svh);
+    --cx: 50%;
+    --cy: calc(96px + var(--r));
+
+    min-height: max(720px, 100svh);
+  }
+
+  .lp-signin::before {
+    background: linear-gradient(transparent 34%, rgb(2 7 10 / 0.82) 62%);
+  }
+
+  .lp-signin-copy {
+    margin-block: auto 0;
+    padding-bottom: 88px;
+  }
+
+  .lp-signin h1 {
+    font-size: clamp(2.8rem, 11vw, 5rem);
+  }
+
+  .lp-signin .lp-line {
+    display: inline;
+  }
+
+  .lp-signin .lp-line > span {
+    display: inline-block;
+    margin-right: 0.22em;
+  }
+}

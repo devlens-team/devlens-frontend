@@ -25,6 +25,15 @@ export interface AnalysisSummary {
   status: AnalysisStatus
   findingCount: number
   createdAt: string
+  /** PR bilgisi GitHub'dan alinamayan ve eski kayitlarda null. */
+  prTitle: string | null
+  prAuthor: string | null
+  headBranch: string | null
+  severityCounts: Record<Severity, number>
+  categoryCounts: Record<string, number>
+  model: string | null
+  latencyMs: number | null
+  errorCode: string | null
 }
 
 export interface Finding {
@@ -51,6 +60,9 @@ export interface AnalysisDetail {
   repo: string
   prNumber: number
   headSha: string
+  prTitle: string | null
+  prAuthor: string | null
+  headBranch: string | null
   status: AnalysisStatus
   provider: string
   promptVersion: string

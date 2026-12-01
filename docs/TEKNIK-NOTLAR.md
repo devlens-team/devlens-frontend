@@ -1,5 +1,8 @@
 # Frontend teknik notlari
 
+**1 Aralik 2026:** liste ozet alanlari (Oneri A), PR basligi/yazar/dal, suren analiz durumu, tekrar
+analiz ucu ve GitHub girisi uygulandi. Asagidaki 1. bolum ve `rerun` maddesi tarihcedir.
+
 Backend ve AI servisi icin bekleyen isler. Buradakiler oneridir; hicbiri uygulanmadi.
 
 ## 1. Toplu ozet ucu (oneri)

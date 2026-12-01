@@ -1,9 +1,8 @@
 import { Link } from 'react-router-dom'
 import { ExternalIcon } from '@/components/icons'
 import { formatDate, shortSha } from '@/features/analyses/format'
-import { CAPABILITIES } from '@/features/capabilities'
+import RerunButton from '@/features/analyses/RerunButton'
 import { plural } from '@/features/overview/model'
-import PlannedAction from '@/features/repair/PlannedAction'
 import Hint from '@/features/shell/Hint'
 import { githubRepoUrl } from '@/features/workspace/workspace'
 import type { AnalysisDetail, AnalysisSummary, Finding } from '@/types/api'
@@ -112,9 +111,10 @@ export default function RunAside({ analysis, finding, siblings }: Props) {
               </li>
             ))}
           </ol>
-          <PlannedAction label="Re-run analysis" available={CAPABILITIES.rerun} />
         </details>
       )}
+
+      {analysis.status === 'COMPLETED' && <RerunButton key={analysis.id} id={analysis.id} />}
 
       <details className="detail-more">
         <summary>More technical details</summary>

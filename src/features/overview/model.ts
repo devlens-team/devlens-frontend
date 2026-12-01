@@ -6,6 +6,8 @@ export interface PullRequestRuns {
   key: string
   repo: string
   prNumber: number
+  /** Bilinen en yeni PR basligi. */
+  title: string | null
   /** Eskiden yeniye. */
   runs: AnalysisSummary[]
   latest: AnalysisSummary
@@ -30,6 +32,7 @@ export function groupByPullRequest(analyses: AnalysisSummary[]): PullRequestRuns
         key,
         repo: latest.repo,
         prNumber: latest.prNumber,
+        title: runs.findLast((run) => run.prTitle)?.prTitle ?? null,
         runs,
         latest,
         latestCompleted,

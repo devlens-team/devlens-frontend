@@ -12,11 +12,26 @@ export default function RunHeader({ analysis }: { analysis: AnalysisDetail }) {
   return (
     <header className="detail-head">
       <div>
-        <h1>Pull request #{analysis.prNumber}</h1>
+        <h1>{analysis.prTitle ?? `Pull request #${analysis.prNumber}`}</h1>
         <p className="detail-source">
+          {analysis.prTitle && `#${analysis.prNumber} · `}
           {analysis.repo} · commit{' '}
           <code title={analysis.headSha}>{shortSha(analysis.headSha)}</code>
         </p>
+        {(analysis.prAuthor || analysis.headBranch) && (
+          <p className="detail-byline">
+            {analysis.prAuthor && (
+              <span>
+                Opened by <b>{analysis.prAuthor}</b>
+              </span>
+            )}
+            {analysis.headBranch && (
+              <span>
+                Branch <code>{analysis.headBranch}</code>
+              </span>
+            )}
+          </p>
+        )}
         <p className="detail-facts">
           <RunState status={analysis.status} />
           {analysis.status === 'COMPLETED' && (

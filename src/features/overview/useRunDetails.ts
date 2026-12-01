@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react'
 import { cachedDetail, loadDetail } from '@/features/analyses/detailStore'
 
-/** Reviews tablosu onem derecesi ve sure icin en fazla bu kadar ayrinti ister. */
-export const DETAIL_LIMIT = 24
-
 /**
  * Verilen analizlerin ayrintilari. Istekler depoda paylasilir; her yanit geldikce ekran guncellenir.
  * Basarisiz olanlar attempt artinca yeniden denenir.

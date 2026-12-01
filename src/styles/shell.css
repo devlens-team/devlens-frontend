@@ -604,6 +604,16 @@ button.side-scope {
   white-space: nowrap;
 }
 
+.search-box li .search-title {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  margin-top: -8px;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .search-box > p {
   padding: 4px 18px 14px;
   color: var(--text-soft);
