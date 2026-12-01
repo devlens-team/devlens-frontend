@@ -14,9 +14,10 @@ import PatchPanel from '@/features/repair/PatchPanel'
 import ValidationPanel from '@/features/repair/ValidationPanel'
 import { useInspectorParams, type Tab } from '@/features/review-inspector/selection'
 import StageTabs from '@/features/review-inspector/StageTabs'
-import { useWorkspace } from '@/features/workspace/workspace'
+import { isLiveRun, useWorkspace } from '@/features/workspace/workspace'
 import { useApiData } from '@/hooks/useApiData'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useWhileRunning } from '@/hooks/useWhileRunning'
 import type { AnalysisDetail } from '@/types/api'
 import '@/styles/workbench.css'
 import '@/styles/inspect.css'
@@ -60,17 +61,27 @@ export default function AnalysisDetailPage() {
   return <Current key={analysis.data.id} loaded={analysis.data} />
 }
 
-/** Suren analiz dugmeyle yeniden okunur; ekran yuklenme durumuna donmez. */
+/**
+ * Suren analiz birkac saniyede bir kendiliginden, istenirse dugmeyle de yeniden okunur; ekran
+ * yuklenme durumuna donmez.
+ */
 function Current({ loaded }: { loaded: AnalysisDetail }) {
   const { refresh } = useWorkspace()
   const [analysis, setAnalysis] = useState(loaded)
 
+  function read() {
+    // Okunamazsa eldeki kayit ekranda kalir; bir sonraki kontrolde yeniden denenir.
+    getAnalysis(analysis.id).then(setAnalysis, () => {})
+  }
+
   function check() {
     // Liste de yenilenir; analiz gecmisi ve diger ekranlar guncel kalir.
     refresh()
-    // Okunamazsa eldeki kayit ekranda kalir; dugmeye yeniden basilabilir.
-    getAnalysis(analysis.id).then(setAnalysis, () => {})
+    read()
   }
+
+  // Liste zaten suren analiz icin kendini yeniler; burada yalnizca bu kayit okunur.
+  useWhileRunning(isLiveRun(analysis), read)
 
   return <Workspace analysis={analysis} onCheck={check} />
 }
@@ -169,7 +180,10 @@ function Workspace({ analysis, onCheck }: { analysis: AnalysisDetail; onCheck: (
           {analysis.status === 'RUNNING' ? (
             <div className="detail-outcome" role="status">
               <h2>This analysis is still running</h2>
-              <p>The model is reading the change. This can take a few minutes.</p>
+              <p>
+                The model is reading the change. This can take a few minutes. This page updates by
+                itself when it finishes.
+              </p>
               <button type="button" className="ds-btn" data-primary onClick={onCheck}>
                 Check again
               </button>

@@ -3,6 +3,7 @@ import { useOutletContext } from 'react-router-dom'
 import { listAnalyses } from '@/api/analysisApi'
 import { ping } from '@/api/healthApi'
 import { forgetUnsettled } from '@/features/analyses/detailStore'
+import { useWhileRunning } from '@/hooks/useWhileRunning'
 import type { ApiData } from '@/hooks/useApiData'
 import type { AnalysisSummary } from '@/types/api'
 
@@ -24,6 +25,8 @@ export function useWorkspaceData() {
   const [attempt, setAttempt] = useState(0)
   const [settled, setSettled] = useState(-1)
   const [refreshFailed, setRefreshFailed] = useState(false)
+  // Kendiliginden yapilan yenileme ustteki "Refreshing" durumunu gostermez.
+  const [quiet, setQuiet] = useState(-1)
   const [api, setApi] = useState<{ state: ApiState; checkedAt: Date | null }>({
     state: 'checking',
     checkedAt: null,
@@ -59,14 +62,33 @@ export function useWorkspaceData() {
     forgetUnsettled()
     setAttempt((value) => value + 1)
   }, [])
+
+  // Suren bir analiz varken liste kendiliginden yenilenir; bitince durur.
+  const running = analyses.status === 'ok' && settled === attempt && analyses.data.some(isLiveRun)
+  useWhileRunning(running, () => {
+    forgetUnsettled()
+    setQuiet(attempt + 1)
+    setAttempt(attempt + 1)
+  })
+
   const workspace: Workspace = {
     analyses,
     refresh,
-    refreshing: attempt > 0 && settled !== attempt,
+    refreshing: attempt > 0 && settled !== attempt && quiet !== attempt,
     refreshFailed,
     attempt,
   }
   return { workspace, api }
+}
+
+/**
+ * Backend yarim kalan analizi yalnizca yeniden baslarken FAILED yapar. Cok eski bir RUNNING kaydi
+ * takilmistir; onun icin surekli istek atilmaz.
+ */
+const LIVE_MS = 15 * 60 * 1000
+
+export function isLiveRun(analysis: { status: string; createdAt: string }, now = Date.now()) {
+  return analysis.status === 'RUNNING' && now - Date.parse(analysis.createdAt) < LIVE_MS
 }
 
 export function useWorkspace(): Workspace {

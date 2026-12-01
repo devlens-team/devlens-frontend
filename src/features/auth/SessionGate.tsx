@@ -1,11 +1,13 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { getSession, logout } from '@/api/authApi'
 import { SessionContext } from '@/features/auth/session'
-import SignIn from '@/features/auth/SignIn'
 import { UNAUTHORIZED_EVENT } from '@/lib/apiClient'
 import type { Session } from '@/types/api'
 import '@/styles/auth.css'
+
+// Giris ekrani karsilama sahnesini kullanir; yalnizca gerektiginde indirilir.
+const SignIn = lazy(() => import('@/features/auth/SignIn'))
 
 /** undefined: henuz soruluyor. null: durum okunamadi. */
 type State = Session | null | undefined
@@ -49,7 +51,11 @@ export default function SessionGate({ children }: { children: ReactNode }) {
     )
   }
   if (session?.enabled && !session.authenticated) {
-    return <SignIn reason={params.get('login')} />
+    return (
+      <Suspense fallback={<div className="shell gate" />}>
+        <SignIn reason={params.get('login')} />
+      </Suspense>
+    )
   }
   return (
     <SessionContext value={{ user: session?.enabled ? session : null, signOut }}>
