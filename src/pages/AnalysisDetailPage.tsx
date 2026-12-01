@@ -1,16 +1,33 @@
 import { isAxiosError } from 'axios'
-import { useCallback } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getAnalysis } from '@/api/analysisApi'
-import { ArrowLeftIcon, ExternalIcon } from '@/components/icons'
 import { describeFailure } from '@/features/analyses/failure'
-import FindingInspector from '@/features/analyses/FindingInspector'
-import { formatDate, shortSha } from '@/features/analyses/format'
-import SeveritySpectrum from '@/features/analyses/SeveritySpectrum'
-import StatusBadge from '@/features/analyses/StatusBadge'
+import { bySeverity } from '@/features/analyses/metrics'
+import RerunButton from '@/features/analyses/RerunButton'
+import FindingNav from '@/features/inspect/FindingNav'
+import FindingStage from '@/features/inspect/FindingStage'
+import RunAside from '@/features/inspect/RunAside'
+import RunHeader from '@/features/inspect/RunHeader'
+import ApprovalPanel from '@/features/repair/ApprovalPanel'
+import PatchPanel from '@/features/repair/PatchPanel'
+import ValidationPanel from '@/features/repair/ValidationPanel'
+import { useInspectorParams, type Tab } from '@/features/review-inspector/selection'
+import StageTabs from '@/features/review-inspector/StageTabs'
+import { useWorkspace } from '@/features/workspace/workspace'
 import { useApiData } from '@/hooks/useApiData'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import type { AnalysisDetail } from '@/types/api'
+import '@/styles/workbench.css'
+import '@/styles/inspect.css'
+
+/** Her sekmenin ne icin oldugu, ilk kez gelen icin tek cumle. */
+const TAB_HELP: Record<Tab, string> = {
+  finding: 'Pick a finding on the left to see the code and why DevLens flagged it.',
+  patch: 'The change DevLens proposes for the selected finding, next to the current code.',
+  validation: 'The checks a proposed change must pass in an isolated sandbox.',
+  approval: 'You decide whether a checked change is committed to the pull request.',
+}
 
 export default function AnalysisDetailPage() {
   const { id = '' } = useParams()
@@ -20,28 +37,42 @@ export default function AnalysisDetailPage() {
     analysis.status === 'ok' ? `${analysis.data.repo} #${analysis.data.prNumber}` : 'Analysis',
   )
 
-  return (
-    <section>
-      <Link className="back-link" to="/app/analyses">
-        <ArrowLeftIcon />
-        All reviews
-      </Link>
+  if (analysis.status === 'loading') {
+    return (
+      <div className="detail detail-loading" role="status">
+        <span className="visually-hidden">Loading analysis</span>
+        <div className="skeleton" />
+        <div className="skeleton" />
+      </div>
+    )
+  }
+  if (analysis.status === 'error') {
+    return (
+      <div className="detail-message ds-panel" role="alert">
+        <h1>This review did not open</h1>
+        <p>{errorText(analysis.error)}</p>
+        <Link className="ds-btn" data-primary to="/app/analyses">
+          All reviews
+        </Link>
+      </div>
+    )
+  }
+  return <Current key={analysis.data.id} loaded={analysis.data} />
+}
 
-      {analysis.status === 'loading' && (
-        <div className="findings" role="status">
-          <span className="visually-hidden">Loading analysis</span>
-          <div className="skeleton" style={{ height: 120 }} />
-          <div className="skeleton" style={{ height: 240 }} />
-        </div>
-      )}
-      {analysis.status === 'error' && (
-        <div className="message message-error" role="alert">
-          <p>{errorText(analysis.error)}</p>
-        </div>
-      )}
-      {analysis.status === 'ok' && <AnalysisView analysis={analysis.data} />}
-    </section>
-  )
+/** Suren analiz dugmeyle yeniden okunur; ekran yuklenme durumuna donmez. */
+function Current({ loaded }: { loaded: AnalysisDetail }) {
+  const { refresh } = useWorkspace()
+  const [analysis, setAnalysis] = useState(loaded)
+
+  function check() {
+    // Liste de yenilenir; analiz gecmisi ve diger ekranlar guncel kalir.
+    refresh()
+    // Okunamazsa eldeki kayit ekranda kalir; dugmeye yeniden basilabilir.
+    getAnalysis(analysis.id).then(setAnalysis, () => {})
+  }
+
+  return <Workspace analysis={analysis} onCheck={check} />
 }
 
 function errorText(error: unknown): string {
@@ -52,118 +83,163 @@ function errorText(error: unknown): string {
     : 'Could not load the analysis. Check that the backend is running, then reload the page.'
 }
 
-function AnalysisView({ analysis }: { analysis: AnalysisDetail }) {
-  const findings = analysis.findings
-  // Yalnizca GitHub adresine baglanti verilir.
-  const reviewUrl = analysis.reviewUrl?.startsWith('https://github.com/')
-    ? analysis.reviewUrl
-    : null
+function Workspace({ analysis, onCheck }: { analysis: AnalysisDetail; onCheck: () => void }) {
+  const { analyses } = useWorkspace()
+  // Secili bulgu, sekme ve suzgecler adreste durur.
+  const params = useInspectorParams()
+
+  /** Ayni PR'in listede bilinen analizleri, yeniden eskiye. */
+  const siblings =
+    analyses.status === 'ok'
+      ? analyses.data
+          .filter((run) => run.repo === analysis.repo && run.prNumber === analysis.prNumber)
+          .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt))
+      : []
+  const findings = bySeverity(analysis.findings)
+  const shown = findings.filter(
+    (finding) =>
+      (!params.severity || finding.severity === params.severity) &&
+      (!params.category || finding.category === params.category),
+  )
+  // Adresteki bulgu suzgec disinda kalirsa suzgecin ilk bulgusu gosterilir.
+  const selected = shown.find((finding) => finding.id === params.finding) ?? shown[0]
+  const position = selected ? shown.indexOf(selected) : -1
+
+  function step(by: 1 | -1) {
+    const next = shown[position + by]
+    if (next) params.update({ finding: next.id })
+  }
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return
+      if ((event.target as HTMLElement).closest('input, textarea, select, dialog')) return
+      if (event.key === 'j') step(1)
+      if (event.key === 'k') step(-1)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  })
+
+  const newer = siblings.find(
+    (run) => run.createdAt > analysis.createdAt && run.status === 'COMPLETED',
+  )
+  const completed = siblings.find((run) => run.status === 'COMPLETED' && run.id !== analysis.id)
+  const empty = findings.length === 0
 
   return (
-    <>
-      <div className="page-head">
-        <div>
-          <h1>
-            {analysis.repo} #{analysis.prNumber}
-          </h1>
-        </div>
-        {reviewUrl && (
-          <a className="button button-quiet" href={reviewUrl} target="_blank" rel="noreferrer">
-            Open review on GitHub
-            <ExternalIcon />
-            <span className="visually-hidden">(opens in a new tab)</span>
-          </a>
-        )}
-      </div>
-
-      <dl className="facts">
-        <div>
-          <dt>Status</dt>
-          <dd>
-            <StatusBadge status={analysis.status} />
-          </dd>
-        </div>
-        <div>
-          <dt>Commit</dt>
-          <dd>
-            <code>{shortSha(analysis.headSha)}</code>
-          </dd>
-        </div>
-        <div>
-          <dt>Reviewed</dt>
-          <dd>
-            <time dateTime={analysis.createdAt}>{formatDate(analysis.createdAt)}</time>
-          </dd>
-        </div>
-        <div>
-          <dt>Model</dt>
-          <dd>{analysis.model ?? analysis.provider}</dd>
-        </div>
-        <div>
-          <dt>Prompt</dt>
-          <dd>{analysis.promptVersion}</dd>
-        </div>
-        {analysis.latencyMs !== null && (
-          <>
-            <div>
-              <dt>Duration</dt>
-              <dd>{(analysis.latencyMs / 1000).toFixed(1)} s</dd>
-            </div>
-            <div>
-              <dt>Tokens in and out</dt>
-              <dd>
-                {analysis.inputTokens} / {analysis.outputTokens}
-              </dd>
-            </div>
-          </>
-        )}
-      </dl>
+    <div className="detail">
+      <RunHeader analysis={analysis} />
 
       {analysis.model === 'fake' && (
-        <p className="message message-warning notice">
+        <p className="detail-notice" data-tone="warning">
           Fake mode: these findings are not a real code review.
         </p>
       )}
+      {analysis.status === 'COMPLETED' && newer && (
+        <p className="detail-notice">
+          A newer completed analysis exists for this pull request.{' '}
+          <Link to={`/app/analyses/${newer.id}`}>Open the newest</Link>
+        </p>
+      )}
 
-      {analysis.status === 'FAILED' ? (
-        <div className="message message-error block" role="alert">
-          <h2>This review did not finish</h2>
-          <p>
-            {describeFailure(analysis.errorCode)} Error code: <code>{analysis.errorCode}</code>
-          </p>
+      {!empty && (
+        <div className="detail-steps">
+          <StageTabs
+            tab={params.tab}
+            panelId="detail-panel"
+            findingLabel="Findings"
+            onTab={(tab) => params.update({ tab: tab === 'finding' ? null : tab })}
+          />
+          <p>{TAB_HELP[params.tab]}</p>
         </div>
-      ) : findings.length === 0 ? (
-        <div className="message block">
-          <h2>No findings</h2>
-          <p>The model reported no security or logic problems in this change.</p>
-        </div>
-      ) : (
-        <>
-          <SeveritySpectrum findings={findings} />
-          <div className="block">
-            <h2>
-              {findings.length} {findings.length === 1 ? 'finding' : 'findings'}
-            </h2>
-            <div className="panel">
-              <FindingInspector findings={findings} />
+      )}
+
+      <div className="detail-body" data-empty={empty || undefined}>
+        {!empty && (
+          <FindingNav findings={findings} shown={shown} selectedId={selected?.id} params={params} />
+        )}
+
+        <div
+          className="card detail-panel"
+          id="detail-panel"
+          role={empty ? undefined : 'tabpanel'}
+          aria-labelledby={empty ? undefined : `tab-${params.tab}`}
+        >
+          {analysis.status === 'RUNNING' ? (
+            <div className="detail-outcome" role="status">
+              <h2>This analysis is still running</h2>
+              <p>The model is reading the change. This can take a few minutes.</p>
+              <button type="button" className="ds-btn" data-primary onClick={onCheck}>
+                Check again
+              </button>
+              {completed && (
+                <Link className="ds-btn" to={`/app/analyses/${completed.id}`}>
+                  Open the latest completed analysis
+                </Link>
+              )}
             </div>
-          </div>
-        </>
-      )}
-
-      {analysis.skippedFiles.length > 0 && (
-        <div className="block">
-          <h2>Files not reviewed</h2>
-          <ul className="skipped">
-            {analysis.skippedFiles.map((file) => (
-              <li key={file.path}>
-                <code>{file.path}</code>
-                <span>{file.reason.replaceAll('_', ' ')}</span>
-              </li>
-            ))}
-          </ul>
+          ) : analysis.status === 'FAILED' ? (
+            <div className="detail-outcome" role="alert">
+              <h2>This analysis did not finish</h2>
+              <p>{describeFailure(analysis.errorCode)}</p>
+              <p>
+                Error code <code>{analysis.errorCode}</code>
+              </p>
+              {analysis.errorMessage && (
+                <details>
+                  <summary>Technical message</summary>
+                  <code>{analysis.errorMessage}</code>
+                </details>
+              )}
+              <RerunButton key={analysis.id} id={analysis.id} primary />
+              {completed && (
+                <Link className="ds-btn" to={`/app/analyses/${completed.id}`}>
+                  Open the latest completed analysis
+                </Link>
+              )}
+            </div>
+          ) : empty ? (
+            <div className="detail-outcome">
+              <h2>No problems reported</h2>
+              <p>
+                The model reported no security or logic problems in this change. This is not proof
+                that the code is safe.
+              </p>
+            </div>
+          ) : !selected ? (
+            <div className="detail-outcome">
+              <h2>Nothing matches the filter</h2>
+              <p>Change or remove the filter to see the findings of this analysis.</p>
+              <button
+                type="button"
+                className="ds-btn"
+                onClick={() => params.update({ severity: null, category: null })}
+              >
+                Clear filter
+              </button>
+            </div>
+          ) : params.tab === 'finding' ? (
+            <FindingStage
+              key={selected.id}
+              finding={selected}
+              repo={analysis.repo}
+              headSha={analysis.headSha}
+              position={position}
+              total={shown.length}
+              onStep={step}
+            />
+          ) : (
+            <div className="detail-repair repair-lead" key={`${selected.id}-${params.tab}`}>
+              {params.tab === 'patch' && <PatchPanel finding={selected} />}
+              {params.tab === 'validation' && <ValidationPanel />}
+              {params.tab === 'approval' && <ApprovalPanel headSha={analysis.headSha} />}
+            </div>
+          )}
         </div>
-      )}
-    </>
+
+        <RunAside analysis={analysis} finding={selected} siblings={siblings} />
+      </div>
+    </div>
   )
 }

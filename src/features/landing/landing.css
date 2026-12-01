@@ -1,0 +1,611 @@
+/*
+ * Yalnizca karsilama sayfasinin ust cubugu ve acilis ekrani. Butun secicilar .lp ile baslar;
+ * diger ekranlarin degiskenlerine (base.css) dokunulmaz.
+ */
+
+.lp {
+  --lp-black: #02070a;
+  --lp-ice: #75d8ff;
+  --lp-orange: #fc734d;
+  --lp-soft: #f5f3ef;
+  --lp-soft-dim: rgb(245 243 239 / 0.78);
+  --lp-hair: rgb(245 243 239 / 0.16);
+  --lp-display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --lp-body: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --lp-gutter: clamp(20px, 5vw, 88px);
+
+  /* LogoMark bu degiskenleri okur */
+  --beam: var(--lp-ice);
+  --prism: var(--lp-orange);
+  --text: var(--lp-soft);
+
+  color: var(--lp-soft);
+  font-family: var(--lp-body);
+}
+
+.lp :focus-visible {
+  outline: 2px solid var(--lp-soft);
+  outline-offset: 4px;
+}
+
+/* --- Cam malzemesi: ust cubuk, ikincil buton ve bulgu karti ayni camdir ---- */
+
+.lp-glass {
+  --edge: 0.5;
+
+  position: relative;
+  background: linear-gradient(150deg, rgb(245 243 239 / 0.085), rgb(245 243 239 / 0.015) 55%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  backdrop-filter: blur(20px) saturate(1.1) brightness(0.96);
+}
+
+/* Isik alan ince kenar: sol ust soguk, sag alt sicak */
+.lp-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    145deg,
+    rgb(190 234 255 / var(--edge)),
+    rgb(245 243 239 / 0.1) 34%,
+    rgb(245 243 239 / 0.04) 62%,
+    rgb(255 161 126 / var(--edge))
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* --- Ust cubuk ------------------------------------------------------------ */
+
+.lp-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 24px var(--lp-gutter);
+}
+
+/* Asagida icerik arkasindan gecerken okunurluk icin ince bir karartma */
+.lp-nav::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -28px;
+  z-index: -1;
+  background: linear-gradient(rgb(2 7 10 / 0.88), rgb(2 7 10 / 0.6) 55%, transparent);
+  opacity: 0;
+  transition: opacity 250ms ease-out;
+  pointer-events: none;
+}
+
+.lp-nav[data-scrolled]::before {
+  opacity: 1;
+}
+
+.lp-nav[data-scrolled] {
+  padding-block: 12px;
+}
+
+.lp-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 11px;
+  min-height: 44px;
+  color: var(--lp-soft);
+  font-size: 1.08rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+}
+
+.lp-brand svg {
+  width: 26px;
+  height: 26px;
+}
+
+.lp-links {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+}
+
+.lp-links a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 20px;
+  border-radius: 999px;
+  color: var(--lp-soft-dim);
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition:
+    color 150ms ease-out,
+    background-color 150ms ease-out;
+}
+
+.lp-nav-cta {
+  justify-self: end;
+}
+
+/* --- Acilis ekrani -------------------------------------------------------- */
+
+.lp-hero {
+  --r: min(28svh, 18vw);
+  --cx: 70%;
+  --cy: 47%;
+
+  position: relative;
+  isolation: isolate;
+  height: max(640px, 100svh);
+  overflow: hidden;
+  background: var(--lp-black);
+}
+
+.lp-stage {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  width: 100%;
+  height: 100%;
+}
+
+/* WebGL yoksa: ayni isik duzeninin duragan hali */
+.lp-stage[data-fallback] {
+  opacity: 0;
+}
+
+.lp-hero:has(.lp-stage[data-fallback]) {
+  background:
+    radial-gradient(
+      circle at var(--cx) var(--cy),
+      rgb(117 216 255 / 0.04) 0,
+      rgb(117 216 255 / 0.14) calc(var(--r) - 2px),
+      rgb(255 161 126 / 0.55) var(--r),
+      transparent calc(var(--r) + 2px)
+    ),
+    radial-gradient(60% 60% at 48% 14%, rgb(8 75 133 / 0.8), transparent 72%),
+    radial-gradient(58% 56% at 92% 84%, rgb(252 115 77 / 0.55), transparent 72%), var(--lp-black);
+}
+
+/* Yazinin arkasini sakinlestirir, alttaki bolume gecisi yumusatir */
+.lp-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(58% 82% at 6% 56%, rgb(2 7 10 / 0.7), rgb(2 7 10 / 0.34) 55%, transparent 78%),
+    linear-gradient(rgb(2 7 10 / 0.38), transparent 16%);
+  pointer-events: none;
+}
+
+.lp-hero::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 120px;
+  background: linear-gradient(transparent, var(--lp-black));
+  pointer-events: none;
+}
+
+.lp-lens-slot {
+  position: absolute;
+  left: calc(var(--cx) - var(--r));
+  top: calc(var(--cy) - var(--r));
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  pointer-events: none;
+}
+
+/* Yazi sutunu ekranin dikey ortasinda, ust cubugun altinda dengelenir */
+.lp-copy {
+  position: absolute;
+  top: 96px;
+  bottom: 48px;
+  left: var(--lp-gutter);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: calc(100% - var(--lp-gutter) * 2);
+}
+
+.lp-hero h1 {
+  margin: 0;
+  font-family: var(--lp-display);
+  font-size: clamp(3.25rem, min(9vw, 15.4svh), 10rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.026em;
+  overflow-wrap: normal;
+  text-shadow: 0 2px 48px rgb(2 7 10 / 0.55);
+}
+
+.lp-line {
+  display: block;
+  /* inis kuyruklari maskeye takilmasin */
+  margin-bottom: -0.16em;
+  padding-bottom: 0.16em;
+  overflow: hidden;
+}
+
+.lp-line > span {
+  display: block;
+  white-space: nowrap;
+}
+
+.lp-lede {
+  max-width: 42ch;
+  margin-top: clamp(24px, 4svh, 40px);
+  color: var(--lp-soft-dim);
+  font-size: clamp(1rem, 0.88rem + 0.34vw, 1.2rem);
+  line-height: 1.65;
+}
+
+.lp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: clamp(24px, 4svh, 40px);
+}
+
+.lp-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 28px;
+  border-radius: 999px;
+  color: var(--lp-soft);
+  font-size: 0.97rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    scale 150ms ease-out,
+    background-color 150ms ease-out,
+    box-shadow 200ms ease-out;
+}
+
+.lp-button:active {
+  scale: 0.96;
+}
+
+.lp-button-solid {
+  background: var(--lp-soft);
+  color: var(--lp-black);
+  box-shadow:
+    -16px 6px 44px -18px rgb(117 216 255 / 0.7),
+    16px 6px 44px -18px rgb(252 115 77 / 0.75);
+}
+
+.lp-nav .lp-button {
+  min-height: 46px;
+  padding: 0 22px;
+  font-size: 0.9rem;
+}
+
+/* --- Cam bulgu karti ------------------------------------------------------ */
+
+.lp-finding-anchor {
+  position: absolute;
+  left: min(calc(var(--cx) + var(--r) * 0.66), calc(100% - 296px - var(--lp-gutter)));
+  top: calc(var(--cy) + var(--r) * 0.64);
+  width: 296px;
+}
+
+.lp-finding {
+  /* LensStage isik karta vardiginda --lp-pulse degerini yukseltir */
+  --edge: calc(0.48 + var(--lp-pulse, 0) * 0.45);
+
+  margin: 0;
+  padding: 18px 20px 19px;
+  border-radius: 18px;
+  /* arkadaki sicak isik camdan sizar ama yuzeyi boyamaz */
+  background: linear-gradient(150deg, rgb(245 243 239 / 0.07), rgb(7 21 41 / 0.3) 52%);
+  backdrop-filter: blur(26px) saturate(0.95) brightness(0.58);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 30px 70px -34px rgb(0 0 0 / 0.75),
+    -2px 0 calc(16px + var(--lp-pulse, 0) * 30px) -12px
+      rgb(252 115 77 / calc(0.18 + var(--lp-pulse, 0) * 0.5));
+}
+
+.lp-finding-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.78rem;
+}
+
+.lp-severity {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffe0d3;
+  font-weight: 500;
+}
+
+.lp-severity::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lp-orange);
+  box-shadow: 0 0 12px 1px var(--lp-orange);
+}
+
+.lp-preview {
+  color: var(--lp-soft);
+}
+
+.lp-finding strong {
+  display: block;
+  margin-top: 14px;
+  font-family: var(--lp-display);
+  font-size: 1.7rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.lp-finding-text {
+  display: block;
+  margin-top: 6px;
+  color: rgb(245 243 239 / 0.9);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.lp-finding code {
+  display: block;
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid rgb(245 243 239 / 0.1);
+  color: #bfeaff;
+  font-size: 0.74rem;
+}
+
+/* --- Durum ve hareket dugmesi --------------------------------------------- */
+
+.lp-foot {
+  position: absolute;
+  right: var(--lp-gutter);
+  bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--lp-soft-dim);
+  font-size: 0.85rem;
+}
+
+.lp-service {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lp-service::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.lp-service[data-state='ok']::before {
+  background: var(--lp-ice);
+  box-shadow: 0 0 10px var(--lp-ice);
+}
+
+.lp-service[data-state='error']::before {
+  background: var(--lp-orange);
+}
+
+.lp-motion {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--lp-hair);
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .lp-links a:hover {
+    background: rgb(245 243 239 / 0.1);
+    color: var(--lp-soft);
+  }
+
+  .lp-button-solid:hover {
+    box-shadow:
+      -20px 8px 56px -16px rgb(117 216 255 / 0.95),
+      20px 8px 56px -16px rgb(252 115 77 / 1);
+  }
+
+  .lp-button.lp-glass:hover {
+    background: rgb(245 243 239 / 0.13);
+  }
+
+  .lp-motion:hover {
+    color: var(--lp-soft);
+  }
+}
+
+/* --- Sayfa zemini ve bolumler ---------------------------------------------- */
+
+body:has(.lp-page) {
+  background: #02070a;
+}
+
+.lp-page {
+  overflow-x: clip;
+  background: #02070a;
+}
+
+.lp-hero-veil {
+  position: absolute;
+  inset: 0;
+  background: var(--lp-black);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lp-after {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Bolumler boyunca ekranda kalan ortak isik */
+.lp-sky {
+  position: sticky;
+  top: 0;
+  z-index: -2;
+  height: 100svh;
+  margin-bottom: -100svh;
+  pointer-events: none;
+}
+
+.lp-sky canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ust kenar acilisin siyahina baglanir */
+.lp-after::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 70svh;
+  background: linear-gradient(#02070a, transparent);
+  pointer-events: none;
+}
+
+/* alt kenar kapanisin siyahina karisir */
+.lp-after::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 55svh;
+  background: linear-gradient(transparent, #02070a);
+  pointer-events: none;
+}
+
+/* useScene ve LandingHero ile ayni kosul */
+@media (min-width: 961px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+  .lp-hero-track {
+    height: 190svh;
+  }
+
+  .lp-hero-track .lp-hero {
+    position: sticky;
+    top: 0;
+  }
+}
+
+/* --- Dar ve dikey ekranlar ------------------------------------------------ */
+
+@media (max-width: 860px), (max-aspect-ratio: 1/1) {
+  .lp-nav {
+    grid-template-columns: 1fr auto;
+  }
+
+  .lp-links {
+    display: none;
+  }
+
+  .lp-hero {
+    --r: min(33vw, 16svh);
+    --cx: 50%;
+    --cy: 26%;
+
+    height: max(780px, 100svh);
+  }
+
+  .lp-hero::before {
+    background: linear-gradient(transparent 36%, rgb(2 7 10 / 0.72) 58%);
+  }
+
+  .lp-copy {
+    top: auto;
+    bottom: 88px;
+  }
+
+  .lp-hero h1 {
+    font-size: clamp(2.75rem, 13vw, 6.5rem);
+  }
+
+  .lp-lede {
+    margin-top: 18px;
+  }
+
+  .lp-actions {
+    margin-top: 22px;
+  }
+
+  .lp-finding-anchor {
+    left: auto;
+    right: 16px;
+    top: calc(var(--cy) + var(--r) * 0.7);
+    width: auto;
+  }
+
+  .lp-finding {
+    padding: 11px 14px 12px;
+    border-radius: 14px;
+  }
+
+  .lp-finding-head {
+    gap: 16px;
+  }
+
+  .lp-finding strong {
+    margin-top: 6px;
+    font-size: 1.25rem;
+  }
+
+  .lp-finding-text,
+  .lp-finding code {
+    display: none;
+  }
+
+  .lp-foot {
+    left: var(--lp-gutter);
+    justify-content: space-between;
+  }
+}
+
+/* Cok dar telefonlarda yazi uzar; kart basliga binmesin */
+@media (max-width: 380px) {
+  .lp-hero {
+    height: max(880px, 100svh);
+  }
+}
+
+/* Alcak masaustu ekrani: kart alttaki durum satirindan uzak dursun */
+@media (min-width: 861px) and (min-aspect-ratio: 1/1) and (max-height: 780px) {
+  .lp-finding-anchor {
+    top: calc(var(--cy) + var(--r) * 0.34);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-motion {
+    display: none;
+  }
+}

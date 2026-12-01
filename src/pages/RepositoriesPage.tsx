@@ -19,7 +19,7 @@ export default function RepositoriesPage() {
     <>
       <div className="page-head">
         <div>
-          <p className="eyebrow">Connected repositories</p>
+          <p className="eyebrow">Reviewed repositories</p>
           <h1>
             Keep your codebase <span className="accent">safe.</span>
           </h1>
@@ -70,15 +70,22 @@ export default function RepositoriesPage() {
   )
 }
 
+/** Biten analizlerin basari yuzdesi; henuz biten yoksa null. */
+function successRate(finished: number, failed: number): number | null {
+  return finished ? Math.round(((finished - failed) / finished) * 100) : null
+}
+
 function Summary({ repos }: { repos: RepoStats[] }) {
   const reviews = repos.reduce((sum, repo) => sum + repo.reviews, 0)
   const failed = repos.reduce((sum, repo) => sum + repo.failed, 0)
+  const running = repos.reduce((sum, repo) => sum + repo.running, 0)
+  const success = successRate(reviews - running, failed)
   const findings = repos.reduce((sum, repo) => sum + repo.findings, 0)
   const items = [
     ['Repositories', repos.length],
     ['Reviews', reviews],
     ['Findings', findings],
-    ['Success rate', `${Math.round(((reviews - failed) / reviews) * 100)}%`],
+    ['Completion rate', success === null ? '–' : `${success}%`],
   ]
 
   return (
@@ -95,7 +102,7 @@ function Summary({ repos }: { repos: RepoStats[] }) {
 
 function RepoCard({ stats }: { stats: RepoStats }) {
   const owner = stats.repo.slice(0, stats.repo.indexOf('/'))
-  const success = Math.round(((stats.reviews - stats.failed) / stats.reviews) * 100)
+  const success = successRate(stats.reviews - stats.running, stats.failed)
 
   return (
     <article className="repo-card">
@@ -110,10 +117,10 @@ function RepoCard({ stats }: { stats: RepoStats }) {
       </div>
       <p className="meter-label">
         <span>Reviews finished</span>
-        <strong>{success}%</strong>
+        <strong>{success === null ? '–' : `${success}%`}</strong>
       </p>
       <span className="meter" aria-hidden="true">
-        <span style={{ width: `${success}%` }} />
+        <span style={{ width: `${success ?? 0}%` }} />
       </span>
       <dl className="repo-facts">
         <div>

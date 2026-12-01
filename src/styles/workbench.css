@@ -1,0 +1,183 @@
+/*
+ * Inceleme calisma alanlarinin ortak parcalari: bulgu satiri ve adim sekmeleri. Overview ve
+ * ayrinti ekrani ayni dili kullanir.
+ */
+
+.shell :is(.finding-row, .finding-heading, .detail-heading)[data-severity] {
+  --severity-text: color-mix(in oklab, var(--severity), white 22%);
+}
+
+.shell [data-severity='critical'] {
+  --severity: var(--critical);
+}
+
+.shell [data-severity='high'] {
+  --severity: var(--high);
+}
+
+.shell [data-severity='medium'] {
+  --severity: var(--medium);
+}
+
+.shell [data-severity='low'] {
+  --severity: var(--low);
+}
+
+/* --- Bulgu satiri ------------------------------------------------------------- */
+
+.finding-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 10px;
+  width: 100%;
+  padding: 11px 14px 11px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.finding-row[aria-current] {
+  background: color-mix(in oklab, var(--severity) 9%, transparent);
+}
+
+/* secimin imzasi: sol kenarda derece renginde ince cizgi */
+.finding-row::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--severity);
+  scale: 1 0;
+  transition: scale var(--mid) var(--ease);
+}
+
+.finding-row[aria-current]::before {
+  scale: 1;
+}
+
+.finding-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.finding-row-rank {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  gap: 7px;
+  color: var(--severity-text);
+  font-size: var(--fs-caption);
+  font-weight: 500;
+}
+
+.finding-row em {
+  grid-area: 1 / 2;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.finding-row-title {
+  grid-column: 1 / -1;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.finding-row code {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Adim sekmeleri ------------------------------------------------------------ */
+
+.stage-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.stage-tabs [role='tablist'] {
+  display: flex;
+  align-self: stretch;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.stage-tabs [role='tab'] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text-soft);
+  font: 400 var(--fs-ui) var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--fast) var(--ease);
+}
+
+.stage-tabs [role='tab']::before {
+  content: '';
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  left: 12px;
+  height: 2px;
+  background: var(--blue);
+  scale: 0 1;
+  transition: scale var(--mid) var(--ease);
+}
+
+.stage-tabs [role='tab'][aria-selected='true'] {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.stage-tabs [role='tab'][aria-selected='true']::before {
+  scale: 1;
+}
+
+.stage-tabs [role='tab'][data-planned]:not([aria-selected='true']) {
+  color: var(--text-faint);
+}
+
+.stage-tabs [role='tab'][data-planned]::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.75;
+}
+
+.stage-tabs [role='tab']:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .finding-row:hover:not([aria-current]) {
+    background: var(--surface-hover);
+  }
+
+  .stage-tabs [role='tab']:hover {
+    color: var(--text);
+  }
+}

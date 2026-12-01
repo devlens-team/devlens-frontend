@@ -1,30 +1,28 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
-import { listAnalyses } from '@/api/analysisApi'
-import { ping } from '@/api/healthApi'
 import {
-  ActivityIcon,
-  ChevronIcon,
-  CodeIcon,
-  CrossIcon,
-  DashboardIcon,
-  LogoMark,
-  MenuIcon,
-  RepoIcon,
-} from '@/components/icons'
-import { analysesHref, groupByRepo, repoName } from '@/features/workspace/workspace'
-import { useApiData } from '@/hooks/useApiData'
+  Link,
+  Outlet,
+  ScrollRestoration,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom'
+import { ExternalIcon, MenuIcon, RefreshIcon, SearchIcon } from '@/components/icons'
+import { locate, viewOf } from '@/features/shell/navigation'
+import SearchDialog from '@/features/shell/SearchDialog'
+import Sidebar from '@/features/shell/Sidebar'
+import {
+  githubRepoUrl,
+  groupByRepo,
+  repoName,
+  useWorkspaceData,
+} from '@/features/workspace/workspace'
+import '@/styles/ds.css'
+import '@/styles/shell.css'
 
-/** Bu genislikten dar ekranda menu gizlenir, ust cubuktaki dugmeyle acilir. */
-const COMPACT = '(max-width: 959px)'
-
-type ServiceState = 'loading' | 'ok' | 'error'
-
-const SERVICE_TEXT: Record<ServiceState, string> = {
-  loading: 'Checking the service',
-  ok: 'All systems running',
-  error: 'Backend unreachable',
-}
+/** Bu genislikten dar ekranda kenar menusu gizlenir, ust cubuktaki dugmeyle acilir. */
+const COMPACT = '(max-width: 960px)'
+const COLLAPSE_KEY = 'devlens.sidebar'
 
 function useCompact(): boolean {
   return useSyncExternalStore(
@@ -37,231 +35,207 @@ function useCompact(): boolean {
   )
 }
 
-function pageTitle(pathname: string): string {
-  if (pathname.startsWith('/app/analyses/')) return 'Analysis'
-  if (pathname.startsWith('/app/analyses')) return 'Reviews'
-  if (pathname.startsWith('/app/repositories')) return 'Repositories'
-  return 'Overview'
+/** Daraltma tercihi yalnizca bu tarayicida saklanir; saklanamazsa genis acilir. */
+function useCollapsed() {
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(COLLAPSE_KEY) === 'collapsed'
+    } catch {
+      return false
+    }
+  })
+
+  function toggle() {
+    setCollapsed(!collapsed)
+    try {
+      localStorage.setItem(COLLAPSE_KEY, collapsed ? 'expanded' : 'collapsed')
+    } catch {
+      // Depolama kapaliysa tercih yalnizca bu oturumda kalir.
+    }
+  }
+
+  return [collapsed, toggle] as const
 }
 
 export default function AppLayout() {
   const location = useLocation()
-  const { pathname, search } = location
-  const analyses = useApiData(listAnalyses)
+  const { pathname } = location
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const { workspace, api } = useWorkspaceData()
+  const { analyses } = workspace
   const compact = useCompact()
-  // Menu acildigi gezinme anina baglidir; yeni bir sayfaya ya da filtreye gecince kendiliginden kapanir.
-  const [menuOpenAt, setMenuOpenAt] = useState<string | null>(null)
-  const menuOpen = menuOpenAt === location.key
-  const [service, setService] = useState<ServiceState>('loading')
+  const [collapsed, toggleCollapsed] = useCollapsed()
+  // Acilir kutular acildiklari sayfaya baglidir; baska sayfaya gecince kendiliginden kapanir.
+  const [open, setOpen] = useState<{ box: 'search' | 'menu'; path: string } | null>(null)
+  const box = open?.path === pathname ? open.box : null
+  const [scrolled, setScrolled] = useState(false)
   const content = useRef<HTMLElement>(null)
-  const menuButton = useRef<HTMLButtonElement>(null)
-  const closeButton = useRef<HTMLButtonElement>(null)
+  const menu = useRef<HTMLDialogElement>(null)
   const previous = useRef(pathname)
-  const pendingFocus = useRef<'content' | 'menu' | null>(null)
-  const wasOpen = useRef(false)
-  const sidebar = useRef<HTMLElement>(null)
+  const menuOpen = compact && box === 'menu'
 
   useEffect(() => {
-    ping().then(
-      () => setService('ok'),
-      () => setService('error'),
-    )
+    if (menuOpen) menu.current?.showModal()
+  }, [menuOpen])
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 4)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
   }, [])
 
   // Sayfa degistiyse odak icerige tasinir; ilk yuklemede dokunulmaz.
   useEffect(() => {
-    if (previous.current !== pathname) pendingFocus.current = 'content'
+    if (previous.current !== pathname) content.current?.focus({ preventScroll: true })
     previous.current = pathname
   }, [pathname])
 
-  // Odak, menu kapanip arkadaki sayfa yeniden erisilebilir olduktan sonra tasinir.
   useEffect(() => {
-    if (menuOpen) {
-      wasOpen.current = true
-      return
-    }
-    // Menudeki bir filtre linki ayni sayfada kalir; odak kaybolmasin diye icerige alinir.
-    const lost =
-      wasOpen.current &&
-      (document.activeElement === document.body ||
-        sidebar.current?.contains(document.activeElement))
-    if (pendingFocus.current === 'content' || (pendingFocus.current === null && lost)) {
-      content.current?.focus({ preventScroll: true })
-    }
-    if (pendingFocus.current === 'menu') menuButton.current?.focus()
-    pendingFocus.current = null
-    wasOpen.current = false
-  }, [menuOpen, location.key])
-
-  useEffect(() => {
-    if (!menuOpen) return
-    closeButton.current?.focus()
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeMenu()
+      if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey)) return
+      event.preventDefault()
+      setOpen({ box: 'search', path: window.location.pathname })
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [menuOpen])
+  }, [])
 
-  function closeMenu() {
-    pendingFocus.current = 'menu'
-    setMenuOpenAt(null)
+  const list = analyses.status === 'ok' ? analyses.data : []
+  const repos = groupByRepo(list).map((item) => item.repo)
+  const view = viewOf(pathname)
+  const scoped = view === 'overview' || view === 'reviews'
+  const scope = scoped ? params.get('repo') : null
+
+  const found = locate(pathname)
+  const detailId = view === 'detail' ? pathname.split('/')[3] : null
+  const detail = list.find((analysis) => analysis.id === detailId)
+  const githubRepo = scope ?? (repos.length === 1 ? repos[0] : null)
+  const githubUrl = view !== 'detail' && githubRepo ? githubRepoUrl(githubRepo) : null
+
+  /** Depo secimi: Overview ve Reviews'da ayni sayfada kalir, digerlerinden Overview'a goturur. */
+  function chooseRepo(repo: string) {
+    const next = new URLSearchParams(scoped ? params : undefined)
+    // Secili analiz baska depoya ait olabilir.
+    for (const key of ['run', 'finding', 'preview']) next.delete(key)
+    if (repo) next.set('repo', repo)
+    else next.delete('repo')
+    const query = next.size > 0 ? `?${next}` : ''
+    setOpen(null)
+    navigate(`${scoped ? pathname : '/app'}${query}`, { replace: scoped })
   }
 
-  const repos = analyses.status === 'ok' ? groupByRepo(analyses.data) : []
-  const activeRepo = pathname === '/app/analyses' ? new URLSearchParams(search).get('repo') : null
-  const reviewCount = analyses.status === 'ok' ? analyses.data.length : null
-  // Dar ekranda kapali menu klavye ve ekran okuyucudan da gizlenir.
-  const hidden = compact && !menuOpen
+  const side = { pathname, repos, scope, onScope: chooseRepo, api }
 
   return (
-    <div className="shell">
+    <div className="shell" data-view={view} data-collapsed={(!compact && collapsed) || undefined}>
       <a className="skip-link" href="#content">
         Skip to content
       </a>
 
-      {compact && menuOpen && (
-        <button
-          type="button"
-          className="sidebar-scrim"
-          aria-label="Close menu"
-          tabIndex={-1}
-          onClick={closeMenu}
-        />
+      {!compact && (
+        <aside className="shell-side" aria-label="Sidebar">
+          <Sidebar {...side} collapsed={collapsed} onToggle={toggleCollapsed} />
+        </aside>
       )}
 
-      <aside
-        id="sidebar"
-        ref={sidebar}
-        className="sidebar"
-        data-open={menuOpen}
-        inert={hidden}
-        aria-label="Sidebar"
-      >
-        <div className="sidebar-head">
-          <Link className="brand" to="/">
-            <LogoMark />
-            <span>
-              DevLens
-              <small>AI code review</small>
-            </span>
-          </Link>
+      <div className="shell-body">
+        <header className="top" data-scrolled={scrolled || undefined}>
           {compact && (
             <button
-              ref={closeButton}
               type="button"
-              className="icon-button"
-              aria-label="Close menu"
-              onClick={closeMenu}
-            >
-              <CrossIcon />
-            </button>
-          )}
-        </div>
-
-        <nav className="sidebar-section" aria-labelledby="workspace-label">
-          <p className="sidebar-label" id="workspace-label">
-            Workspace
-          </p>
-          <ul>
-            <li>
-              <NavLink className="nav-item" to="/app" end>
-                <DashboardIcon />
-                Overview
-              </NavLink>
-            </li>
-            <li>
-              <NavLink className="nav-item" to="/app/analyses">
-                <CodeIcon />
-                Reviews
-                {reviewCount !== null && (
-                  <span className="nav-count">
-                    {reviewCount}
-                    <span className="visually-hidden"> reviews</span>
-                  </span>
-                )}
-              </NavLink>
-            </li>
-            <li>
-              <NavLink className="nav-item" to="/app/repositories">
-                <RepoIcon />
-                Repositories
-              </NavLink>
-            </li>
-            <li>
-              {/* Backend'de karsiligi yok; neden tiklanamadigi yaninda yazar. */}
-              <span className="nav-item" aria-disabled="true">
-                <ActivityIcon />
-                Experiments
-                <span className="nav-soon">Soon</span>
-              </span>
-            </li>
-          </ul>
-        </nav>
-
-        {repos.length > 0 && (
-          <nav className="sidebar-section" aria-labelledby="repos-label">
-            <p className="sidebar-label" id="repos-label">
-              Repositories
-            </p>
-            <ul>
-              {repos.map(({ repo }) => (
-                <li key={repo}>
-                  <Link
-                    className="nav-item nav-repo"
-                    to={analysesHref(repo)}
-                    aria-current={activeRepo === repo ? 'page' : undefined}
-                    title={repo}
-                  >
-                    <RepoIcon />
-                    <span>{repoName(repo)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-
-        <div className="sidebar-foot">
-          <span className="service-state" data-state={service} role="status">
-            {SERVICE_TEXT[service]}
-          </span>
-        </div>
-      </aside>
-
-      {/* Menu acikken arkadaki sayfa klavyeyle de ulasilamaz olur. */}
-      <div className="workspace" inert={compact && menuOpen}>
-        <header className="topbar">
-          {compact && (
-            <button
-              ref={menuButton}
-              type="button"
-              className="icon-button"
+              className="ds-btn"
+              data-icon
               aria-label="Open menu"
-              aria-controls="sidebar"
               aria-expanded={menuOpen}
-              onClick={() => setMenuOpenAt(location.key)}
+              onClick={() => setOpen({ box: 'menu', path: pathname })}
             >
               <MenuIcon />
             </button>
           )}
-          <nav aria-label="Breadcrumb" className="breadcrumb">
+          <nav className="crumbs" aria-label="Breadcrumb">
             <ol>
-              <li>
-                <Link to="/app">Workspace</Link>
-              </li>
-              <li aria-current="page">
-                <ChevronIcon />
-                {pageTitle(pathname)}
-              </li>
+              <li>{found?.group.label ?? 'Workspace'}</li>
+              {detailId ? (
+                <>
+                  <li>
+                    <Link to="/app/analyses">Reviews</Link>
+                  </li>
+                  <li aria-current="page">
+                    {detail ? `${repoName(detail.repo)} #${detail.prNumber}` : 'Analysis'}
+                  </li>
+                </>
+              ) : (
+                <li aria-current="page">{found?.item.label ?? 'Not found'}</li>
+              )}
             </ol>
           </nav>
+
+          <div className="top-actions">
+            <span className="top-note" role="status">
+              {workspace.refreshFailed && analyses.status === 'ok' ? 'Refresh failed' : ''}
+            </span>
+            <button
+              type="button"
+              className="top-search"
+              aria-label="Search reviews"
+              aria-keyshortcuts="Control+K Meta+K"
+              onClick={() => setOpen({ box: 'search', path: pathname })}
+            >
+              <SearchIcon />
+              <span>Search reviews</span>
+              <kbd className="kbd" aria-hidden="true">
+                Ctrl K
+              </kbd>
+            </button>
+            {/* Ayrinti sayfasi kendi istegini yapar; liste yenilemesi orada gosterilmez. */}
+            {view !== 'detail' && view !== 'planned' && (
+              <button
+                type="button"
+                className="ds-btn top-refresh"
+                onClick={workspace.refresh}
+                disabled={workspace.refreshing}
+                data-busy={workspace.refreshing || undefined}
+                aria-label={workspace.refreshing ? 'Refreshing' : 'Refresh'}
+              >
+                <RefreshIcon />
+                <span>{workspace.refreshing ? 'Refreshing' : 'Refresh'}</span>
+              </button>
+            )}
+            {githubUrl && (
+              <a
+                className="ds-btn top-github"
+                data-icon
+                href={githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Open ${githubRepo} on GitHub in a new tab`}
+                title="Open on GitHub"
+              >
+                <ExternalIcon />
+              </a>
+            )}
+          </div>
         </header>
 
-        <main className="workspace-main" id="content" tabIndex={-1} ref={content}>
-          <Outlet context={analyses} />
+        <main className="workspace-main" id="content" tabIndex={-1} ref={content} key={view}>
+          <Outlet context={workspace} />
         </main>
       </div>
+
+      {menuOpen && (
+        <dialog
+          ref={menu}
+          className="side-dialog"
+          aria-label="Menu"
+          onClose={() => setOpen(null)}
+          onClick={(event) => event.target === event.currentTarget && setOpen(null)}
+        >
+          <Sidebar {...side} onClose={() => setOpen(null)} />
+        </dialog>
+      )}
+      {box === 'search' && <SearchDialog runs={list} onClose={() => setOpen(null)} />}
       <ScrollRestoration />
     </div>
   )

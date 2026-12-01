@@ -1,255 +1,200 @@
-import { useCallback } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getAnalysis } from '@/api/analysisApi'
-import { AlertIcon, ChevronIcon, CodeIcon, ShieldIcon, ZapIcon } from '@/components/icons'
-import FindingInspector from '@/features/analyses/FindingInspector'
-import { formatDate, shortSha } from '@/features/analyses/format'
-import StatusBadge from '@/features/analyses/StatusBadge'
-import { useAnalyses } from '@/features/workspace/workspace'
-import { useApiData } from '@/hooks/useApiData'
+import HowItWorks from '@/features/overview/HowItWorks'
+import MetricStrip from '@/features/overview/MetricStrip'
+import { plural } from '@/features/overview/model'
+import ActivityPanel from '@/features/overview/panels/ActivityPanel'
+import SeverityRail from '@/features/overview/panels/SeverityRail'
+import { useOverview, type Overview } from '@/features/overview/useOverview'
+import ReviewInspector from '@/features/review-inspector/ReviewInspector'
+import {
+  resolveSelection,
+  useInspectorParams,
+  type Changes,
+} from '@/features/review-inspector/selection'
+import { repoName, useWorkspace } from '@/features/workspace/workspace'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import type { AnalysisSummary } from '@/types/api'
+import '@/styles/overview-workspace.css'
 
-const ACTIVITY_DAYS = 10
+/** Liste ucu en fazla bu kadar analiz dondurur. */
+const LIST_LIMIT = 50
+const GUIDE_KEY = 'devlens.guide'
+
+const NONE: AnalysisSummary[] = []
+
+/** Rehber tercihi yalnizca bu tarayicida saklanir; saklanamazsa acik gelir. */
+function useGuide() {
+  const [open, setOpen] = useState(() => {
+    try {
+      return localStorage.getItem(GUIDE_KEY) !== 'hidden'
+    } catch {
+      return true
+    }
+  })
+
+  function set(next: boolean) {
+    setOpen(next)
+    try {
+      localStorage.setItem(GUIDE_KEY, next ? 'shown' : 'hidden')
+    } catch {
+      // Depolama kapaliysa tercih yalnizca bu oturumda kalir.
+    }
+  }
+
+  return [open, set] as const
+}
 
 export default function OverviewPage() {
-  const analyses = useAnalyses()
+  const { analyses, attempt, refresh } = useWorkspace()
+  const params = useInspectorParams()
+  const [guide, setGuide] = useGuide()
+  const list = analyses.status === 'ok' ? analyses.data : NONE
+  const overview = useOverview(list, params.repo, params.run, attempt)
+  const selection = resolveSelection(overview, params)
   useDocumentTitle('Overview')
 
-  return (
-    <>
-      <div className="page-head">
-        <div>
-          <p className="eyebrow">
-            <span className="live-tag">Live</span>
-            Automatic review
-          </p>
-          <h1>
-            Pull requests, <span className="accent">under the lens.</span>
-          </h1>
+  /** Yukaridaki bir secim: calisma alanina uygulanir ve gerekiyorsa ekrana getirilir. */
+  function inspect(changes: Changes) {
+    params.update(changes)
+    const section = document.getElementById('inspector')
+    if (!section) return
+    document.getElementById('inspector-title')?.focus({ preventScroll: true })
+    const { top } = section.getBoundingClientRect()
+    // Calisma alani zaten gorunuyorsa sayfa oynatilmaz.
+    if (top >= 0 && top < window.innerHeight * 0.55) return
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    section.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' })
+  }
+
+  const open = (id: string) =>
+    inspect({ run: id, finding: null, scope: null, severity: null, category: null, tab: null })
+
+  if (analyses.status === 'loading') {
+    return (
+      <div className="ov" role="status">
+        <Heading repo={params.repo} />
+        <span className="visually-hidden">Loading reviews</span>
+        <div className="skeleton ov-skeleton-summary" />
+        <div className="skeleton ov-skeleton-workspace" />
+      </div>
+    )
+  }
+  if (analyses.status === 'error') {
+    return (
+      <div className="ov">
+        <Heading repo={params.repo} />
+        <div className="ov-message ds-panel" role="alert">
+          <h2>The review list did not load</h2>
+          <p>Check that the backend is running.</p>
+          <button type="button" className="ds-btn" data-primary onClick={refresh}>
+            Try again
+          </button>
+        </div>
+      </div>
+    )
+  }
+  if (overview.runs.length === 0) {
+    return (
+      <div className="ov">
+        <Heading repo={params.repo} />
+        {guide && <HowItWorks onClose={() => setGuide(false)} />}
+        <div className="ov-message ds-panel">
+          <h2>{params.repo ? 'No recent runs' : 'No reviews yet'}</h2>
           <p>
-            Security and logic review for every change, with each finding checked against the diff.
+            {params.repo
+              ? `There are no recent runs for ${params.repo}.`
+              : 'Open a pull request in a repository where the DevLens GitHub App is installed. Its review will appear here.'}
           </p>
-        </div>
-      </div>
-
-      {analyses.status === 'loading' && (
-        <div className="stat-grid" role="status">
-          <span className="visually-hidden">Loading overview</span>
-          {[0, 1, 2, 3].map((card) => (
-            <div key={card} className="skeleton" style={{ height: 150 }} />
-          ))}
-        </div>
-      )}
-      {analyses.status === 'error' && (
-        <div className="message message-error" role="alert">
-          <h2>The overview did not load</h2>
-          <p>Check that the backend is running, then reload the page.</p>
-        </div>
-      )}
-      {analyses.status === 'ok' && analyses.data.length === 0 && (
-        <div className="message">
-          <h2>No reviews yet</h2>
-          <p>Open a pull request in a connected repository and its review will appear here.</p>
-        </div>
-      )}
-      {analyses.status === 'ok' && analyses.data.length > 0 && (
-        <>
-          <Stats analyses={analyses.data} />
-          <div className="overview-grid">
-            <RecentReviews analyses={analyses.data} />
-            <LatestReview analyses={analyses.data} />
-          </div>
-          <p className="footnote">Figures cover the latest {analyses.data.length} reviews.</p>
-        </>
-      )}
-    </>
-  )
-}
-
-function Stats({ analyses }: { analyses: AnalysisSummary[] }) {
-  const completed = analyses.filter((analysis) => analysis.status === 'COMPLETED')
-  const failed = analyses.length - completed.length
-  const findings = completed.reduce((sum, analysis) => sum + analysis.findingCount, 0)
-  const withFindings = completed.filter((analysis) => analysis.findingCount > 0).length
-  const pullRequests = new Set(analyses.map((analysis) => `${analysis.repo}#${analysis.prNumber}`))
-  const successRate = Math.round((completed.length / analyses.length) * 100)
-
-  return (
-    <dl className="stat-grid">
-      <div className="stat-card">
-        <dt>
-          <span className="stat-icon">
-            <CodeIcon />
-          </span>
-          Pull requests reviewed
-        </dt>
-        <dd>
-          <span className="stat-value">{pullRequests.size}</span>
-          <span className="stat-note">{analyses.length} reviews in total</span>
-          <ActivityBars analyses={analyses} />
-        </dd>
-      </div>
-      <div className="stat-card">
-        <dt>
-          <span className="stat-icon" data-tone="warning">
-            <AlertIcon />
-          </span>
-          Findings reported
-        </dt>
-        <dd>
-          <span className="stat-value">{findings}</span>
-          <span className="stat-note">
-            In {withFindings} of {completed.length} completed reviews
-          </span>
-        </dd>
-      </div>
-      <div className="stat-card">
-        <dt>
-          <span className="stat-icon" data-tone="ok">
-            <ShieldIcon />
-          </span>
-          Success rate
-        </dt>
-        <dd>
-          <span className="stat-value">{successRate}%</span>
-          <span className="meter" aria-hidden="true">
-            <span style={{ width: `${successRate}%` }} />
-          </span>
-          <span className="stat-note">
-            {completed.length} of {analyses.length} reviews finished
-          </span>
-        </dd>
-      </div>
-      <div className="stat-card">
-        <dt>
-          <span className="stat-icon" data-tone={failed > 0 ? 'danger' : undefined}>
-            <ZapIcon />
-          </span>
-          Failed reviews
-        </dt>
-        <dd>
-          <span className="stat-value">{failed}</span>
-          <span className="stat-note">
-            {failed > 0 ? 'Open a failed review to see why' : 'Every review finished'}
-          </span>
-        </dd>
-      </div>
-    </dl>
-  )
-}
-
-/** En son analizden geriye gun gun analiz sayisi. Gorsel ozet; ayni bilgi metin olarak da verilir. */
-function ActivityBars({ analyses }: { analyses: AnalysisSummary[] }) {
-  // Pencere en son analizin gunuyle biter; render sirasinda saate bakilmaz.
-  const today = new Date(analyses[0].createdAt)
-  today.setHours(0, 0, 0, 0)
-  const days = Array.from({ length: ACTIVITY_DAYS }, (_, index) => {
-    const start = new Date(today)
-    start.setDate(today.getDate() - (ACTIVITY_DAYS - 1 - index))
-    const end = new Date(start)
-    end.setDate(start.getDate() + 1)
-    return analyses.filter((analysis) => {
-      const time = new Date(analysis.createdAt)
-      return time >= start && time < end
-    }).length
-  })
-  const highest = Math.max(1, ...days)
-  const recent = days.reduce((sum, count) => sum + count, 0)
-
-  return (
-    <span className="activity">
-      <span className="activity-bars" aria-hidden="true">
-        {days.map((count, index) => (
-          <span
-            key={index}
-            style={{ height: `${Math.max(8, (count / highest) * 100)}%` }}
-            data-empty={count === 0}
-          />
-        ))}
-      </span>
-      <span className="visually-hidden">
-        {recent} reviews in the {ACTIVITY_DAYS} days up to the latest one
-      </span>
-    </span>
-  )
-}
-
-function RecentReviews({ analyses }: { analyses: AnalysisSummary[] }) {
-  return (
-    <section className="panel" aria-labelledby="recent-title">
-      <div className="panel-head">
-        <div>
-          <h2 id="recent-title">Recent reviews</h2>
-          <p>Latest updates first</p>
-        </div>
-        <Link className="panel-link" to="/app/analyses">
-          View all
-          <ChevronIcon />
-        </Link>
-      </div>
-      <ul className="review-list">
-        {analyses.slice(0, 5).map((analysis) => (
-          <li key={analysis.id}>
-            <Link className="review-item" to={`/app/analyses/${analysis.id}`}>
-              <span className="review-title">
-                {analysis.repo} <span>#{analysis.prNumber}</span>
-              </span>
-              <span className="review-meta">
-                <code>{shortSha(analysis.headSha)}</code>
-                <time dateTime={analysis.createdAt}>{formatDate(analysis.createdAt)}</time>
-              </span>
-              <span className="review-tags">
-                <StatusBadge status={analysis.status} />
-                {analysis.status === 'COMPLETED' && (
-                  <span className="count-tag" data-empty={analysis.findingCount === 0}>
-                    {analysis.findingCount} {analysis.findingCount === 1 ? 'finding' : 'findings'}
-                  </span>
-                )}
-              </span>
+          {params.repo && (
+            <Link className="ds-btn" data-primary to="/app">
+              Show all repositories
             </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="ov">
+      <Heading
+        repo={params.repo}
+        overview={overview}
+        guide={guide}
+        onGuide={() => setGuide(!guide)}
+      />
+      {guide && <HowItWorks onClose={() => setGuide(false)} />}
+      <MetricStrip overview={overview} />
+      {/* Solda etkinlik, sagda bulgu dagilimi. */}
+      <div className="insight">
+        <ActivityPanel overview={overview} selectedId={selection.run?.id} onSelect={open} />
+        <SeverityRail
+          overview={overview}
+          active={params.across ? params.severity : null}
+          onInspect={inspect}
+        />
+      </div>
+
+      <ReviewInspector overview={overview} params={params} selection={selection} />
+
+      <p className="ov-source">
+        Based on the {plural(list.length, 'most recent analysis run')} (the list holds at most{' '}
+        {LIST_LIMIT}).
+      </p>
+    </div>
   )
 }
 
-/** En son bulgu cikan analiz; yoksa en son analiz. Bulgular sagdaki incelemecide acilir. */
-function LatestReview({ analyses }: { analyses: AnalysisSummary[] }) {
-  const latest =
-    analyses.find((analysis) => analysis.status === 'COMPLETED' && analysis.findingCount > 0) ??
-    analyses[0]
-  const load = useCallback((signal: AbortSignal) => getAnalysis(latest.id, signal), [latest.id])
-  const detail = useApiData(load)
+/** Baslik, kisa aciklama, kapsam ve rehber dugmesi. */
+function Heading({
+  repo,
+  overview,
+  guide,
+  onGuide,
+}: {
+  repo: string | null
+  overview?: Overview
+  guide?: boolean
+  onGuide?: () => void
+}) {
+  const date = (iso: string) =>
+    new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+  const runs = overview?.runs ?? []
+  const repos = [...new Set(runs.map((run) => run.repo))]
+  const scope = repo
+    ? repoName(repo)
+    : repos.length === 1
+      ? repoName(repos[0])
+      : repos.length > 1
+        ? `${repos.length} repositories`
+        : 'All repositories'
+  const first = runs.length ? date(runs[runs.length - 1].createdAt) : null
+  const last = runs.length ? date(runs[0].createdAt) : null
 
   return (
-    <section className="panel panel-wide" aria-labelledby="latest-title">
-      <div className="panel-head">
-        <div>
-          <h2 id="latest-title">Latest findings</h2>
-          <p>
-            {latest.repo} #{latest.prNumber},{' '}
-            <time dateTime={latest.createdAt}>{formatDate(latest.createdAt)}</time>
-          </p>
-        </div>
-        <Link className="panel-link" to={`/app/analyses/${latest.id}`}>
-          Open review
-          <ChevronIcon />
-        </Link>
+    <header className="ov-head">
+      <div>
+        <h1>Review overview</h1>
+        <p>Monitor changes, understand risks and improve your code.</p>
       </div>
-      {detail.status === 'loading' && <div className="skeleton panel-skeleton" role="status" />}
-      {detail.status === 'error' && (
-        <p className="panel-empty" role="alert">
-          This review did not load. Open it from the list to try again.
+      <div className="ov-context">
+        <p>
+          <b>{scope}</b>
+          {first && <span>{first === last ? first : `${first} to ${last}`}</span>}
         </p>
-      )}
-      {detail.status === 'ok' &&
-        (detail.data.findings.length > 0 ? (
-          <FindingInspector findings={detail.data.findings} />
-        ) : (
-          <p className="panel-empty">No findings in this review.</p>
-        ))}
-    </section>
+        {onGuide && (
+          <button
+            type="button"
+            className="ds-btn"
+            aria-expanded={guide}
+            aria-controls={guide ? 'guide' : undefined}
+            onClick={onGuide}
+          >
+            How it works
+          </button>
+        )}
+      </div>
+    </header>
   )
 }

@@ -1,0 +1,46 @@
+/* Oturum denetimi sirasindaki bos ekran ve kenar menusundeki kullanici satiri. Degiskenler ds.css'teki .shell altindadir. */
+
+.shell.gate {
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: 24px 16px;
+}
+
+.side-user {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 30px;
+  margin: 0;
+  padding: 0 12px;
+  overflow: hidden;
+  color: var(--text);
+  font-size: var(--fs-ui);
+  white-space: nowrap;
+}
+
+.side-user img {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+
+button.side-back {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.side-back:hover {
+  background: var(--surface-hover);
+}
+
+.shell[data-collapsed] .side-user,
+.shell[data-collapsed] button.side-back {
+  justify-content: center;
+  padding-inline: 0;
+}

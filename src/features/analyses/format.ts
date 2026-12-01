@@ -9,3 +9,7 @@ export function shortSha(sha: string): string {
 export function formatLines(start: number, end: number): string {
   return start === end ? `line ${start}` : `lines ${start}–${end}`
 }
+
+export function formatSeconds(value: number): string {
+  return value < 1 ? 'under 1 s' : `${Math.round(value)} s`
+}

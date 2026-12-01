@@ -1,0 +1,477 @@
+/*
+ * Review workspace: solda son incelemeler karti, sagda secili bulgu karti. Kod yuzeyi opaktir.
+ * Sekmeler workbench.css icindedir.
+ */
+
+.inspector {
+  container: inspector / inline-size;
+  min-width: 0;
+  margin-top: 10px;
+  scroll-margin-top: calc(var(--topbar-height) + 8px);
+}
+
+.inspector h2,
+.inspector h3,
+.inspector h4 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 600;
+}
+
+.inspector ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inspector button {
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+
+.inspector-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 18px;
+  margin-bottom: 12px;
+}
+
+.inspector .inspector-head h2 {
+  font-size: var(--fs-heading);
+  letter-spacing: -0.02em;
+}
+
+.inspector-head h2:focus-visible {
+  outline-offset: 5px;
+}
+
+.inspector-head p {
+  color: var(--text-faint);
+  font-size: var(--fs-ui);
+}
+
+.inspector-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  color: var(--beam);
+  font-size: var(--fs-ui);
+  text-decoration: none;
+}
+
+.inspector-open svg {
+  width: 13px;
+  height: 13px;
+}
+
+.inspector-frame {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+/* --- Son incelemeler ------------------------------------------------------------- */
+
+.rw-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 12px 14px;
+}
+
+.inspector .rw-list h3 {
+  padding: 0 8px;
+  font-size: var(--fs-body);
+}
+
+.rw-list ul {
+  display: grid;
+  gap: 6px;
+}
+
+.run-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 10px;
+  width: 100%;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.run-row[aria-current] {
+  background: var(--surface-active);
+}
+
+.run-row::before {
+  content: '';
+  position: absolute;
+  inset: 12px auto 12px 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--blue);
+  scale: 1 0;
+  transition: scale var(--mid) var(--ease);
+}
+
+.run-row[aria-current]::before {
+  scale: 1;
+}
+
+.run-row b {
+  font-size: var(--fs-lead);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.run-row-result {
+  font-size: var(--fs-ui);
+  white-space: nowrap;
+}
+
+.run-row-result[data-result='findings'] {
+  color: var(--high);
+}
+
+.run-row-result[data-result='clean'] {
+  color: var(--ok);
+}
+
+.run-row-result[data-result='running'] {
+  color: var(--blue);
+}
+
+.run-row-result[data-result='failed'] {
+  color: var(--text-faint);
+}
+
+.run-row > span:nth-child(3),
+.run-row small {
+  grid-column: 1 / -1;
+  color: var(--text-soft);
+  font-size: var(--fs-ui);
+}
+
+.run-row .run-row-title {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  color: var(--text);
+  font-size: var(--fs-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.run-row small {
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.run-row small[data-tone='warning'] {
+  color: var(--warm);
+}
+
+.rw-list > footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 2px 8px 0;
+}
+
+.runs-more {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: var(--fs-ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* --- Secili bulgu ------------------------------------------------------------------ */
+
+.rw-detail {
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+}
+
+.rw-detail .stage-tabs {
+  height: 50px;
+}
+
+.rw-warning {
+  margin: 14px 20px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--high);
+  border-radius: var(--radius-control);
+  font-size: var(--fs-ui);
+}
+
+.rw-body {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px 20px;
+}
+
+.switcher {
+  display: grid;
+  gap: 10px;
+}
+
+.switcher p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  color: var(--text-soft);
+  font-size: var(--fs-ui);
+}
+
+.switcher p button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--beam);
+  font-size: var(--fs-ui);
+}
+
+.switcher p svg {
+  width: 11px;
+  height: 11px;
+}
+
+.switcher ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.switcher li {
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.switcher li button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-soft);
+  font-size: var(--fs-ui);
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+
+.switcher li button i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--severity);
+}
+
+.switcher li button em {
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+  font-style: normal;
+}
+
+.switcher li button[aria-pressed='true'] {
+  border-color: color-mix(in oklab, var(--severity) 55%, transparent);
+  background: color-mix(in oklab, var(--severity) 13%, transparent);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.rw-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  animation: pane-in 200ms var(--ease) both;
+}
+
+@keyframes pane-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+.finding-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.finding-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 14px;
+}
+
+.inspector .finding-heading h4 {
+  font-size: var(--fs-heading);
+  letter-spacing: -0.02em;
+}
+
+.finding-heading p {
+  color: var(--severity-text);
+  font-size: var(--fs-ui);
+  font-weight: 500;
+}
+
+.finding-detail .editor figcaption {
+  padding-block: 5px;
+}
+
+.finding-detail .editor-file {
+  font-size: var(--fs-caption);
+}
+
+.finding-detail .editor pre {
+  padding: 10px 0;
+  font-size: var(--fs-ui);
+  line-height: 1.8;
+}
+
+/* sorun satiri ve dil notu ayrinti ekranindadir */
+.finding-detail .editor-problem,
+.finding-detail .editor-status {
+  display: none;
+}
+
+.finding-why {
+  max-width: 80ch;
+  color: var(--text-soft);
+  font-size: var(--fs-body);
+}
+
+.rw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: auto;
+  padding: 12px 14px 14px 20px;
+  border-top: 1px solid var(--hair);
+}
+
+.rw-actions p {
+  min-width: 0;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+  overflow-wrap: anywhere;
+}
+
+.rw-outcome {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 8px;
+  max-width: 62ch;
+  min-height: 160px;
+  padding-block: 8px;
+}
+
+.inspector .rw-outcome h4 {
+  font-size: var(--fs-lead);
+}
+
+.rw-outcome p {
+  color: var(--text-soft);
+  font-size: var(--fs-body);
+}
+
+.rw-outcome .skeleton {
+  width: 100%;
+  height: 160px;
+}
+
+@media (hover: hover) {
+  .run-row:hover:not([aria-current]) {
+    background: var(--surface-hover);
+  }
+
+  .switcher li button:hover {
+    border-color: var(--hair-strong);
+    color: var(--text);
+  }
+
+  .inspector-open:hover {
+    text-decoration: underline;
+  }
+}
+
+/* --- Olculer ------------------------------------------------------------------------ */
+
+@container inspector (max-width: 920px) {
+  .inspector-frame {
+    grid-template-columns: 230px minmax(0, 1fr);
+  }
+}
+
+@container inspector (max-width: 680px) {
+  .inspector-frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rw-list ul {
+    grid-auto-flow: column;
+    grid-auto-columns: 220px;
+    overflow-x: auto;
+  }
+
+  .rw-body {
+    padding-inline: 14px;
+  }
+}
+
+.inspector .editor {
+  container: editor / inline-size;
+}
+
+@container editor (max-width: 600px) {
+  .editor-actions button,
+  .editor-actions a {
+    gap: 0;
+    width: 30px;
+    justify-content: center;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .inspector .editor figcaption {
+    flex-wrap: nowrap;
+  }
+}
+
+@container editor (max-width: 340px) {
+  .inspector .editor figcaption {
+    flex-wrap: wrap;
+  }
+}

@@ -4,9 +4,17 @@ export interface PingResponse {
   timestamp: string
 }
 
-export type AnalysisStatus = 'COMPLETED' | 'FAILED'
+export type AnalysisStatus = 'RUNNING' | 'COMPLETED' | 'FAILED'
 
 export type Severity = 'low' | 'medium' | 'high' | 'critical'
+
+/** GET /auth/me. enabled false ise giris gerekmez. */
+export interface Session {
+  enabled: boolean
+  authenticated: boolean
+  login: string | null
+  avatarUrl: string | null
+}
 
 /** GET /analyses */
 export interface AnalysisSummary {
@@ -17,6 +25,15 @@ export interface AnalysisSummary {
   status: AnalysisStatus
   findingCount: number
   createdAt: string
+  /** PR bilgisi GitHub'dan alinamayan ve eski kayitlarda null. */
+  prTitle: string | null
+  prAuthor: string | null
+  headBranch: string | null
+  severityCounts: Record<Severity, number>
+  categoryCounts: Record<string, number>
+  model: string | null
+  latencyMs: number | null
+  errorCode: string | null
 }
 
 export interface Finding {
@@ -43,6 +60,9 @@ export interface AnalysisDetail {
   repo: string
   prNumber: number
   headSha: string
+  prTitle: string | null
+  prAuthor: string | null
+  headBranch: string | null
   status: AnalysisStatus
   provider: string
   promptVersion: string

@@ -1,32 +1,51 @@
 /* Tasarim kararlari: DESIGN.md. Bilesenlerde ham renk degil bu degiskenler kullanilir. */
+
 :root {
-  --ink: #0b0824;
-  --ink-deep: #060416;
-  --panel: #141040;
-  --panel-raised: #1c1752;
-  --line: #2f2970;
-  --line-strong: #4a42a0;
+  /* marka */
+  --ground: #02070a;
+  --blue: #0297de;
+  --orange: #fc734d;
+  --ice: #75d8ff;
+  --peach: #ffceb4;
 
-  --text: #f1f0ff;
-  --text-soft: #b4b0e0;
+  /* yuzeyler: zemin, calisma yuzeyi, yukseltilmis panel */
+  --ink: var(--ground);
+  --ink-deep: #010407;
+  --panel: #06111b;
+  --panel-raised: #0b1b29;
+  --line: rgb(190 225 255 / 0.1);
+  --line-strong: rgb(190 225 255 / 0.22);
 
-  --beam: #4de8ff;
-  --prism: #9a7dff;
-  --on-beam: #06121f;
+  --text: #f5f3ef;
+  --text-soft: #a9bbc8;
+  --text-faint: #7d93a3;
 
-  --critical: #ff7d95;
-  --high: #ff9148;
-  --medium: #ffd447;
-  --low: #8fb8e8;
-  --ok: #52f2b0;
+  --beam: var(--ice);
+  --prism: var(--blue);
+  --on-beam: var(--ground);
 
-  --panel-lit: #17124a;
-  --code-dim: #938dcc;
-  --code-gutter: #8a84c4;
+  /* anlam renkleri; severity her zaman adiyla birlikte yazilir */
+  --critical: #f5366f;
+  --high: #ff8a4c;
+  --medium: #f5d155;
+  --low: #9fb8cc;
+  --ok: #5fe0a8;
 
-  --font-display: 'Unbounded', 'IBM Plex Sans', system-ui, sans-serif;
-  --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --panel-lit: #0b1f30;
+  --code-dim: #7f9bb0;
+  --code-gutter: #6c8698;
+
+  --font-body: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-body);
+  --font-serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
   --font-code: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  /* hareket */
+  --fast: 120ms;
+  --mid: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  --page-gutter: 28px;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -37,9 +56,9 @@
   --space-7: 48px;
   --space-8: 72px;
 
-  --radius-small: 8px;
-  --radius: 14px;
-  --radius-large: 24px;
+  --radius-small: 6px;
+  --radius: 10px;
+  --radius-large: 16px;
 
   color-scheme: dark;
   color: var(--text);
@@ -65,8 +84,8 @@ body {
   min-height: 100vh;
   /* Mercekten sizan isik: yalnizca sayfanin ustunde. */
   background:
-    radial-gradient(900px 480px at 78% -8%, rgb(77 232 255 / 0.16), transparent 70%),
-    radial-gradient(760px 520px at 8% -12%, rgb(154 125 255 / 0.24), transparent 70%), var(--ink);
+    radial-gradient(900px 440px at 82% -12%, rgb(252 115 77 / 0.07), transparent 70%),
+    radial-gradient(820px 520px at 12% -16%, rgb(2 151 222 / 0.13), transparent 70%), var(--ink);
   background-repeat: no-repeat;
 }
 
@@ -142,7 +161,7 @@ a {
   top: 0;
   z-index: 20;
   border-bottom: 1px solid var(--line);
-  background: rgb(11 8 36 / 0.78);
+  background: rgb(2 7 10 / 0.76);
   backdrop-filter: blur(14px);
 }
 
@@ -200,12 +219,6 @@ a {
   }
 }
 
-.app-header nav a.active {
-  color: var(--text);
-  background: var(--panel-raised);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-
 .app-main {
   max-width: 1180px;
   margin: 0 auto;
@@ -235,12 +248,6 @@ a {
   height: 18px;
 }
 
-.button-primary {
-  background: linear-gradient(100deg, var(--beam), #8fc4ff 55%, var(--prism));
-  color: var(--on-beam);
-  box-shadow: 0 8px 32px -10px rgb(77 232 255 / 0.7);
-}
-
 .button:active {
   scale: 0.96;
 }
@@ -251,10 +258,6 @@ a {
 }
 
 @media (hover: hover) {
-  .button-primary:hover {
-    box-shadow: 0 12px 44px -8px rgb(77 232 255 / 0.85);
-  }
-
   .button-quiet:hover {
     border-color: var(--beam);
   }
@@ -289,27 +292,6 @@ a {
   }
 }
 
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  margin-bottom: var(--space-3);
-  color: var(--text-soft);
-  text-decoration: none;
-}
-
-@media (hover: hover) {
-  .back-link:hover {
-    color: var(--beam);
-  }
-}
-
-.back-link svg {
-  width: 18px;
-  height: 18px;
-}
-
 .message {
   padding: var(--space-5);
   border: 1px solid var(--line);
@@ -323,34 +305,6 @@ a {
 
 .message-error {
   border-color: var(--critical);
-}
-
-.message-warning {
-  border-color: var(--medium);
-}
-
-.service-state {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--text-soft);
-}
-
-.service-state::before {
-  content: '';
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--text-soft);
-}
-
-.service-state[data-state='ok']::before {
-  background: var(--ok);
-  box-shadow: 0 0 12px var(--ok);
-}
-
-.service-state[data-state='error']::before {
-  background: var(--critical);
 }
 
 .skeleton {
@@ -382,6 +336,10 @@ a {
 
   .app-header nav a {
     padding: 0 var(--space-3);
+  }
+
+  :root {
+    --page-gutter: 16px;
   }
 
   .app-main {

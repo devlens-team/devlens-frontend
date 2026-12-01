@@ -1,0 +1,610 @@
+/*
+ * Review Details: baslik, adim sekmeleri ve aciklamasi, ardindan uc kart (bulgular, secili
+ * bulgu, analiz bilgileri).
+ */
+
+.shell[data-view='detail'] .workspace-main {
+  max-width: 1480px;
+}
+
+.detail {
+  container: detail / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.detail h1,
+.detail h2,
+.detail h3 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 600;
+}
+
+.detail ul,
+.detail ol,
+.detail dl,
+.detail dd {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  min-width: 0;
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+/* --- Baslik -------------------------------------------------------------------- */
+
+.detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.detail .detail-head h1 {
+  font-size: 1.875rem;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.detail-source {
+  margin-top: 2px;
+  color: var(--text-soft);
+  font-size: var(--fs-body);
+  overflow-wrap: anywhere;
+}
+
+.detail-source code {
+  color: var(--beam);
+  font-size: var(--fs-ui);
+}
+
+.detail-byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin-top: 2px;
+  color: var(--text-soft);
+  font-size: var(--fs-ui);
+  overflow-wrap: anywhere;
+}
+
+.detail-byline b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.detail-byline code {
+  color: var(--text);
+  font-size: var(--fs-caption);
+}
+
+.detail-aside .rerun {
+  padding-top: 14px;
+  border-top: 1px solid var(--hair);
+}
+
+.detail-outcome .rerun {
+  margin-bottom: 6px;
+}
+
+.detail-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  margin-top: 8px;
+  color: var(--text-soft);
+  font-size: var(--fs-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-facts .run-state {
+  color: var(--text);
+}
+
+.detail-notice {
+  padding: 10px 16px;
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-size: var(--fs-ui);
+}
+
+.detail-notice[data-tone='warning'] {
+  border-color: var(--high);
+}
+
+/* --- Sekmeler ------------------------------------------------------------------- */
+
+.detail-steps .stage-tabs {
+  justify-content: flex-start;
+  padding: 0;
+}
+
+.detail-steps [role='tab'] {
+  padding-inline: 18px;
+  font-size: var(--fs-body);
+}
+
+.detail-steps [role='tab']:first-child {
+  padding-left: 4px;
+}
+
+.detail-steps [role='tab']:first-child::before {
+  left: 4px;
+}
+
+.detail-steps > p {
+  margin-top: 10px;
+  color: var(--text-faint);
+  font-size: var(--fs-ui);
+}
+
+/* --- Uc kart -------------------------------------------------------------------- */
+
+.detail-body {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr) 270px;
+  align-items: start;
+  gap: 16px;
+}
+
+.detail-body[data-empty] {
+  grid-template-columns: minmax(0, 1fr) 270px;
+}
+
+.detail-list {
+  padding: 16px 10px 12px;
+}
+
+.detail .detail-list h2,
+.detail .detail-aside h2 {
+  padding: 0 8px;
+  font-size: var(--fs-lead);
+}
+
+.detail-filters {
+  display: grid;
+  gap: 6px;
+  padding: 12px 8px 4px;
+}
+
+.detail-filters select {
+  width: 100%;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: 400 var(--fs-ui) var(--font-body);
+  cursor: pointer;
+}
+
+.detail-filters option {
+  background: var(--surface-float);
+}
+
+.detail .detail-list ul {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.detail-list .finding-row {
+  padding-block: 12px;
+  border-radius: 12px;
+}
+
+.detail-list .finding-row::before {
+  inset: 12px auto 12px 0;
+  width: 3px;
+  border-radius: 2px;
+}
+
+.detail-keys {
+  padding: 14px 8px 0;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.detail-keys .kbd {
+  border-color: var(--hair-strong);
+  font-size: 0.6875rem;
+}
+
+/* --- Secili bulgu ---------------------------------------------------------------- */
+
+.detail-panel {
+  container: panel / inline-size;
+  padding: 22px 26px 24px;
+}
+
+.detail-finding,
+.detail-repair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 22px;
+  animation: detail-in 220ms var(--ease) both;
+}
+
+@keyframes detail-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+.detail-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px 16px;
+}
+
+.detail-heading > div:first-child p {
+  color: var(--severity-text);
+  font-size: var(--fs-ui);
+  font-weight: 500;
+}
+
+.detail .detail-heading h2 {
+  margin-top: 2px;
+  font-size: 1.625rem;
+  line-height: 1.25;
+  letter-spacing: -0.026em;
+}
+
+.detail-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-step span {
+  margin-right: 4px;
+}
+
+.detail-lede {
+  grid-column: 1 / -1;
+  max-width: 76ch;
+  color: var(--text-soft);
+  font-size: var(--fs-body);
+}
+
+.detail .detail-where h3,
+.detail .detail-explain h3 {
+  margin-bottom: 8px;
+  font-size: var(--fs-lead);
+}
+
+.detail-panel .editor {
+  container: editor / inline-size;
+}
+
+.detail-panel .editor figcaption {
+  padding-block: 6px;
+}
+
+.detail-panel .editor pre {
+  padding: 14px 0 12px;
+  font-size: var(--fs-ui);
+  line-height: 1.95;
+}
+
+.detail-panel .editor-problem {
+  margin-top: 8px;
+  background: color-mix(in oklab, var(--severity) 9%, transparent);
+  font-size: var(--fs-caption);
+}
+
+.detail-panel .editor-status {
+  font-size: var(--fs-caption);
+}
+
+.detail-explain p {
+  max-width: 72ch;
+  color: #d3dee6;
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.detail-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hair);
+}
+
+.detail-next p {
+  flex: 1;
+  min-width: 220px;
+  color: var(--text-faint);
+  font-size: var(--fs-ui);
+}
+
+.detail-outcome {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  max-width: 62ch;
+  padding-block: 12px;
+}
+
+.detail .detail-outcome h2 {
+  font-size: var(--fs-heading);
+}
+
+.detail-outcome p {
+  color: var(--text-soft);
+  font-size: var(--fs-body);
+}
+
+.detail-outcome summary {
+  color: var(--text-soft);
+  font-size: var(--fs-ui);
+  cursor: pointer;
+}
+
+.detail-outcome details code {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+/* --- Analiz bilgileri ------------------------------------------------------------- */
+
+.detail-aside {
+  padding: 16px 10px 8px;
+}
+
+.detail-confidence {
+  margin: 0 8px;
+  padding: 12px 0 14px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.detail .detail-confidence h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-faint);
+  font-size: var(--fs-ui);
+  font-weight: 400;
+}
+
+.detail-confidence p {
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-confidence small {
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.detail .detail-aside > dl {
+  margin: 0 8px;
+}
+
+.detail-aside dl > div {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.detail-aside dt {
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.detail-aside dd {
+  font-size: var(--fs-body);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.detail .detail-skipped {
+  margin: 0 8px;
+}
+
+.detail-skipped li {
+  display: grid;
+  gap: 1px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: var(--fs-caption);
+}
+
+.detail-skipped span {
+  color: var(--text-faint);
+}
+
+.detail-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--hair);
+  margin-bottom: 4px;
+}
+
+.detail-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  color: var(--beam);
+  font-size: var(--fs-ui);
+  text-decoration: none;
+}
+
+.detail-links svg {
+  width: 12px;
+  height: 12px;
+}
+
+.detail-aside summary {
+  padding: 8px;
+  border-radius: var(--radius-small);
+  color: var(--text-soft);
+  font-size: var(--fs-ui);
+  cursor: pointer;
+}
+
+.detail-more dl {
+  margin: 0 8px;
+}
+
+.detail-runs a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 10px;
+  padding: 8px;
+  border-radius: var(--radius-small);
+  color: var(--text);
+  font-size: var(--fs-caption);
+  text-decoration: none;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.detail-runs a[aria-current] {
+  background: var(--surface-active);
+}
+
+.detail-runs code {
+  color: var(--beam);
+  font-size: var(--fs-caption);
+}
+
+.detail-runs span {
+  color: var(--text-soft);
+}
+
+.detail-runs span[data-status='FAILED'] {
+  color: var(--warm);
+}
+
+.detail-runs time {
+  grid-column: 1 / -1;
+  color: var(--text-faint);
+}
+
+.detail-runs .planned-action {
+  margin: 4px 0 0 -4px;
+}
+
+/* --- Yukleme ve hata ---------------------------------------------------------------- */
+
+.detail-loading .skeleton:first-of-type {
+  height: 110px;
+}
+
+.detail-loading .skeleton:last-of-type {
+  height: 460px;
+}
+
+.detail-message {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  max-width: 560px;
+  padding: 22px 24px;
+}
+
+.detail-message h1 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-lead);
+  font-weight: 600;
+}
+
+.detail-message p {
+  color: var(--text-soft);
+  font-size: var(--fs-body);
+}
+
+@media (hover: hover) {
+  .detail-runs a:hover:not([aria-current]),
+  .detail-aside summary:hover {
+    background: var(--surface-hover);
+  }
+
+  .detail-links a:hover {
+    text-decoration: underline;
+  }
+}
+
+/* --- Olculer ------------------------------------------------------------------------- */
+
+@container detail (max-width: 1080px) {
+  .detail-body {
+    grid-template-columns: 230px minmax(0, 1fr);
+  }
+
+  .detail-body[data-empty] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* analiz bilgileri alta iner */
+  .detail-aside {
+    grid-column: 1 / -1;
+  }
+}
+
+@container detail (max-width: 640px) {
+  .detail-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detail .detail-list ul {
+    grid-auto-flow: column;
+    grid-auto-columns: 220px;
+    overflow-x: auto;
+  }
+
+  .detail-keys {
+    display: none;
+  }
+
+  .detail-panel {
+    padding: 18px 16px;
+  }
+}
+
+@container panel (max-width: 600px) {
+  .editor-actions button,
+  .editor-actions a {
+    gap: 0;
+    width: 30px;
+    justify-content: center;
+    padding: 0;
+    font-size: 0;
+  }
+}
+
+@container panel (max-width: 440px) {
+  .detail-heading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

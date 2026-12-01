@@ -1,0 +1,363 @@
+/*
+ * Uygulamanin ortak malzemeleri ve veri isaretleri.
+ * Malzeme kurallari :where ile yazilir; yerlesim ve boyut sayfa stillerine aittir.
+ * Uc malzeme vardir: cam (isigin onunde), guverte (isigi suzen yari saydam yuzey) ve
+ * opak calisma yuzeyi (kod ve yogun veri).
+ */
+
+/* --- Malzemeler ------------------------------------------------------------- */
+
+:where(.glass, .deck) {
+  position: relative;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 30px 60px -36px rgb(0 0 0 / 0.9);
+}
+
+:where(.glass) {
+  background: linear-gradient(150deg, rgb(245 243 239 / 0.085), rgb(7 21 41 / 0.34) 58%);
+  backdrop-filter: blur(18px) saturate(1.25) brightness(0.8);
+}
+
+:where(.deck) {
+  border-radius: var(--radius-large);
+  background:
+    linear-gradient(180deg, rgb(125 200 240 / 0.075), transparent 90px),
+    linear-gradient(165deg, rgb(8 27 44 / 0.62), rgb(3 10 17 / 0.84) 62%);
+  backdrop-filter: blur(34px) saturate(1.35);
+}
+
+/* isik alan ince kenar: sol ust soguk, sag alt sicak */
+.glass::before,
+.deck::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    150deg,
+    rgb(190 234 255 / var(--edge, 0.4)),
+    rgb(245 243 239 / 0.07) 30%,
+    rgb(245 243 239 / 0.03) 68%,
+    rgb(255 161 126 / var(--edge, 0.34))
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+:where(.deck) {
+  --edge: 0.3;
+}
+
+:where(.surface) {
+  border-radius: var(--radius-large);
+  background: var(--panel);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 30px 60px -40px rgb(0 0 0 / 0.9);
+}
+
+/* --- Sayfa basligi ----------------------------------------------------------- */
+
+.view-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 3rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+
+/* --- Durum ve onem derecesi --------------------------------------------------- */
+
+.run-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.run-state::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ice);
+  box-shadow: 0 0 9px rgb(117 216 255 / 0.8);
+}
+
+.run-state[data-status='FAILED']::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
+  background: var(--critical);
+  box-shadow: none;
+  clip-path: polygon(
+    18% 0,
+    50% 32%,
+    82% 0,
+    100% 18%,
+    68% 50%,
+    100% 82%,
+    82% 100%,
+    50% 68%,
+    18% 100%,
+    0 82%,
+    32% 50%,
+    0 18%
+  );
+}
+
+.severity-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  flex: none;
+}
+
+.severity-bars i {
+  width: 3px;
+  border-radius: 1px;
+  background: rgb(245 243 239 / 0.2);
+}
+
+.severity-bars i:nth-child(1) {
+  height: 5px;
+}
+
+.severity-bars i:nth-child(2) {
+  height: 7px;
+}
+
+.severity-bars i:nth-child(3) {
+  height: 9px;
+}
+
+.severity-bars i:nth-child(4) {
+  height: 12px;
+}
+
+[data-severity='low'] .severity-bars i:nth-child(-n + 1),
+[data-severity='low'].severity-bars i:nth-child(-n + 1),
+[data-severity='medium'] .severity-bars i:nth-child(-n + 2),
+[data-severity='medium'].severity-bars i:nth-child(-n + 2),
+[data-severity='high'] .severity-bars i:nth-child(-n + 3),
+[data-severity='high'].severity-bars i:nth-child(-n + 3),
+[data-severity='critical'] .severity-bars i,
+[data-severity='critical'].severity-bars i {
+  background: var(--severity);
+}
+
+.split-bar {
+  display: flex;
+  gap: 3px;
+  height: 5px;
+}
+
+.split-bar i {
+  border-radius: 3px;
+  background: var(--severity);
+  transform-origin: left;
+  animation: grow 600ms var(--ease) backwards;
+}
+
+@keyframes grow {
+  from {
+    scale: 0 1;
+  }
+}
+
+.split ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-soft);
+  font-size: 0.78rem;
+}
+
+.split li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.split b {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Analiz izi: bir PR'in analizleri -------------------------------------- */
+
+.trace {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trace-more {
+  color: var(--text-faint);
+  font-size: 0.72rem;
+}
+
+.trace-line {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 6px;
+}
+
+.trace-line::before {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(117 216 255 / 0.65) 30%,
+    rgb(255 161 126 / 0.55)
+  );
+}
+
+.trace-node {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--ice);
+  border-radius: 50%;
+  background: #06324f;
+  box-shadow: 0 0 8px -1px rgb(117 216 255 / 0.7);
+  transition:
+    scale var(--mid) var(--ease),
+    opacity var(--mid) ease-out;
+}
+
+.trace-node[data-clean] {
+  border-color: var(--ok);
+  background: #08301f;
+}
+
+.trace-node[data-status='FAILED'] {
+  border-color: var(--critical);
+  border-radius: 2px;
+  background: #3a0718;
+  box-shadow: none;
+}
+
+.trace-node[data-status='RUNNING'] {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+}
+
+.trace-node[data-current] {
+  scale: 1.35;
+  outline: 1px solid var(--peach);
+  outline-offset: 2px;
+}
+
+.trace-node[data-dim] {
+  opacity: 0.3;
+}
+
+a.trace-node::after {
+  content: '';
+  position: absolute;
+  inset: -8px -5px;
+}
+
+@media (hover: hover) {
+  a.trace-node:hover {
+    scale: 1.45;
+  }
+}
+
+/* --- Dugmeler ve girdiler ---------------------------------------------------- */
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: rgb(245 243 239 / 0.04);
+  color: var(--text);
+  font: 500 0.84rem var(--font-body);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--fast) ease-out,
+    border-color var(--fast) ease-out,
+    box-shadow var(--mid) ease-out,
+    scale var(--fast) ease-out;
+}
+
+.action svg {
+  width: 14px;
+  height: 14px;
+}
+
+.action:active:not(:disabled) {
+  scale: 0.96;
+}
+
+.action:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.action[data-primary] {
+  border-color: transparent;
+  background: var(--text);
+  color: var(--ground);
+  font-weight: 600;
+}
+
+.action[data-quiet] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-soft);
+}
+
+.action[data-icon] {
+  width: 36px;
+  padding: 0;
+}
+
+@media (hover: hover) {
+  .action:not(:disabled):hover {
+    border-color: rgb(190 225 255 / 0.45);
+    background: rgb(245 243 239 / 0.09);
+    color: var(--text);
+  }
+
+  .action[data-primary]:not(:disabled):hover {
+    border-color: transparent;
+    background: var(--text);
+    color: var(--ground);
+    box-shadow:
+      -10px 4px 28px -12px rgb(117 216 255 / 0.85),
+      10px 4px 28px -12px rgb(252 115 77 / 0.9);
+  }
+}
+
+.kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  color: var(--text-soft);
+  font: 0.7rem var(--font-code);
+}
