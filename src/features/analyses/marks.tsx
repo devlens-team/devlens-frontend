@@ -28,7 +28,11 @@ export function SeverityMark({ severity }: { severity: Severity }) {
 
 /** Onem derecesi dagilimi: orantili cizgi ve altinda adli sayilar. */
 export function SeveritySplit({ findings }: { findings: Finding[] }) {
-  const counts = countBySeverity(findings)
+  return <SeverityCountSplit counts={countBySeverity(findings)} />
+}
+
+/** SeveritySplit'in hazir sayilarla calisan hali. */
+export function SeverityCountSplit({ counts }: { counts: Record<Severity, number> }) {
   const present = SEVERITIES.filter((severity) => counts[severity] > 0)
   if (present.length === 0) return null
 
