@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router-dom'
+import SessionGate from '@/features/auth/SessionGate'
 import AppLayout from '@/layouts/AppLayout'
 import PublicLayout from '@/layouts/PublicLayout'
 import AnalysisDetailPage from '@/pages/AnalysisDetailPage'
@@ -13,7 +14,11 @@ import RepositoriesPage from '@/pages/RepositoriesPage'
 export const router = createBrowserRouter([
   {
     path: '/app',
-    element: <AppLayout />,
+    element: (
+      <SessionGate>
+        <AppLayout />
+      </SessionGate>
+    ),
     children: [
       { index: true, element: <OverviewPage /> },
       { path: 'analyses', element: <AnalysisListPage /> },

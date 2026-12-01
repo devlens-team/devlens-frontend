@@ -1,0 +1,88 @@
+/* Giris ekrani ve kenar menusundeki kullanici satiri. Degiskenler ds.css'teki .shell altindadir. */
+
+.shell.gate {
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: 24px 16px;
+}
+
+.gate-card {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: min(100%, 380px);
+  padding: 32px 28px;
+  text-align: center;
+}
+
+.gate-card > svg {
+  width: 34px;
+  height: 34px;
+}
+
+.gate-card h1 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-heading);
+  font-weight: 600;
+}
+
+.gate-card p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: var(--fs-body);
+}
+
+.gate-card .gate-problem {
+  color: var(--warm);
+}
+
+.gate-card .ds-btn {
+  width: 100%;
+  height: 40px;
+  margin-top: 6px;
+}
+
+.gate-back {
+  color: var(--text-faint);
+  font-size: var(--fs-ui);
+}
+
+.side-user {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 30px;
+  margin: 0;
+  padding: 0 12px;
+  overflow: hidden;
+  color: var(--text);
+  font-size: var(--fs-ui);
+  white-space: nowrap;
+}
+
+.side-user img {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+
+button.side-back {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.side-back:hover {
+  background: var(--surface-hover);
+}
+
+.shell[data-collapsed] .side-user,
+.shell[data-collapsed] button.side-back {
+  justify-content: center;
+  padding-inline: 0;
+}

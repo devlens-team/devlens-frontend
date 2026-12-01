@@ -32,6 +32,12 @@ Listede kayit gormek icin backend ve AI servisi calisirken bir analiz baslatin
 (`devlens-backend` README, "Analiz akisi"). Anahtar olmadan denemek icin AI servisinin sahte modu
 yeterlidir. Veri kendiliginden yenilenmez; uygulamada **Refresh** kullanilir.
 
+## Giris
+
+Backend'de GitHub girisi ayarliysa `/app` altindaki ekranlar once **Sign in with GitHub** gosterir
+ve yalnizca izinli kullanicilar icin acilir (`devlens-backend` README, "GitHub ile giris"). Ayar yoksa
+uygulama giris istemeden acilir. Karsilama sayfasi her zaman herkese aciktir.
+
 ## Sayfalar
 
 | Adres | Icerik | Durum |
@@ -58,6 +64,9 @@ ekraninda `/` arama kutusu.
 | Uc nokta | Kullanim |
 |---|---|
 | `GET /api/v1/ping` | API erisilebilirligi |
+| `GET /api/v1/auth/me` | Giris gerekli mi, kim giris yapmis |
+| `GET /api/v1/auth/login/github` | Giris (tarayici yonlendirilir) |
+| `POST /api/v1/auth/logout` | Cikis |
 | `GET /api/v1/analyses` | Son 50 analiz; liste, olculer ve depolar bundan turetilir |
 | `GET /api/v1/analyses/{id}` | Bulgular, model, sure, token, atlanan dosyalar |
 
@@ -97,6 +106,7 @@ src/
 ├── components/   # Ortak bilesenler (ikonlar)
 ├── features/     # Ozellik bazli moduller
 │   ├── analyses/          # Analiz verisi, bicimlendirme, severity, hata metinleri
+│   ├── auth/              # Giris ekrani ve oturum durumu
 │   ├── code/              # Kod kaniti gorunumu
 │   ├── inspect/           # Inceleme sayfasi
 │   ├── landing/           # Karsilama sayfasi

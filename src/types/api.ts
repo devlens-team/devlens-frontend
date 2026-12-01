@@ -8,6 +8,14 @@ export type AnalysisStatus = 'RUNNING' | 'COMPLETED' | 'FAILED'
 
 export type Severity = 'low' | 'medium' | 'high' | 'critical'
 
+/** GET /auth/me. enabled false ise giris gerekmez. */
+export interface Session {
+  enabled: boolean
+  authenticated: boolean
+  login: string | null
+  avatarUrl: string | null
+}
+
 /** GET /analyses */
 export interface AnalysisSummary {
   id: string

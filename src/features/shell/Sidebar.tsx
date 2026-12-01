@@ -1,6 +1,14 @@
 import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { CrossIcon, ExternalIcon, LogoMark, RepoIcon, SidebarIcon } from '@/components/icons'
+import {
+  CrossIcon,
+  ExternalIcon,
+  LogoMark,
+  RepoIcon,
+  SidebarIcon,
+  SignOutIcon,
+} from '@/components/icons'
+import { useSession } from '@/features/auth/session'
 import { API_TEXT, isActive, NAV_GROUPS } from '@/features/shell/navigation'
 import { repoName, type ApiState } from '@/features/workspace/workspace'
 
@@ -31,6 +39,8 @@ export default function Sidebar({
     hour: '2-digit',
     minute: '2-digit',
   })
+
+  const { user, signOut } = useSession()
 
   const nav = useRef<HTMLElement>(null)
   const marker = useRef<HTMLSpanElement>(null)
@@ -155,6 +165,18 @@ export default function Sidebar({
           <ExternalIcon />
           <span className="side-text">Back to website</span>
         </Link>
+        {user && (
+          <>
+            <p className="side-user" title={`Signed in as ${user.login}`}>
+              {user.avatarUrl && <img src={user.avatarUrl} alt="" referrerPolicy="no-referrer" />}
+              <span className="side-text">{user.login}</span>
+            </p>
+            <button type="button" className="side-back" title="Sign out" onClick={signOut}>
+              <SignOutIcon />
+              <span className="side-text">Sign out</span>
+            </button>
+          </>
+        )}
       </div>
     </div>
   )
