@@ -4,7 +4,7 @@ import AppLayout from '@/layouts/AppLayout'
 import PublicLayout from '@/layouts/PublicLayout'
 import AnalysisDetailPage from '@/pages/AnalysisDetailPage'
 import AnalysisListPage from '@/pages/AnalysisListPage'
-import HomePage from '@/pages/HomePage'
+import LazyHomePage from '@/pages/LazyHomePage'
 import LegacyAnalysisRedirect from '@/pages/LegacyAnalysisRedirect'
 import NotFoundPage from '@/pages/NotFoundPage'
 import OverviewPage from '@/pages/OverviewPage'
@@ -34,7 +34,7 @@ export const router = createBrowserRouter([
     path: '/',
     element: <PublicLayout />,
     children: [
-      { index: true, element: <HomePage /> },
+      { index: true, element: <LazyHomePage /> },
       { path: 'analyses', element: <LegacyAnalysisRedirect /> },
       { path: 'analyses/:id', element: <LegacyAnalysisRedirect /> },
       { path: '*', element: <NotFoundPage /> },
