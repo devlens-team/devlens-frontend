@@ -3,12 +3,13 @@
 import { Link } from 'react-router-dom'
 import { countBySeverity, runLabel } from '@/features/analyses/metrics'
 import { SEVERITIES, SEVERITY_LABEL } from '@/features/analyses/severity'
+import { statusText } from '@/features/analyses/status'
 import type { AnalysisStatus, AnalysisSummary, Finding, Severity } from '@/types/api'
 
 export function RunState({ status }: { status: AnalysisStatus }) {
   return (
     <span className="run-state" data-status={status}>
-      {status === 'COMPLETED' ? 'Completed' : 'Failed'}
+      {statusText(status)}
     </span>
   )
 }

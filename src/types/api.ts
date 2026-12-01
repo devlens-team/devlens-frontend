@@ -4,7 +4,7 @@ export interface PingResponse {
   timestamp: string
 }
 
-export type AnalysisStatus = 'COMPLETED' | 'FAILED'
+export type AnalysisStatus = 'RUNNING' | 'COMPLETED' | 'FAILED'
 
 export type Severity = 'low' | 'medium' | 'high' | 'critical'
 

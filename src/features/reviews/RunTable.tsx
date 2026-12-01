@@ -196,7 +196,8 @@ function Row({
   const open = previewId === run.id
   const detail = detailOf(run.id)
   const counts = detail ? countBySeverity(detail.findings) : null
-  const failed = run.status === 'FAILED'
+  // Suren ve basarisiz analizin gosterilecek bulgusu yoktur.
+  const noResult = run.status !== 'COMPLETED'
 
   return (
     <tr data-status={run.status} data-selected={open || undefined}>
@@ -219,10 +220,10 @@ function Row({
       </td>
       <td className="rv-state">
         <RunState status={run.status} />
-        {failed && detail?.errorCode && <code>{detail.errorCode}</code>}
+        {run.status === 'FAILED' && detail?.errorCode && <code>{detail.errorCode}</code>}
       </td>
       <td className="rv-count">
-        {failed ? (
+        {noResult ? (
           <span className="rv-none">
             –<span className="visually-hidden">no result</span>
           </span>
@@ -238,7 +239,7 @@ function Row({
         )}
       </td>
       <td className="rv-severity">
-        {failed || run.findingCount === 0 ? (
+        {noResult || run.findingCount === 0 ? (
           <span className="rv-none">–</span>
         ) : !counts ? (
           <span className="rv-none" title="Open the preview to read severity">

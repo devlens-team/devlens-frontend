@@ -81,6 +81,7 @@ export interface RepoStats {
   repo: string
   reviews: number
   failed: number
+  running: number
   findings: number
   lastReviewAt: string
   latestStatus: AnalysisSummary['status']
@@ -94,12 +95,14 @@ export function groupByRepo(analyses: AnalysisSummary[]): RepoStats[] {
       repo: analysis.repo,
       reviews: 0,
       failed: 0,
+      running: 0,
       findings: 0,
       lastReviewAt: analysis.createdAt,
       latestStatus: analysis.status,
     }
     stats.reviews += 1
     if (analysis.status === 'FAILED') stats.failed += 1
+    if (analysis.status === 'RUNNING') stats.running += 1
     stats.findings += analysis.findingCount
     if (analysis.createdAt > stats.lastReviewAt) {
       stats.lastReviewAt = analysis.createdAt

@@ -38,23 +38,29 @@ export default function ActivityPanel({
     return latency === null || latency === undefined ? null : latency / 1000
   }
   const amountOf = (run: AnalysisSummary) =>
-    run.status === 'FAILED' ? null : measure === 'findings' ? run.findingCount : secondsOf(run.id)
+    run.status !== 'COMPLETED'
+      ? null
+      : measure === 'findings'
+        ? run.findingCount
+        : secondsOf(run.id)
   const { top, lines } = scaleOf(Math.max(1, ...runs.map((run) => amountOf(run) ?? 0)))
   const median = measure === 'duration' ? (overview.timing?.median ?? null) : null
   const day = (iso: string) =>
     new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 
-  /** Sutunda ne var: tamamlanan, temiz, basarisiz ya da suresi okunmamis. */
+  /** Sutunda ne var: tamamlanan, temiz, suren, basarisiz ya da suresi okunmamis. */
   const markOf = (run: AnalysisSummary) =>
-    run.status === 'FAILED'
-      ? 'failed'
-      : measure === 'duration'
-        ? secondsOf(run.id) === null
-          ? 'unread'
-          : 'value'
-        : run.findingCount === 0
-          ? 'clean'
-          : 'value'
+    run.status === 'RUNNING'
+      ? 'running'
+      : run.status === 'FAILED'
+        ? 'failed'
+        : measure === 'duration'
+          ? secondsOf(run.id) === null
+            ? 'unread'
+            : 'value'
+          : run.findingCount === 0
+            ? 'clean'
+            : 'value'
   const present = new Set(runs.map(markOf))
   const dense = runs.length > 12
 
@@ -138,11 +144,13 @@ export default function ActivityPanel({
                       <code>{shortSha(run.headSha)}</code>
                     </p>
                     <strong>
-                      {run.status === 'FAILED'
-                        ? 'Failed'
-                        : run.findingCount === 0
-                          ? 'Clean'
-                          : plural(run.findingCount, 'finding')}
+                      {run.status === 'RUNNING'
+                        ? 'Running'
+                        : run.status === 'FAILED'
+                          ? 'Failed'
+                          : run.findingCount === 0
+                            ? 'Clean'
+                            : plural(run.findingCount, 'finding')}
                       {seconds !== null && <span>{formatSeconds(seconds)}</span>}
                     </strong>
                     <time dateTime={run.createdAt}>{formatDate(run.createdAt)}</time>
@@ -157,6 +165,7 @@ export default function ActivityPanel({
         <li data-key="counted">Latest result</li>
         <li data-key="earlier">Earlier run</li>
         {present.has('clean') && <li data-key="clean">Clean</li>}
+        {present.has('running') && <li data-key="running">Running</li>}
         {present.has('failed') && <li data-key="failed">Failed</li>}
         {present.has('unread') && <li data-key="unread">Not read</li>}
         {median !== null && <li data-key="median">Median</li>}

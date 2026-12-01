@@ -468,6 +468,16 @@
   rotate: 45deg;
 }
 
+.rv .trace-node[data-status='RUNNING']::after {
+  top: 8px;
+  left: 7px;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--blue);
+  border-radius: 50%;
+  background: transparent;
+}
+
 .rv .trace-node[data-dim] {
   opacity: 0.35;
 }

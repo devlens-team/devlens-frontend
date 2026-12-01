@@ -99,11 +99,13 @@ export default function RunAside({ analysis, finding, siblings }: Props) {
                 >
                   <code>{shortSha(run.headSha)}</code>
                   <span data-status={run.status}>
-                    {run.status === 'FAILED'
-                      ? 'Failed'
-                      : run.findingCount === 0
-                        ? 'Clean'
-                        : plural(run.findingCount, 'finding')}
+                    {run.status === 'RUNNING'
+                      ? 'Running'
+                      : run.status === 'FAILED'
+                        ? 'Failed'
+                        : run.findingCount === 0
+                          ? 'Clean'
+                          : plural(run.findingCount, 'finding')}
                   </span>
                   <time dateTime={run.createdAt}>{formatDate(run.createdAt)}</time>
                 </Link>

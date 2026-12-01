@@ -17,11 +17,13 @@ export function bySeverity(findings: Finding[]): Finding[] {
 
 export function runLabel(run: AnalysisSummary): string {
   const result =
-    run.status === 'FAILED'
-      ? 'failed'
-      : run.findingCount === 0
-        ? 'completed, no findings'
-        : `completed, ${run.findingCount} ${run.findingCount === 1 ? 'finding' : 'findings'}`
+    run.status === 'RUNNING'
+      ? 'running'
+      : run.status === 'FAILED'
+        ? 'failed'
+        : run.findingCount === 0
+          ? 'completed, no findings'
+          : `completed, ${run.findingCount} ${run.findingCount === 1 ? 'finding' : 'findings'}`
   return `Commit ${shortSha(run.headSha)}, ${result}, ${formatDate(run.createdAt)}`
 }
 

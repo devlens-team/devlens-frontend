@@ -44,6 +44,8 @@ export interface Totals {
   runs: number
   completed: number
   failed: number
+  /** Sonucu belli olan analizler; surenler sayilmaz. */
+  finished: number
   /** Her PR'in yalnizca son tamamlanan analizindeki bulgular. Guncel guvenlik durumu degildir. */
   latestFindings: number
   /** Butun tamamlanan analizlerin toplami; tekrar analizler ayni sorunu yeniden sayar. */
@@ -55,11 +57,13 @@ export interface Totals {
 export function summarize(pullRequests: PullRequestRuns[]): Totals {
   const runs = pullRequests.flatMap((item) => item.runs)
   const completed = runs.filter((run) => run.status === 'COMPLETED')
+  const failed = runs.filter((run) => run.status === 'FAILED').length
   return {
     pullRequests: pullRequests.length,
     runs: runs.length,
     completed: completed.length,
-    failed: runs.length - completed.length,
+    failed,
+    finished: completed.length + failed,
     latestFindings: pullRequests.reduce(
       (sum, item) => sum + (item.latestCompleted?.findingCount ?? 0),
       0,

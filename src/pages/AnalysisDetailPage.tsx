@@ -1,5 +1,5 @@
 import { isAxiosError } from 'axios'
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getAnalysis } from '@/api/analysisApi'
 import { describeFailure } from '@/features/analyses/failure'
@@ -56,7 +56,22 @@ export default function AnalysisDetailPage() {
       </div>
     )
   }
-  return <Workspace key={analysis.data.id} analysis={analysis.data} />
+  return <Current key={analysis.data.id} loaded={analysis.data} />
+}
+
+/** Suren analiz dugmeyle yeniden okunur; ekran yuklenme durumuna donmez. */
+function Current({ loaded }: { loaded: AnalysisDetail }) {
+  const { refresh } = useWorkspace()
+  const [analysis, setAnalysis] = useState(loaded)
+
+  function check() {
+    // Liste de yenilenir; analiz gecmisi ve diger ekranlar guncel kalir.
+    refresh()
+    // Okunamazsa eldeki kayit ekranda kalir; dugmeye yeniden basilabilir.
+    getAnalysis(analysis.id).then(setAnalysis, () => {})
+  }
+
+  return <Workspace analysis={analysis} onCheck={check} />
 }
 
 function errorText(error: unknown): string {
@@ -67,7 +82,7 @@ function errorText(error: unknown): string {
     : 'Could not load the analysis. Check that the backend is running, then reload the page.'
 }
 
-function Workspace({ analysis }: { analysis: AnalysisDetail }) {
+function Workspace({ analysis, onCheck }: { analysis: AnalysisDetail; onCheck: () => void }) {
   const { analyses } = useWorkspace()
   // Secili bulgu, sekme ve suzgecler adreste durur.
   const params = useInspectorParams()
@@ -150,7 +165,20 @@ function Workspace({ analysis }: { analysis: AnalysisDetail }) {
           role={empty ? undefined : 'tabpanel'}
           aria-labelledby={empty ? undefined : `tab-${params.tab}`}
         >
-          {analysis.status === 'FAILED' ? (
+          {analysis.status === 'RUNNING' ? (
+            <div className="detail-outcome" role="status">
+              <h2>This analysis is still running</h2>
+              <p>The model is reading the change. This can take a few minutes.</p>
+              <button type="button" className="ds-btn" data-primary onClick={onCheck}>
+                Check again
+              </button>
+              {completed && (
+                <Link className="ds-btn" to={`/app/analyses/${completed.id}`}>
+                  Open the latest completed analysis
+                </Link>
+              )}
+            </div>
+          ) : analysis.status === 'FAILED' ? (
             <div className="detail-outcome" role="alert">
               <h2>This analysis did not finish</h2>
               <p>{describeFailure(analysis.errorCode)}</p>

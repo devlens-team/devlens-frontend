@@ -357,6 +357,11 @@
   border: 1.5px solid var(--high);
 }
 
+.activity-key li[data-key='running']::before {
+  border: 1.5px dashed var(--blue);
+  border-radius: 50%;
+}
+
 .activity-key li[data-key='unread']::before {
   border: 1px dashed var(--hair-strong);
 }
@@ -478,6 +483,16 @@
   border: 1.5px solid var(--high);
   border-radius: 5px;
   background: rgb(252 115 77 / 0.12);
+  animation: none;
+}
+
+.plot li button[data-mark='running'] span {
+  width: 14px;
+  height: 14px;
+  margin-bottom: 2px;
+  border: 1.5px dashed var(--blue);
+  border-radius: 50%;
+  background: transparent;
   animation: none;
 }
 

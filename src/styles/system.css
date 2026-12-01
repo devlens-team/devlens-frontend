@@ -253,6 +253,12 @@
   box-shadow: none;
 }
 
+.trace-node[data-status='RUNNING'] {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+}
+
 .trace-node[data-current] {
   scale: 1.35;
   outline: 1px solid var(--peach);

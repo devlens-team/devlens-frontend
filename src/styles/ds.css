@@ -251,6 +251,13 @@
   background: var(--warm);
 }
 
+.shell .run-state[data-status='RUNNING']::before {
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--blue);
+  background: transparent;
+}
+
 .shell .severity-bars {
   gap: 1.5px;
   height: 10px;

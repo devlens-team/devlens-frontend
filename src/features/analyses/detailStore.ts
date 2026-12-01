@@ -1,5 +1,5 @@
 /*
- * Analiz ayrintilarinin tek deposu. Kayitli bir analizin bulgulari degismez; bu yuzden:
+ * Analiz ayrintilarinin tek deposu. Biten bir analizin bulgulari degismez; bu yuzden:
  * - ayni ayrinti ikinci kez istenmez,
  * - yoldaki istek paylasilir; ekran degisince iptal edilip bastan baslatilmaz,
  * - ayni anda en fazla birkac istek gider, once istenen once gider.
@@ -60,6 +60,7 @@ export function loadDetail(id: string): Promise<AnalysisDetail> {
 export function forgetUnsettled(now = Date.now()) {
   for (const [id, detail] of cache) {
     const recent = now - Date.parse(detail.createdAt) < SETTLE_MS
-    if (recent && detail.status === 'COMPLETED' && detail.reviewUrl === null) cache.delete(id)
+    const awaitingComment = recent && detail.status === 'COMPLETED' && detail.reviewUrl === null
+    if (detail.status === 'RUNNING' || awaitingComment) cache.delete(id)
   }
 }

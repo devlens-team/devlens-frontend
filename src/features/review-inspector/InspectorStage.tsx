@@ -61,6 +61,11 @@ export default function InspectorStage({ params, selection, pending, failed }: P
                   <span className="visually-hidden">Loading review</span>
                 </div>
               )
+            ) : detail.status === 'RUNNING' ? (
+              <>
+                <h4>This analysis is still running</h4>
+                <p>Refresh to see the result.</p>
+              </>
             ) : detail.status === 'FAILED' ? (
               <>
                 <h4>This analysis did not finish</h4>

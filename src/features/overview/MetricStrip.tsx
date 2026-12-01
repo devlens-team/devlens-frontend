@@ -9,7 +9,7 @@ import { analysesHref } from '@/features/workspace/workspace'
 /** Dort temel olcu tek kartta; her biri altinda sade bir cumleyle aciklanir. */
 export default function MetricStrip({ overview }: { overview: Overview }) {
   const { totals, severity, timing, details, runs } = overview
-  const rate = totals.runs ? Math.round((totals.completed / totals.runs) * 100) : 0
+  const rate = totals.finished ? Math.round((totals.completed / totals.finished) * 100) : null
   const present = SEVERITIES.filter((level) => severity[level] > 0)
   const repos = [...new Set(runs.map((run) => run.repo))]
   const failedHref = `${repos.length === 1 ? analysesHref(repos[0]) : '/app/analyses?'}&filter=failed`
@@ -54,12 +54,16 @@ export default function MetricStrip({ overview }: { overview: Overview }) {
         about="completion rate"
         hint="The share of runs that finished. It says nothing about whether the code is safe."
         value={
-          <>
-            {rate}
-            <small>%</small>
-          </>
+          rate === null ? (
+            '–'
+          ) : (
+            <>
+              {rate}
+              <small>%</small>
+            </>
+          )
         }
-        note={`${totals.completed} of ${totals.runs} completed`}
+        note={`${totals.completed} of ${totals.finished} completed`}
       />
       <Figure
         label="Median duration"

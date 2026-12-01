@@ -147,6 +147,10 @@
   color: var(--ok);
 }
 
+.run-row-result[data-result='running'] {
+  color: var(--blue);
+}
+
 .run-row-result[data-result='failed'] {
   color: var(--text-faint);
 }

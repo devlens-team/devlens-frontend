@@ -36,6 +36,7 @@ function standing(run: AnalysisSummary, pullRequest: PullRequestRuns | undefined
       ? 'Latest result of this pull request. A newer run failed.'
       : 'Latest result of this pull request.'
   }
+  if (run.status === 'RUNNING') return 'This run is still in progress.'
   if (run.status === 'FAILED') return 'This run produced no result.'
   return 'An earlier result; a newer completed run exists.'
 }
@@ -121,6 +122,10 @@ export default function RunPreview({ run, siblings, detail, failed, onClose }: P
                 <span className="skeleton" />
                 <span className="skeleton" />
               </div>
+            ) : detail.status === 'RUNNING' ? (
+              <p className="rv-preview-note">
+                This analysis is still running. Refresh to see the result.
+              </p>
             ) : detail.status === 'FAILED' ? (
               <div className="rv-preview-failure">
                 <h3>This run did not finish</h3>
