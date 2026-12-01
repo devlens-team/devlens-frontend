@@ -18,12 +18,15 @@ export const API_TEXT: Record<ApiState, string> = {
   unreachable: 'API unreachable',
 }
 
-export type View = 'overview' | 'reviews' | 'detail' | 'repositories' | 'planned' | 'other'
+export type View =
+  'overview' | 'reviews' | 'detail' | 'repositories' | 'patches' | 'planned' | 'other'
 
 export interface NavItem {
   to: string
   label: string
   icon: ComponentType
+  /** Ekran henuz calismaz; grup planliysa butun ogeleri oyledir. */
+  planned?: boolean
 }
 
 export interface NavGroup {
@@ -44,10 +47,9 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: 'Repair',
-    planned: true,
     items: [
       { to: '/app/patches', label: 'Patch history', icon: PatchMark },
-      { to: '/app/validation', label: 'Validation', icon: ValidationMark },
+      { to: '/app/validation', label: 'Validation', icon: ValidationMark, planned: true },
     ],
   },
   {
@@ -59,8 +61,12 @@ export const NAV_GROUPS: NavGroup[] = [
 
 /** Yalnizca artik kullanilmayan WorkspacePanel icin; temizlikte onunla birlikte kaldirilacak. */
 export const NAV = NAV_GROUPS.flatMap((group) =>
-  group.items.map((item) => ({ ...item, planned: group.planned })),
+  group.items.map((item) => ({ ...item, planned: isPlanned(group, item) })),
 )
+
+export function isPlanned(group: NavGroup, item: NavItem): boolean {
+  return Boolean(group.planned || item.planned)
+}
 
 export function isActive(item: NavItem, pathname: string): boolean {
   return item.to === '/app'
@@ -81,7 +87,8 @@ export function viewOf(pathname: string): View {
   if (pathname.startsWith('/app/analyses/')) return 'detail'
   const found = locate(pathname)
   if (!found) return 'other'
-  if (found.group.planned) return 'planned'
+  if (isPlanned(found.group, found.item)) return 'planned'
   if (found.item.to === '/app/analyses') return 'reviews'
+  if (found.item.to === '/app/patches') return 'patches'
   return found.item.to === '/app/repositories' ? 'repositories' : 'overview'
 }

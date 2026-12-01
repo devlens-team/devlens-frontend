@@ -1,7 +1,9 @@
 /*
- * AI sozlesmesindeki Patch yanitinin karsiligi (devlens-ai/contracts/devlens.schema.json).
- * Backend henuz bu veriyi sunmuyor; uc nokta geldiginde alan adlari onun yanitina gore kontrol edilir.
+ * Backend'in duzeltme kaydi (devlens-backend PatchView). Duzenlemeler AI sozlesmesindeki
+ * search/replace bloklaridir; backend her birinin dosyada tam bir kez eslestigini denetler.
  */
+
+import type { Severity } from '@/types/api'
 
 export interface PatchEdit {
   path: string
@@ -15,14 +17,30 @@ export interface PatchNewFile {
   content: string
 }
 
+/** RUNNING: uretiliyor. NO_PATCH: model guvenli bir duzeltme onermedi ya da oneri koda uymadi. */
+export type PatchStatus = 'RUNNING' | 'READY' | 'NO_PATCH' | 'FAILED'
+
 export interface Patch {
+  id: string
   findingId: string
-  /** Yamanin uretildigi commit; PR basi degistiyse yama uygulanmaz. */
+  analysisId: string
+  repo: string
+  prNumber: number
+  file: string
+  findingTitle: string
+  severity: Severity
+  /** Duzeltmenin uretildigi commit. */
   sourceSha: string
-  status: 'ok' | 'no_patch'
-  reason?: string
+  status: PatchStatus
+  /** Ayni PR'in daha yeni bir commit'i analiz edildi; duzeltme eski koda ait. */
+  stale: boolean
+  reason: string | null
+  explanation: string | null
   edits: PatchEdit[]
   newFiles: PatchNewFile[]
-  explanation: string
-  model: string
+  model: string | null
+  latencyMs: number | null
+  errorCode: string | null
+  errorMessage: string | null
+  createdAt: string
 }

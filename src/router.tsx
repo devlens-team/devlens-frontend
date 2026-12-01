@@ -8,6 +8,7 @@ import LazyHomePage from '@/pages/LazyHomePage'
 import LegacyAnalysisRedirect from '@/pages/LegacyAnalysisRedirect'
 import NotFoundPage from '@/pages/NotFoundPage'
 import OverviewPage from '@/pages/OverviewPage'
+import PatchHistoryPage from '@/pages/PatchHistoryPage'
 import PlannedPage from '@/pages/PlannedPage'
 import RepositoriesPage from '@/pages/RepositoriesPage'
 
@@ -24,7 +25,7 @@ export const router = createBrowserRouter([
       { path: 'analyses', element: <AnalysisListPage /> },
       { path: 'analyses/:id', element: <AnalysisDetailPage /> },
       { path: 'repositories', element: <RepositoriesPage /> },
-      { path: 'patches', element: <PlannedPage key="patches" screen="patches" /> },
+      { path: 'patches', element: <PatchHistoryPage /> },
       { path: 'validation', element: <PlannedPage key="validation" screen="validation" /> },
       { path: 'experiments', element: <PlannedPage key="experiments" screen="experiments" /> },
       { path: '*', element: <NotFoundPage /> },

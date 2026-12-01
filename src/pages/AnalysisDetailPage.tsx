@@ -242,6 +242,7 @@ function Workspace({ analysis, onCheck }: { analysis: AnalysisDetail; onCheck: (
               position={position}
               total={shown.length}
               onStep={step}
+              onPatch={() => params.update({ tab: 'patch' })}
             />
           ) : (
             <div className="detail-repair repair-lead" key={`${selected.id}-${params.tab}`}>

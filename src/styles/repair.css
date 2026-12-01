@@ -290,3 +290,52 @@ pre.diff {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Yama durumu: uyari, hata ve uretim bilgisi. */
+.repair-note {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--warm);
+  border-radius: var(--radius);
+  color: var(--text-soft);
+  font-size: var(--fs-ui);
+}
+
+.repair-note[data-tone='problem'] {
+  color: var(--text);
+}
+
+.repair-meta {
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.planned-action[data-busy]:disabled {
+  border-style: solid;
+  color: var(--text);
+  cursor: progress;
+}
+
+.repair-empty[data-busy] b::after {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 8px;
+  border: 1.5px solid var(--blue);
+  border-radius: 50%;
+  vertical-align: middle;
+  animation: repair-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes repair-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .repair-empty[data-busy] b::after {
+    animation: none;
+  }
+}
