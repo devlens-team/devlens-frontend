@@ -84,7 +84,7 @@
 
 .finding-row-title {
   grid-column: 1 / -1;
-  font-size: var(--fs-ui);
+  font-size: var(--fs-body);
   font-weight: 500;
   line-height: 1.35;
 }

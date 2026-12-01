@@ -84,94 +84,58 @@ renklendirme veya italik yapma ve gradyan yazi yoktur.
 
 ## Uygulama (`/app`)
 
-Yon: sakin, teknik, rafine bir gelistirici calisma alani. Landing page sinematik kalir, uygulama
-sessizdir. Renkler ve logo DevLens'indir.
-
-Referanslarin gorevi:
-
-| Referans | Gorev |
-|---|---|
-| Overview ve Review Details sablonlari | Yerlesim, bilgi mimarisi, kullanim kolayligi |
-| Aivest panosu | Sadelik, rafinelik, veri gorseli kalitesi |
-| Surge | Tasarim ozeni ve butunluk |
-| Landing page | Marka kimligi ve renk karakteri |
-| Figma taslagi | Islevsel kapsam (gorsel olarak kopyalanmaz) |
+Yon: ilk kez gelen birinin neyin ne oldugunu anlayacagi, duzenli, yumusak yuzeyli bir calisma
+alani. Landing page sinematik kalir. Renkler ve logo DevLens'indir.
 
 ### Ilkeler
 
-- Her bolum kart degildir. Gruplar bosluk, hizalama ve ince cizgiyle ayrilir; cerceveli tek yuzey
-  calisma alanidir.
-- Zemin duzdur. Dekoratif gorsel, cam, isik halesi, gradyan zemin ve hap bicimli bilesen yoktur.
-- Mavi analiz, secim ve etkinlik verisidir; turuncu bulgu ve dikkat isteyen bilgidir.
-- 1440x765 ekranda olculer, etkinlik, bulgu gostergesi ve calisma alaninin ust kismi birlikte
-  gorunur.
+- Her bolum kendi kartindadir ve basliginin altinda ne oldugunu bir cumleyle soyler.
+- Bir ekranda az sey vardir; ayrinti istenince acilir (Review Details, "More technical details").
+- Urunun bes adimi Overview'da "How DevLens works" rehberiyle anlatilir; kapatilabilir ve tercih
+  tarayicida saklanir.
+- Calismayan adim gorunur, ne yapacagini anlatir ve "Planned" yazar; ornek sonuc yoktur.
 
 ### Ortak sistem (`styles/ds.css`)
 
 | Ad | Deger | Gorev |
 |---|---|---|
-| `--ground` | `#02070A` | Zemin |
-| `--surface-side`, `--surface` | `#050E17`, `#07111B` | Kenar menusu; calisma alani ve yan sutunlar |
-| `--surface-float` | `#0D1B28` | Balon ve arama kutusu |
-| `--hair`, `--hair-strong` | lacivert-beyaz %10 ve %19 | Ayirici |
-| `--text`, `--text-soft`, `--text-faint` | `#F5F3EF`, `#A6B5C1`, `#7A8D9B` | Yazi; hepsi AA kontrastinda |
+| `--ground` | `#02070A` | Zemin; sol ustte cok kisik lacivert isik |
+| `--surface-side`, `--surface` | `#09131E`, `#0B1622` | Kenar menusu karti; kartlar |
+| `--hair`, `--hair-strong` | lacivert-beyaz %10 ve %18 | Kart kenari ve ayirici |
 | `--critical`, `--high`, `--medium`, `--low` | `#E0306F`, `#FC734D`, `#E9BC55`, `#6D93B3` | Severity |
-| `--data-muted` | `#1E486A` | Grafikte onceki analizler |
 
-Yazi olcegi: `--fs-caption` 12, `--fs-ui` 13, `--fs-body` 14, `--fs-lead` 16, `--fs-heading` 20,
-`--fs-page` 26, `--fs-metric` 36. 12 pikselin altinda metin yoktur (yalnizca kisayol tusu 11).
-Ince agirlik (300) yalnizca buyuk rakamlarda kullanilir.
-
-- Kose: dugme 7, yuzey 10. Birincil dugme Soft White dolgu, koyu yazi. Henuz calismayan onarim
-  eylemi ayrintida bakir kesik cizgiyle durur.
-- Secimin imzasi: sol kenarda 2 piksel cizgi (menu ve analizde mavi, bulguda derece rengi ve cok
-  hafif zemin); sekmede mavi alt cizgi. Menu, sekme ve ikili secicide isaret yumusak gecer.
-- Severity her zaman adiyla ya da ekran okuyucu metniyle verilir.
-- Uygulamada serif yoktur; JetBrains Mono kod, SHA, dosya yolu ve teknik deger icindir.
-- Uzerine gelme stilleri `@media (hover: hover)` icinde yazilir.
+- Kose: kart 16, kontrol 10. En kucuk metin 12 piksel (menu grup basligi ve kisayol tusu 11).
+- Mavi analiz ve secim; turuncu bulgu, dikkat ve planlanan onarim adimlari. Mavi-turuncu gecis
+  yalnizca Overview olcu kartindadir.
+- Severity her zaman adiyla yazilir. Uygulamada serif yoktur.
 
 ### Kabuk (`layouts/AppLayout.tsx`, `features/shell/`)
 
-- Gezinme `navigation.ts` gruplarindan cizilir (Workspace, Repair, Research). Planli gruplar
-  "Planned" yazar; ekranlari sade bos durum gosterir (`planned.ts`).
-- Menu 224 pikselden 60'a daralir (tercih tarayicida); 960 pikselin altinda acilir menu.
+- Gezinme `navigation.ts` gruplarindan cizilir (Workspace, Repair, Research).
+- Menu 244 pikselden 80'e daralir; 960 pikselin altinda acilir menu.
 
 ### Overview (`features/overview/`, `features/review-inspector/`)
 
-Sira: baslik; dort olcu (cercevesiz); etkinlik ile severity gostergesi yan yana; Review workspace;
-kategoriler, model ve kullanim, son basarisiz analiz. 1440x765'te calisma alaninin ustu ve kod
-kaniti gorunur.
+Sira: baslik; rehber; dort olcu tek kartta; etkinlik ve severity halkasi; Review workspace.
 
 | Bolum | Icerik |
 |---|---|
-| Etkinlik | Analiz basina sutun; bulgu ya da sure. Sutun kod satiri gibi ince cizgilerden olusur |
-| Bulgu gostergesi | Parcali yay ve dort derece; tiklaninca calisma alanini suzer |
-| Review workspace | Uc sutun: analizler, bulgular, secili bulgu (sekmeler, kanit, aciklama, eylemler) |
+| Olculer | Son bulgular, PR / analiz, tamamlanma orani, sure ortancasi; her biri sade bir notla |
+| Etkinlik | Analiz basina sutun; bulgu ya da sure secimi |
+| Severity | Halka ve dort derece; secilince calisma alani o dereceyi gosterir |
+| Review workspace | Son incelemeler karti ve secili bulgu karti (sekmeler, bulgu secenekleri, kanit, tek cumlelik neden, "Inspect finding") |
 
-- Etkinlikte dolu mavi PR'in son sonucu, soluk mavi onceki analiz, yesil cizgi temiz, turuncu
-  baklava basarisiz. Sure yalnizca ayrintisi okunan analizlerde cizilir.
-- Rakamlarin tek kaynagi `useOverview.ts`. "Latest reviews" her PR'in son tamamlanan analizidir;
-  guncel guvenlik durumu diye adlandirilmaz.
+- Rakamlarin tek kaynagi `useOverview.ts`.
 - Secim adreste tutulur: `run`, `finding`, `tab`, `scope`, `severity`, `category`, `repo`.
   `J`/`K` bulgular arasinda gezinir.
-- Ayrinti istekleri `features/analyses/detailStore.ts` uzerinden paylasilir (bkz.
-  `docs/TEKNIK-NOTLAR.md`).
 
 ### Review Details (`pages/AnalysisDetailPage.tsx`, `features/inspect/`)
 
-Baslik (PR, depo, commit, durum, GitHub baglantilari); tam genislikte sekmeler (Findings, Suggested
-patch, Validation, Approval); uc sutun:
+Baslik (PR, depo, commit, durum, "Open on GitHub"); sekmeler ve sekmenin ne ise yaradigi; uc
+kart: bulgular, secili bulgu ("Where it is", "DevLens explanation"), "Analysis details".
 
-| Sutun | Icerik |
-|---|---|
-| Bulgular | Derece ve kategori suzgeci, bulgu satirlari, J/K |
-| Kod inceleme | Derece ve tur, baslik, kanit, aciklama, yama eylemi; sekmeye gore onarim paneli |
-| Analysis details | Model guveni, model, prompt, sure, token, atlanan dosyalar, PR'in analizleri |
-
-- Secili bulgu, sekme ve suzgecler adreste tutulur. Yan sutunlar kaydirinca yerinde kalir ve
-  gizlenebilir; dar ekranda bulgular ustte serit, analiz bilgileri altta olur.
-- Tur (Security, Logic, Other) AI sozlesmesindeki kategoriden turetilir.
-- Bulgu satiri (`FindingRow`) ve sekmeler (`StageTabs`) Overview ile ortaktir (`workbench.css`).
+- Bulgu filtreleri yalnizca alti ve uzeri bulguda gorunur.
+- Dogrulama ve onay adimlari proje planindan (v4) alinir.
 
 ### Reviews (`pages/AnalysisListPage.tsx`, `features/reviews/`)
 

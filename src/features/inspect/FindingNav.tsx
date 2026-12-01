@@ -5,6 +5,9 @@ import FindingRow from '@/features/review-inspector/FindingRow'
 import type { InspectorParams } from '@/features/review-inspector/selection'
 import type { Finding } from '@/types/api'
 
+/** Suzgecler yalnizca bu sayidan fazla bulgu varsa ya da biri secili ise gorunur. */
+const FILTER_FROM = 6
+
 interface Props {
   /** Butun bulgular, en ciddiden en hafife. */
   findings: Finding[]
@@ -14,10 +17,12 @@ interface Props {
   params: InspectorParams
 }
 
-/** Bulgular arasinda gezinme: derece ve kategori suzgeci. Aciklamalar burada tekrar edilmez. */
+/** Bulgular arasinda gezinme. Aciklamalar burada tekrar edilmez. */
 export default function FindingNav({ findings, shown, selectedId, params }: Props) {
   const counts = countBySeverity(findings)
   const categories = [...new Set(findings.map((finding) => finding.category))].toSorted()
+  const filters =
+    findings.length >= FILTER_FROM || params.severity !== null || params.category !== null
   const list = useRef<HTMLUListElement>(null)
 
   // Klavyeyle gezilirken secili satir gorunur kalir.
@@ -26,17 +31,16 @@ export default function FindingNav({ findings, shown, selectedId, params }: Prop
   }, [selectedId])
 
   return (
-    <nav className="detail-list" aria-label="Findings">
-      <div>
-        <header>
-          <h2>Findings</h2>
-          <span>
-            {shown.length === findings.length
-              ? findings.length
-              : `${shown.length} of ${findings.length}`}
-          </span>
-        </header>
+    <nav className="card detail-list" aria-label="Findings">
+      <h2>
+        Findings (
+        {shown.length === findings.length
+          ? findings.length
+          : `${shown.length} of ${findings.length}`}
+        )
+      </h2>
 
+      {filters && (
         <div className="detail-filters">
           <select
             aria-label="Filter by severity"
@@ -63,23 +67,25 @@ export default function FindingNav({ findings, shown, selectedId, params }: Prop
             ))}
           </select>
         </div>
+      )}
 
-        <ul ref={list}>
-          {shown.map((finding) => (
-            <li key={finding.id}>
-              <FindingRow
-                finding={finding}
-                current={finding.id === selectedId}
-                onSelect={() => params.update({ finding: finding.id })}
-              />
-            </li>
-          ))}
-        </ul>
+      <ul ref={list}>
+        {shown.map((finding) => (
+          <li key={finding.id}>
+            <FindingRow
+              finding={finding}
+              current={finding.id === selectedId}
+              onSelect={() => params.update({ finding: finding.id })}
+            />
+          </li>
+        ))}
+      </ul>
 
+      {shown.length > 1 && (
         <p className="detail-keys">
-          <kbd className="kbd">J</kbd> next <kbd className="kbd">K</kbd> previous
+          Keys: <kbd className="kbd">J</kbd> next, <kbd className="kbd">K</kbd> previous
         </p>
-      </div>
+      )}
     </nav>
   )
 }

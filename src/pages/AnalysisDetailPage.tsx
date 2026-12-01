@@ -1,8 +1,7 @@
 import { isAxiosError } from 'axios'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getAnalysis } from '@/api/analysisApi'
-import { PanelLeftIcon, PanelRightIcon } from '@/components/icons'
 import { describeFailure } from '@/features/analyses/failure'
 import { bySeverity } from '@/features/analyses/metrics'
 import FindingNav from '@/features/inspect/FindingNav'
@@ -12,7 +11,7 @@ import RunHeader from '@/features/inspect/RunHeader'
 import ApprovalPanel from '@/features/repair/ApprovalPanel'
 import PatchPanel from '@/features/repair/PatchPanel'
 import ValidationPanel from '@/features/repair/ValidationPanel'
-import { useInspectorParams } from '@/features/review-inspector/selection'
+import { useInspectorParams, type Tab } from '@/features/review-inspector/selection'
 import StageTabs from '@/features/review-inspector/StageTabs'
 import { useWorkspace } from '@/features/workspace/workspace'
 import { useApiData } from '@/hooks/useApiData'
@@ -20,6 +19,14 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import type { AnalysisDetail } from '@/types/api'
 import '@/styles/workbench.css'
 import '@/styles/inspect.css'
+
+/** Her sekmenin ne icin oldugu, ilk kez gelen icin tek cumle. */
+const TAB_HELP: Record<Tab, string> = {
+  finding: 'Pick a finding on the left to see the code and why DevLens flagged it.',
+  patch: 'The change DevLens proposes for the selected finding, next to the current code.',
+  validation: 'The checks a proposed change must pass in an isolated sandbox.',
+  approval: 'You decide whether a checked change is committed to the pull request.',
+}
 
 export default function AnalysisDetailPage() {
   const { id = '' } = useParams()
@@ -49,7 +56,6 @@ export default function AnalysisDetailPage() {
       </div>
     )
   }
-  // Baska analize gecince panel durumu sifirlanir.
   return <Workspace key={analysis.data.id} analysis={analysis.data} />
 }
 
@@ -65,8 +71,6 @@ function Workspace({ analysis }: { analysis: AnalysisDetail }) {
   const { analyses } = useWorkspace()
   // Secili bulgu, sekme ve suzgecler adreste durur.
   const params = useInspectorParams()
-  const [showList, setShowList] = useState(true)
-  const [showAside, setShowAside] = useState(true)
 
   /** Ayni PR'in listede bilinen analizleri, yeniden eskiye. */
   const siblings =
@@ -109,7 +113,7 @@ function Workspace({ analysis }: { analysis: AnalysisDetail }) {
 
   return (
     <div className="detail">
-      <RunHeader analysis={analysis} siblings={siblings} />
+      <RunHeader analysis={analysis} />
 
       {analysis.model === 'fake' && (
         <p className="detail-notice" data-tone="warning">
@@ -118,63 +122,37 @@ function Workspace({ analysis }: { analysis: AnalysisDetail }) {
       )}
       {analysis.status === 'COMPLETED' && newer && (
         <p className="detail-notice">
-          A newer completed run exists for this pull request.{' '}
+          A newer completed analysis exists for this pull request.{' '}
           <Link to={`/app/analyses/${newer.id}`}>Open the newest</Link>
         </p>
       )}
 
       {!empty && (
-        <StageTabs
-          tab={params.tab}
-          panelId="detail-panel"
-          findingLabel="Findings"
-          onTab={(tab) => params.update({ tab: tab === 'finding' ? null : tab })}
-        >
-          <div className="detail-tools">
-            <button
-              type="button"
-              className="ds-btn"
-              data-icon
-              aria-pressed={showList}
-              aria-label="Findings list"
-              title={showList ? 'Hide findings' : 'Show findings'}
-              onClick={() => setShowList(!showList)}
-            >
-              <PanelLeftIcon />
-            </button>
-            <button
-              type="button"
-              className="ds-btn"
-              data-icon
-              aria-pressed={showAside}
-              aria-label="Analysis details"
-              title={showAside ? 'Hide details' : 'Show details'}
-              onClick={() => setShowAside(!showAside)}
-            >
-              <PanelRightIcon />
-            </button>
-          </div>
-        </StageTabs>
+        <div className="detail-steps">
+          <StageTabs
+            tab={params.tab}
+            panelId="detail-panel"
+            findingLabel="Findings"
+            onTab={(tab) => params.update({ tab: tab === 'finding' ? null : tab })}
+          />
+          <p>{TAB_HELP[params.tab]}</p>
+        </div>
       )}
 
-      <div
-        className="detail-body"
-        data-list={showList && !empty ? undefined : 'closed'}
-        data-aside={showAside ? undefined : 'closed'}
-      >
-        {showList && !empty && (
+      <div className="detail-body" data-empty={empty || undefined}>
+        {!empty && (
           <FindingNav findings={findings} shown={shown} selectedId={selected?.id} params={params} />
         )}
 
         <div
-          className="detail-panel"
+          className="card detail-panel"
           id="detail-panel"
           role={empty ? undefined : 'tabpanel'}
           aria-labelledby={empty ? undefined : `tab-${params.tab}`}
         >
           {analysis.status === 'FAILED' ? (
             <div className="detail-outcome" role="alert">
-              <h2>This review did not finish</h2>
+              <h2>This analysis did not finish</h2>
               <p>{describeFailure(analysis.errorCode)}</p>
               <p>
                 Error code <code>{analysis.errorCode}</code>
@@ -187,13 +165,13 @@ function Workspace({ analysis }: { analysis: AnalysisDetail }) {
               )}
               {completed && (
                 <Link className="ds-btn" data-primary to={`/app/analyses/${completed.id}`}>
-                  Open the latest completed run
+                  Open the latest completed analysis
                 </Link>
               )}
             </div>
           ) : empty ? (
             <div className="detail-outcome">
-              <h2>No findings</h2>
+              <h2>No problems reported</h2>
               <p>
                 The model reported no security or logic problems in this change. This is not proof
                 that the code is safe.
@@ -202,13 +180,13 @@ function Workspace({ analysis }: { analysis: AnalysisDetail }) {
           ) : !selected ? (
             <div className="detail-outcome">
               <h2>Nothing matches the filter</h2>
-              <p>Change or remove the filter to see the findings of this run.</p>
+              <p>Change or remove the filter to see the findings of this analysis.</p>
               <button
                 type="button"
                 className="ds-btn"
                 onClick={() => params.update({ severity: null, category: null })}
               >
-                Clear filters
+                Clear filter
               </button>
             </div>
           ) : params.tab === 'finding' ? (
@@ -230,7 +208,7 @@ function Workspace({ analysis }: { analysis: AnalysisDetail }) {
           )}
         </div>
 
-        {showAside && <RunAside analysis={analysis} finding={selected} siblings={siblings} />}
+        <RunAside analysis={analysis} finding={selected} siblings={siblings} />
       </div>
     </div>
   )

@@ -1,5 +1,4 @@
 import { DownIcon, UpIcon } from '@/components/icons'
-import { SeverityMark } from '@/features/analyses/marks'
 import { categoryName } from '@/features/analyses/metrics'
 import { SEVERITY_LABEL } from '@/features/analyses/severity'
 import { CAPABILITIES } from '@/features/capabilities'
@@ -23,7 +22,7 @@ function kindOf(category: string): string {
 }
 
 /*
- * Secili bulgu. Bulgu metinleri modelden gelir ve duz metin olarak basilir.
+ * Secili bulgu: ne, nerede, neden. Metinler modelden gelir ve duz metin olarak basilir.
  * Backend yalnizca kanit satirlarini verir; tam dosya ya da diff gibi gosterilmez.
  */
 export default function FindingStage({ finding, repo, headSha, position, total, onStep }: Props) {
@@ -32,44 +31,47 @@ export default function FindingStage({ finding, repo, headSha, position, total, 
       <header className="detail-heading" data-severity={finding.severity}>
         <div>
           <p>
-            <SeverityMark severity={finding.severity} />
-            <b>{SEVERITY_LABEL[finding.severity]}</b>
-            <span>{kindOf(finding.category)}</span>
+            {SEVERITY_LABEL[finding.severity]} · {kindOf(finding.category)}
           </p>
           <h2 id="finding-title">{categoryName(finding.category)}</h2>
         </div>
-        <div className="detail-step">
-          <span>
-            {position + 1} of {total}
-          </span>
-          <button
-            type="button"
-            className="ds-btn"
-            data-icon
-            aria-label="Previous finding"
-            disabled={position === 0}
-            onClick={() => onStep(-1)}
-          >
-            <UpIcon />
-          </button>
-          <button
-            type="button"
-            className="ds-btn"
-            data-icon
-            aria-label="Next finding"
-            disabled={position === total - 1}
-            onClick={() => onStep(1)}
-          >
-            <DownIcon />
-          </button>
-        </div>
+        {total > 1 && (
+          <div className="detail-step">
+            <span>
+              {position + 1} of {total}
+            </span>
+            <button
+              type="button"
+              className="ds-btn"
+              data-icon
+              aria-label="Previous finding"
+              disabled={position === 0}
+              onClick={() => onStep(-1)}
+            >
+              <UpIcon />
+            </button>
+            <button
+              type="button"
+              className="ds-btn"
+              data-icon
+              aria-label="Next finding"
+              disabled={position === total - 1}
+              onClick={() => onStep(1)}
+            >
+              <DownIcon />
+            </button>
+          </div>
+        )}
         {/* Metinler modelden gelir; dili backend belirler. */}
         <p className="detail-lede" lang="tr">
           {finding.title}
         </p>
       </header>
 
-      <CodeEvidence finding={finding} repo={repo} headSha={headSha} />
+      <section className="detail-where" aria-labelledby="where-title">
+        <h3 id="where-title">Where it is</h3>
+        <CodeEvidence finding={finding} repo={repo} headSha={headSha} />
+      </section>
 
       <section className="detail-explain" aria-labelledby="explain-title">
         <h3 id="explain-title">DevLens explanation</h3>
@@ -78,7 +80,7 @@ export default function FindingStage({ finding, repo, headSha, position, total, 
 
       <div className="detail-next repair-lead">
         <PlannedAction label="Generate patch" available={CAPABILITIES.patch} />
-        <p>A suggested fix will be tested and approved by a person before it reaches the branch.</p>
+        <p>Next step, not available yet: a suggested fix for this finding.</p>
       </div>
     </article>
   )

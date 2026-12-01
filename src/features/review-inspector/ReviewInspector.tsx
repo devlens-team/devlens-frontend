@@ -14,7 +14,7 @@ interface Props {
   selection: Selection
 }
 
-/** Overview icindeki inceleme alani: analiz sec, bulgu sec, kaniti ve aciklamayi oku. */
+/** Overview icindeki hizli inceleme: bir PR sec, bulgusunu ve nedenini oku. */
 export default function ReviewInspector({ overview, params, selection }: Props) {
   const { run, shown, position } = selection
 
@@ -37,12 +37,12 @@ export default function ReviewInspector({ overview, params, selection }: Props) 
   return (
     <section className="inspector" id="inspector" aria-labelledby="inspector-title">
       <header className="inspector-head">
-        <h2 id="inspector-title" tabIndex={-1}>
-          Review workspace
-        </h2>
-        <p className="inspector-keys">
-          <kbd className="kbd">J</kbd> <kbd className="kbd">K</kbd> move between findings
-        </p>
+        <div>
+          <h2 id="inspector-title" tabIndex={-1}>
+            Review workspace
+          </h2>
+          <p>Choose a pull request, then read what was found and why.</p>
+        </div>
         {run && (
           <Link className="inspector-open" to={`/app/analyses/${run.id}`}>
             Open full review
@@ -50,7 +50,7 @@ export default function ReviewInspector({ overview, params, selection }: Props) 
           </Link>
         )}
       </header>
-      <div className="inspector-frame ds-panel">
+      <div className="inspector-frame">
         <RunList
           overview={overview}
           repo={params.repo}

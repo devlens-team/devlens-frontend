@@ -1,0 +1,2059 @@
+/*
+ * "Odak": isik dikkat edilmesi gereken yere gider. Uc malzeme: alan (zemin ve kisik isik), yuzey
+ * (yumusak lacivert cam), kod (opak ve keskin). Atmosfer ekran basina tek yerdedir.
+ */
+
+:root {
+  --ground: #02070a;
+  --ink: #040b12;
+  --blue: #0297de;
+  --ice: #7fd4ff;
+  --orange: #fc734d;
+  --warm: #ffa17e;
+  --text: #f5f3ef;
+  --soft: #b2c1cc;
+  --faint: #8396a5;
+  --hair: rgb(165 208 245 / 0.11);
+  --hair-strong: rgb(165 208 245 / 0.2);
+  --critical: #e0306f;
+  --high: #fc734d;
+  --medium: #e9bc55;
+  --low: #6d93b3;
+  --ok: #55cfa0;
+  --font: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --gutter: 32px;
+  color-scheme: dark;
+}
+
+body {
+  min-width: 320px;
+  background: var(--ground);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+[data-severity='critical'] {
+  --severity: var(--critical);
+}
+
+[data-severity='high'] {
+  --severity: var(--high);
+}
+
+[data-severity='medium'] {
+  --severity: var(--medium);
+}
+
+[data-severity='low'] {
+  --severity: var(--low);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 3px;
+}
+
+code,
+pre {
+  font-family: var(--mono);
+  font-variant-ligatures: none;
+}
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.glyph {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+/* --- Alan ----------------------------------------------------------------------- */
+
+.fx {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  padding-bottom: 24px;
+}
+
+.fx::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(760px 420px at 6% -6%, rgb(2 151 222 / 0.15), transparent 70%),
+    radial-gradient(620px 460px at 104% 4%, rgb(129 61 48 / 0.22), transparent 70%);
+  pointer-events: none;
+}
+
+.fx main {
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 4px var(--gutter) 0;
+}
+
+/* --- Yuzey: yumusak lacivert cam, isik alan ince kenar ----------------------------- */
+
+.pane {
+  position: relative;
+  min-width: 0;
+  border-radius: 22px;
+  background: linear-gradient(168deg, rgb(32 66 96 / 0.34), transparent 44%), rgb(7 17 27 / 0.86);
+}
+
+.pane::before,
+.stage::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    150deg,
+    rgb(150 212 255 / 0.3),
+    rgb(190 220 245 / 0.07) 30%,
+    rgb(190 220 245 / 0.05) 72%,
+    rgb(255 150 112 / 0.22)
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* --- Dugmeler --------------------------------------------------------------------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 18px;
+  border: 1px solid var(--hair-strong);
+  border-radius: 999px;
+  background: rgb(140 190 235 / 0.07);
+  color: var(--text);
+  font-size: 13px;
+  white-space: nowrap;
+  transition:
+    background-color 150ms var(--ease),
+    scale 150ms var(--ease);
+}
+
+.button:active:not(:disabled) {
+  scale: 0.97;
+}
+
+.button.primary {
+  border-color: transparent;
+  background: var(--text);
+  color: var(--ground);
+  font-weight: 500;
+}
+
+.button.planned {
+  border: 1px dashed rgb(252 115 77 / 0.45);
+  background: rgb(252 115 77 / 0.07);
+  color: var(--warm);
+}
+
+.button em {
+  color: var(--faint);
+  font-size: 12px;
+  font-style: normal;
+}
+
+/* --- Ust gezinme: landing page'in hap menusu ---------------------------------------- */
+
+.nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  max-width: 1480px;
+  height: 68px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.brand {
+  --beam: var(--ice);
+  --prism: var(--orange);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.brand svg {
+  width: 26px;
+  height: 26px;
+}
+
+.nav nav {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px;
+  overflow-x: auto;
+  border: 1px solid var(--hair-strong);
+  border-radius: 999px;
+  background: rgb(13 29 45 / 0.62);
+  scrollbar-width: none;
+}
+
+.nav nav :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 18px;
+  border-radius: 999px;
+  color: var(--soft);
+  font-size: 13px;
+  white-space: nowrap;
+  transition:
+    background-color 180ms var(--ease),
+    color 180ms var(--ease);
+}
+
+.nav nav [aria-current] {
+  background: var(--text);
+  color: var(--ground);
+  font-weight: 500;
+}
+
+.nav-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.repo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px 0 14px;
+  border: 1px solid var(--hair-strong);
+  border-radius: 999px;
+  color: var(--faint);
+}
+
+.repo:focus-within {
+  border-color: var(--ice);
+}
+
+.repo select {
+  min-width: 0;
+  max-width: 190px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.repo option {
+  background: #0c1a27;
+}
+
+.round {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border: 1px solid var(--hair-strong);
+  border-radius: 50%;
+}
+
+.toast {
+  position: fixed;
+  z-index: 30;
+  top: 74px;
+  left: 50%;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: #11263a;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.toast:not(:empty) {
+  padding: 9px 18px;
+  box-shadow: 0 18px 40px -18px #000;
+}
+
+/* --- Derece ------------------------------------------------------------------------- */
+
+.sev {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: color-mix(in oklab, var(--severity), white 24%);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.sev::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--severity);
+  box-shadow: 0 0 10px color-mix(in oklab, var(--severity) 70%, transparent);
+}
+
+.spectrum > span {
+  display: flex;
+  gap: 4px;
+  height: 8px;
+}
+
+.spectrum i {
+  flex: 1;
+  border-radius: 3px;
+  background: linear-gradient(color-mix(in oklab, var(--severity), white 26%), var(--severity));
+  box-shadow: 0 0 14px -4px var(--severity);
+}
+
+.spectrum ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 9px;
+  color: var(--soft);
+  font-size: 12px;
+}
+
+.spectrum li b {
+  color: var(--text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.spectrum li[data-zero],
+.spectrum li[data-zero] b {
+  color: var(--faint);
+}
+
+/* --- Overview: sonuc cumlesi ve odak sahnesi ------------------------------------------ */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 408px) minmax(0, 1fr);
+  gap: 32px;
+}
+
+.hero[data-empty] {
+  grid-template-columns: minmax(0, 720px);
+  padding-block: 48px;
+}
+
+.verdict {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: 6px;
+}
+
+.context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.headline {
+  margin-top: 8px;
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+[data-headline='serif'] .headline {
+  font-family: var(--serif);
+  font-size: 46px;
+  line-height: 1.02;
+  letter-spacing: -0.012em;
+}
+
+.lede {
+  margin: 8px 0 12px;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.verdict h2 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0 4px;
+  font-size: 13px;
+}
+
+.verdict h2 span {
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.queue li + li {
+  margin-top: 1px;
+}
+
+:is(.queue, .findings ol) button {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1px 12px;
+  width: 100%;
+  padding: 5px 14px 5px 18px;
+  border-radius: 14px;
+  text-align: left;
+  transition: background-color 180ms var(--ease);
+}
+
+:is(.queue, .findings ol) button::before {
+  content: '';
+  position: absolute;
+  inset: 9px auto 9px 6px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--severity);
+  opacity: 0.45;
+}
+
+:is(.queue, .findings ol) button[aria-pressed='true'] {
+  background: linear-gradient(
+    96deg,
+    color-mix(in oklab, var(--severity) 20%, transparent),
+    rgb(130 185 235 / 0.07) 60%
+  );
+}
+
+:is(.queue, .findings ol) button[aria-pressed='true']::before {
+  box-shadow: 0 0 12px var(--severity);
+  opacity: 1;
+}
+
+:is(.queue, .findings ol) b {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+:is(.queue, .findings ol) .sev {
+  justify-self: end;
+}
+
+:is(.queue, .findings ol) .sev::before {
+  display: none;
+}
+
+:is(.queue, .findings ol) code {
+  overflow: hidden;
+  color: var(--faint);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.queue button > span:last-child {
+  justify-self: end;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+/* --- Odak sahnesi --------------------------------------------------------------------- */
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px 22px 14px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--ink);
+}
+
+.stage > canvas {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.stage[data-flat] {
+  background:
+    radial-gradient(60% 45% at 12% 50%, rgb(2 151 222 / 0.3), transparent 70%),
+    radial-gradient(
+      50% 40% at 85% 55%,
+      color-mix(in oklab, var(--severity) 30%, transparent),
+      transparent 70%
+    ),
+    var(--ink);
+}
+
+.stage[data-flat] > canvas {
+  display: none;
+}
+
+.stage-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.stage-head h2 {
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+}
+
+.stage-head p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 3px;
+  color: #cfdbe4;
+  font-size: 12px;
+}
+
+.stage-head > span {
+  color: #cfdbe4;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* kod, isik soldan satira girsin diye iceride durur */
+.quote {
+  min-width: 0;
+  margin-left: 72px;
+  animation: refocus 450ms var(--ease) both;
+}
+
+@keyframes refocus {
+  from {
+    opacity: 0.35;
+    filter: blur(5px);
+  }
+}
+
+.quote figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 7px 8px 7px 14px;
+  border: 1px solid var(--hair-strong);
+  border-bottom-color: var(--hair);
+  border-radius: 16px 16px 0 0;
+  background: rgb(5 14 23 / 0.86);
+}
+
+.code-path {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: var(--faint);
+  font: 12px var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.code-path b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.code-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.code-tools > span {
+  margin-right: 8px;
+}
+
+.code-tools :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--soft);
+  font-size: 12px;
+}
+
+.quote pre {
+  padding: 8px 0;
+  overflow: hidden;
+  border-inline: 1px solid var(--hair-strong);
+  background: rgb(3 10 17 / 0.8);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: baseline;
+}
+
+.line > span:first-child {
+  padding-right: 16px;
+  color: var(--faint);
+  text-align: right;
+  user-select: none;
+}
+
+.line > code {
+  padding-right: 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.quote .line {
+  padding-block: 7px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--severity) 30%, rgb(3 10 17)) 0%,
+    color-mix(in oklab, var(--severity) 10%, rgb(3 10 17)) 70%,
+    color-mix(in oklab, var(--severity) 4%, transparent)
+  );
+  box-shadow: inset 3px 0 0 var(--severity);
+}
+
+.quote .line > span:first-child {
+  color: var(--text);
+}
+
+/* saklanmayan cevre kod: odak disinda */
+.ghost {
+  display: flex;
+  align-items: center;
+  height: 18px;
+  padding-left: 56px;
+}
+
+.ghost i {
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(175 205 232 / 0.16);
+  filter: blur(1.2px);
+}
+
+.ghost[data-far='true'] i {
+  opacity: 0.55;
+  filter: blur(2.6px);
+}
+
+.code-keyword {
+  color: #7fd0ff;
+}
+
+.code-string {
+  color: #ffbd9e;
+}
+
+.code-number {
+  color: #f2d57e;
+}
+
+.code-comment {
+  color: var(--faint);
+  font-style: italic;
+}
+
+.code-call {
+  color: #e6f5ff;
+  font-weight: 600;
+}
+
+.quote figure + p,
+.quote > p {
+  padding: 7px 14px 8px;
+  border: 1px solid var(--hair-strong);
+  border-top-color: var(--hair);
+  border-radius: 0 0 16px 16px;
+  background: rgb(5 14 23 / 0.86);
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.why {
+  margin: 9px 0 0 72px;
+  animation: refocus 450ms 60ms var(--ease) both;
+}
+
+.why h3 {
+  font-size: 12px;
+}
+
+.why p {
+  display: -webkit-box;
+  max-width: 84ch;
+  margin-top: 3px;
+  overflow: hidden;
+  color: #d3dee6;
+  font-size: 13px;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.stage-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin: auto 0 0 72px;
+  padding-top: 10px;
+}
+
+.route {
+  display: flex;
+  align-items: center;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.route li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.route li::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--soft);
+  border-radius: 50%;
+}
+
+.route li + li::after {
+  content: none;
+}
+
+.route li + li::before {
+  margin-left: 30px;
+  box-shadow: -22px 0 0 -3px transparent;
+}
+
+.route li[data-on] {
+  color: var(--text);
+}
+
+.route li[data-on]::before {
+  border-color: var(--ice);
+  background: var(--ice);
+  box-shadow: 0 0 10px var(--ice);
+}
+
+.route-note {
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+/* --- Overview: uc soru, uc farkli gorsel ----------------------------------------------- */
+
+.signals {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.signals .pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 222px;
+  padding: 14px 20px 12px;
+}
+
+.signals h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.signals h2 span {
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.pr-list {
+  margin-top: 6px;
+}
+
+.pr-list li {
+  padding: 8px 0;
+}
+
+.pr-list li + li {
+  border-top: 1px solid var(--hair);
+}
+
+.pr-list li > a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.pr-list li > a b {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.pr-list li > a > span {
+  overflow: hidden;
+  color: var(--soft);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pr-list strong {
+  color: var(--warm);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pr-list strong[data-clean] {
+  color: var(--ok);
+}
+
+.pr-list strong[data-none] {
+  color: var(--faint);
+}
+
+.pr-list p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 2px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.pr-list em {
+  color: var(--warm);
+  font-style: normal;
+}
+
+.history {
+  display: flex;
+}
+
+.history a {
+  position: relative;
+  width: 24px;
+  height: 24px;
+}
+
+.history a::before {
+  content: '';
+  position: absolute;
+  top: 11px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--hair-strong);
+}
+
+.history a:first-child::before {
+  left: 50%;
+}
+
+.history a:last-child::before {
+  right: 50%;
+}
+
+.history a::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 10px rgb(2 151 222 / 0.7);
+}
+
+.history a[data-state='clean']::after {
+  background: var(--ok);
+  box-shadow: none;
+}
+
+.history a[data-state='failed']::after {
+  border: 1.5px solid var(--warm);
+  border-radius: 1px;
+  background: #0a1723;
+  box-shadow: none;
+  rotate: 45deg;
+  scale: 0.85;
+}
+
+.chart-lead {
+  margin-top: 4px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.chart-lead strong {
+  margin-right: 4px;
+  color: var(--text);
+  font-size: 24px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+}
+
+.chart {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  min-height: 100px;
+}
+
+.chart li {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 18px;
+  justify-items: center;
+}
+
+.chart .chart-median {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: block;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--hair-strong) 0 4px, transparent 4px 8px);
+}
+
+.chart a {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* ince govde ve isikli uc: her biri bir analiz */
+.chart i {
+  position: relative;
+  width: 2px;
+  min-height: 3px;
+  background: linear-gradient(rgb(127 212 255 / 0.9), rgb(2 151 222 / 0.12));
+  transform-origin: bottom;
+  animation: grow 600ms var(--ease) both;
+}
+
+@keyframes grow {
+  from {
+    scale: 1 0;
+  }
+}
+
+.chart i::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 3px rgb(2 151 222 / 0.18);
+}
+
+.chart a[data-latest] i::before {
+  background: var(--text);
+  box-shadow:
+    0 0 0 4px rgb(127 212 255 / 0.28),
+    0 0 16px var(--ice);
+}
+
+.chart a[data-failed] i {
+  height: 26px;
+  background: repeating-linear-gradient(var(--warm) 0 3px, transparent 3px 6px);
+  width: 1px;
+}
+
+.chart a[data-failed] i::before {
+  top: -6px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--warm);
+  border-radius: 1px;
+  background: #0a1723;
+  box-shadow: none;
+  rotate: 45deg;
+}
+
+.chart i span {
+  font-style: normal;
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  padding: 3px 8px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: #eaf3f8;
+  color: var(--ground);
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chart a:focus-visible i span,
+.chart a[data-latest] i span {
+  opacity: 1;
+}
+
+.chart small {
+  align-self: end;
+  color: var(--faint);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pane-foot {
+  margin-top: 6px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.failure {
+  display: grid;
+  gap: 3px;
+  margin-top: 8px;
+}
+
+.failure b {
+  color: var(--warm);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.failure span {
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.failure p {
+  margin-top: 2px;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.failure-more {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.failure-more a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--hair);
+  color: var(--soft);
+  font-size: 12px;
+}
+
+/* --- Review Details --------------------------------------------------------------------- */
+
+.pr-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 28px;
+  padding-bottom: 16px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.pr-head h1 {
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.028em;
+}
+
+.pr-head p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 3px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.run-status::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.run-status[data-status='FAILED']::before {
+  border-radius: 1px;
+  background: var(--warm);
+  rotate: 45deg;
+}
+
+.runs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin-right: auto;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.runs ul {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px;
+  overflow-x: auto;
+  border: 1px solid var(--hair);
+  border-radius: 16px;
+}
+
+.runs a {
+  display: grid;
+  min-width: 92px;
+  padding: 5px 12px;
+  border-radius: 12px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.runs a code {
+  color: var(--ice);
+  font-size: 12px;
+}
+
+.runs a[data-failed] span {
+  color: var(--warm);
+}
+
+.runs a[aria-current] {
+  background: rgb(140 195 240 / 0.13);
+  color: var(--text);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.side {
+  display: grid;
+  gap: 12px;
+}
+
+.findings {
+  padding: 16px 10px 10px;
+}
+
+.findings h2 {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 8px 12px;
+  font-size: 14px;
+}
+
+.findings h2 span {
+  color: var(--faint);
+  font: 12px var(--mono);
+}
+
+.findings .spectrum {
+  padding: 0 8px 12px;
+}
+
+.findings li + li {
+  margin-top: 2px;
+}
+
+.findings ol button {
+  padding-block: 10px;
+}
+
+.findings ol code {
+  grid-column: 1 / -1;
+}
+
+.details {
+  padding: 0 18px;
+}
+
+.details summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 46px;
+  font-size: 13px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.details summary::-webkit-details-marker {
+  display: none;
+}
+
+.details[open] summary .glyph {
+  rotate: 180deg;
+}
+
+.details dl > div,
+.apply dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--hair);
+  font-size: 12px;
+}
+
+.details dt,
+.apply dt {
+  color: var(--faint);
+}
+
+.details dd,
+.apply dd {
+  font-family: var(--mono);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.details > p {
+  padding-bottom: 12px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.focus {
+  min-width: 0;
+}
+
+/* cozum yolu */
+.path {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 12px;
+}
+
+.path button {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 11px;
+  padding: 4px 8px 12px 0;
+  text-align: left;
+}
+
+/* adimlari birlestiren hat; secili adimda isik */
+.path button::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--hair-strong);
+  transition: background-color 200ms var(--ease);
+}
+
+.path button[aria-selected='true']::after {
+  background: linear-gradient(90deg, var(--blue), var(--ice));
+  box-shadow: 0 0 14px rgb(2 151 222 / 0.7);
+}
+
+.path i {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--hair-strong);
+  border-radius: 50%;
+  color: var(--faint);
+  font-size: 12px;
+  font-style: normal;
+}
+
+.path button[aria-selected='true'] i {
+  border-color: transparent;
+  background: var(--text);
+  color: var(--ground);
+  font-weight: 600;
+}
+
+.path b {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.path button[aria-selected='false'] b {
+  color: var(--soft);
+}
+
+.path span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.path em {
+  color: var(--warm);
+  font-style: normal;
+}
+
+#step-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  animation: enter 280ms var(--ease) both;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+.focus .stage {
+  padding-bottom: 22px;
+}
+
+.focus .quote pre {
+  font-size: 16px;
+}
+
+.explain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 244px;
+  gap: 32px;
+  padding: 22px 26px 24px;
+}
+
+.explain h3 {
+  font-size: 14px;
+}
+
+.explain-lede {
+  max-width: 68ch;
+  margin-top: 10px;
+  font-size: 17px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+.explain > div:first-child > p:last-child {
+  max-width: 70ch;
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.explain-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-left: 26px;
+  border-left: 1px solid var(--hair);
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.explain-side strong {
+  display: block;
+  color: var(--text);
+  font-size: 36px;
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.meter {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  height: 16px;
+}
+
+.meter i {
+  width: 3px;
+  border-radius: 2px;
+  background: var(--hair-strong);
+}
+
+.meter i[data-on] {
+  background: linear-gradient(var(--ice), var(--blue));
+}
+
+.explain-side .button {
+  margin-top: auto;
+}
+
+/* --- Cozum adimlari ----------------------------------------------------------------------- */
+
+.step {
+  display: grid;
+  gap: 18px;
+  padding: 22px 26px;
+}
+
+.step > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.step h2,
+.outcome h2,
+.outcome h1 {
+  font-size: 22px;
+  letter-spacing: -0.022em;
+}
+
+.step header p {
+  max-width: 70ch;
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.step > footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.step footer p {
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.toggle {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--hair-strong);
+  border-radius: 999px;
+}
+
+.toggle button {
+  height: 28px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--soft);
+  font-size: 12px;
+}
+
+.toggle button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--ground);
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.compare[data-split] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.compare figure {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--hair-strong);
+  border-radius: 16px;
+  background: var(--ink);
+}
+
+.compare figcaption {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--hair);
+  color: var(--soft);
+  font-size: 12px;
+}
+
+.compare figcaption code {
+  color: var(--ice);
+}
+
+.compare pre {
+  flex: 1;
+  padding: 14px 0;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.compare .void {
+  border-style: dashed;
+  border-color: rgb(252 115 77 / 0.35);
+  background: rgb(252 115 77 / 0.035);
+}
+
+.void > div {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  min-height: 170px;
+  padding: 20px;
+  text-align: center;
+}
+
+.void > div > span {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.void i {
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(255 161 126 / 0.2);
+}
+
+.void b {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.void p {
+  max-width: 40ch;
+  color: var(--soft);
+  font-size: 12px;
+}
+
+.checks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.checks li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 30px 16px 0 0;
+}
+
+.checks li::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 0;
+  left: 20px;
+  border-top: 1px dashed var(--hair-strong);
+}
+
+.checks li:last-child::before {
+  display: none;
+}
+
+.checks i {
+  position: absolute;
+  top: 1px;
+  left: 0;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid var(--faint);
+  border-radius: 50%;
+}
+
+.checks b {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.checks p {
+  color: var(--soft);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.checks small {
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.log {
+  padding: 14px 16px 30px;
+  border: 1px solid var(--hair);
+  border-radius: 16px;
+  background: var(--ink);
+}
+
+.log h3 {
+  font-size: 12px;
+}
+
+.log p {
+  margin-top: 8px;
+  color: var(--faint);
+  font: 12px var(--mono);
+}
+
+.apply {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.apply li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--hair);
+}
+
+.apply li i {
+  grid-row: 1 / 3;
+  align-self: center;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--faint);
+  border-radius: 50%;
+}
+
+.apply li[data-met] i {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+
+.apply li b {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.apply li span {
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.apply dd.quiet {
+  color: var(--faint);
+  font-family: var(--font);
+}
+
+.outcome {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 30px;
+}
+
+.outcome > p {
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.outcome-raw {
+  font-size: 12px;
+}
+
+.outcome-raw code {
+  margin-right: 8px;
+  color: var(--warm);
+}
+
+.outcome .details {
+  width: 100%;
+  padding-inline: 0;
+  background: none;
+}
+
+.outcome .details::before {
+  display: none;
+}
+
+/* --- Yukleme ve prototip denetimi ---------------------------------------------------------- */
+
+.loading {
+  display: grid;
+  gap: 20px;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 8px var(--gutter);
+}
+
+.loading i {
+  height: 440px;
+  border-radius: 28px;
+  background: linear-gradient(100deg, #07121d 30%, #0d2031 50%, #07121d 70%);
+  background-size: 220% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.loading i:last-child {
+  height: 220px;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+.proto {
+  display: flex;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  align-items: center;
+  gap: 12px;
+  margin: 40px auto 0;
+  padding: 6px 8px 6px 14px;
+  border: 1px solid var(--hair-strong);
+  border-radius: 999px;
+  background: rgb(6 15 24 / 0.94);
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.proto b {
+  margin-left: 8px;
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.proto button {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.proto button[aria-pressed='true'] {
+  border-color: var(--hair-strong);
+  background: rgb(140 195 240 / 0.14);
+  color: var(--text);
+}
+
+.proto a {
+  padding-right: 8px;
+  color: var(--ice);
+}
+
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    background: rgb(140 190 235 / 0.15);
+  }
+
+  .button.primary:hover {
+    background: #fff;
+  }
+
+  .nav nav :is(a, button):hover:not([aria-current]) {
+    background: rgb(140 195 240 / 0.12);
+    color: var(--text);
+  }
+
+  .round:hover,
+  .code-tools :is(button, a):hover,
+  .runs a:hover:not([aria-current]) {
+    background: rgb(140 195 240 / 0.13);
+    color: var(--text);
+  }
+
+  :is(.queue, .findings ol) button:hover:not([aria-pressed='true']) {
+    background: rgb(130 185 235 / 0.07);
+  }
+
+  .chart a:hover i span {
+    opacity: 1;
+  }
+
+  .pr-list li > a:hover span,
+  .failure:hover b,
+  .failure-more a:hover {
+    color: var(--text);
+  }
+}
+
+/* --- Olculer -------------------------------------------------------------------------------- */
+
+@media (max-width: 1180px) {
+  .hero {
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  [data-headline='serif'] .headline {
+    font-size: 42px;
+  }
+
+  .quote,
+  .why,
+  .stage-foot {
+    margin-left: 28px;
+  }
+
+  .route-note,
+  .code-tools > span {
+    display: none;
+  }
+
+  .signals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .signals .pane:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .workbench {
+    grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .path span {
+    display: none;
+  }
+
+  .explain {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .explain-side {
+    padding: 16px 0 0;
+    border-top: 1px solid var(--hair);
+    border-left: 0;
+  }
+
+  .meter {
+    max-width: 260px;
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --gutter: 16px;
+  }
+
+  .nav {
+    grid-template-columns: 1fr auto;
+    height: auto;
+    padding-block: 12px;
+  }
+
+  .nav nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .hero,
+  .workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .signals {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .compare[data-split],
+  .apply {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 18px;
+  }
+
+  .checks li::before {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .stage {
+    padding-inline: 14px;
+    border-radius: 22px;
+  }
+
+  .quote,
+  .why,
+  .stage-foot {
+    margin-left: 0;
+  }
+
+  .quote pre {
+    font-size: 13px;
+  }
+
+  .focus .quote pre {
+    font-size: 13px;
+  }
+
+  .line {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  .line > span:first-child {
+    padding-right: 10px;
+  }
+
+  .ghost {
+    padding-left: 40px;
+  }
+
+  .code-tools :is(button, a) {
+    width: 30px;
+    justify-content: center;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .repo select {
+    max-width: 120px;
+  }
+
+  .path button {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 4px;
+    padding-right: 4px;
+  }
+
+  .path i {
+    grid-row: auto;
+  }
+
+  .path b {
+    font-size: 12px;
+  }
+
+  .step,
+  .explain {
+    padding: 18px 16px;
+  }
+
+  .checks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .proto > span,
+  .proto a {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

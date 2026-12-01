@@ -16,7 +16,10 @@ export default function ApprovalPanel({ headSha, onApprove, onCommit }: Props) {
       <header>
         <div>
           <h3>Approval and commit</h3>
-          <p>Nothing reaches the branch without a person reading and approving the patch.</p>
+          <p>
+            Nothing reaches the branch without you reading and approving the patch. Every commit is
+            recorded in an audit log.
+          </p>
         </div>
       </header>
 
@@ -29,6 +32,11 @@ export default function ApprovalPanel({ headSha, onApprove, onCommit }: Props) {
         <li>
           <b>Passing validation</b>
           <span>Every sandbox check succeeded for that patch.</span>
+          <small>Required</small>
+        </li>
+        <li>
+          <b>A branch in the same repository</b>
+          <span>Commits are only made to the pull request branch of this repository.</span>
           <small>Required</small>
         </li>
         <li>

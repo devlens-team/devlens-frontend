@@ -2,12 +2,13 @@ import { CAPABILITIES } from '@/features/capabilities'
 import PlannedAction from '@/features/repair/PlannedAction'
 import '@/styles/repair.css'
 
-/* Sozlesmede henuz sonuc bicimi yok; yalnizca yapilacak kontroller listelenir, sonuc uydurulmaz. */
+/* Proje planindaki dogrulama adimlari (Hafta 10). Henuz sonuc yoktur ve uydurulmaz. */
 const CHECKS = [
-  ['Patch applies', 'Each search block matches the file exactly once.'],
-  ['Syntax and static checks', 'The patched code parses and imports resolve.'],
-  ['Tests', 'New and existing tests run in an isolated sandbox.'],
-  ['Scope', 'No new dependency, network access or file outside the change.'],
+  ['The patch applies', 'The edit matches the file exactly once.'],
+  ['A new test fails on the old code', 'This proves the test really catches the problem.'],
+  ['The same test passes on the new code', 'This proves the change fixes it.'],
+  ['Existing tests still pass', 'Nothing that worked before is broken.'],
+  ['Only expected files change', 'No new dependency and nothing outside the change.'],
 ]
 
 export default function ValidationPanel({ onRun }: { onRun?: () => void }) {

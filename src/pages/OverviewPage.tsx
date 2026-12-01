@@ -1,10 +1,10 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import HowItWorks from '@/features/overview/HowItWorks'
 import MetricStrip from '@/features/overview/MetricStrip'
 import { plural } from '@/features/overview/model'
 import ActivityPanel from '@/features/overview/panels/ActivityPanel'
-import CategoryPanel from '@/features/overview/panels/CategoryPanel'
 import SeverityRail from '@/features/overview/panels/SeverityRail'
-import UsagePanel, { FailurePanel } from '@/features/overview/panels/UsagePanel'
 import { useOverview, type Overview } from '@/features/overview/useOverview'
 import ReviewInspector from '@/features/review-inspector/ReviewInspector'
 import {
@@ -19,18 +19,42 @@ import '@/styles/overview-workspace.css'
 
 /** Liste ucu en fazla bu kadar analiz dondurur. */
 const LIST_LIMIT = 50
+const GUIDE_KEY = 'devlens.guide'
 
 const NONE: AnalysisSummary[] = []
+
+/** Rehber tercihi yalnizca bu tarayicida saklanir; saklanamazsa acik gelir. */
+function useGuide() {
+  const [open, setOpen] = useState(() => {
+    try {
+      return localStorage.getItem(GUIDE_KEY) !== 'hidden'
+    } catch {
+      return true
+    }
+  })
+
+  function set(next: boolean) {
+    setOpen(next)
+    try {
+      localStorage.setItem(GUIDE_KEY, next ? 'shown' : 'hidden')
+    } catch {
+      // Depolama kapaliysa tercih yalnizca bu oturumda kalir.
+    }
+  }
+
+  return [open, set] as const
+}
 
 export default function OverviewPage() {
   const { analyses, attempt, refresh } = useWorkspace()
   const params = useInspectorParams()
+  const [guide, setGuide] = useGuide()
   const list = analyses.status === 'ok' ? analyses.data : NONE
   const overview = useOverview(list, params.repo, params.run, attempt)
   const selection = resolveSelection(overview, params)
   useDocumentTitle('Overview')
 
-  /** Ustteki ya da alttaki bir secim: inceleyiciye uygulanir ve gerekiyorsa ekrana getirilir. */
+  /** Yukaridaki bir secim: calisma alanina uygulanir ve gerekiyorsa ekrana getirilir. */
   function inspect(changes: Changes) {
     params.update(changes)
     const section = document.getElementById('inspector')
@@ -74,6 +98,7 @@ export default function OverviewPage() {
     return (
       <div className="ov">
         <Heading repo={params.repo} />
+        {guide && <HowItWorks onClose={() => setGuide(false)} />}
         <div className="ov-message ds-panel">
           <h2>{params.repo ? 'No recent runs' : 'No reviews yet'}</h2>
           <p>
@@ -93,7 +118,13 @@ export default function OverviewPage() {
 
   return (
     <div className="ov">
-      <Heading repo={params.repo} overview={overview} />
+      <Heading
+        repo={params.repo}
+        overview={overview}
+        guide={guide}
+        onGuide={() => setGuide(!guide)}
+      />
+      {guide && <HowItWorks onClose={() => setGuide(false)} />}
       <MetricStrip overview={overview} />
       {/* Solda etkinlik, sagda bulgu dagilimi. */}
       <div className="insight">
@@ -107,21 +138,26 @@ export default function OverviewPage() {
 
       <ReviewInspector overview={overview} params={params} selection={selection} />
 
-      <div className="data">
-        <CategoryPanel overview={overview} active={params.category} onInspect={inspect} />
-        <UsagePanel overview={overview} />
-        <FailurePanel overview={overview} onSelect={open} />
-      </div>
       <p className="ov-source">
-        From the {plural(list.length, 'analysis run')} returned by the API, which lists at most{' '}
-        {LIST_LIMIT}. Severity, category, duration and token figures come from the newest runs.
+        Based on the {plural(list.length, 'most recent analysis run')} (the list holds at most{' '}
+        {LIST_LIMIT}).
       </p>
     </div>
   )
 }
 
-/** Baslik ve kapsam: depo ve listelenen analizlerin tarih araligi. */
-function Heading({ repo, overview }: { repo: string | null; overview?: Overview }) {
+/** Baslik, kisa aciklama, kapsam ve rehber dugmesi. */
+function Heading({
+  repo,
+  overview,
+  guide,
+  onGuide,
+}: {
+  repo: string | null
+  overview?: Overview
+  guide?: boolean
+  onGuide?: () => void
+}) {
   const date = (iso: string) =>
     new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
   const runs = overview?.runs ?? []
@@ -139,13 +175,26 @@ function Heading({ repo, overview }: { repo: string | null; overview?: Overview 
   return (
     <header className="ov-head">
       <div>
-        <h1>Overview</h1>
-        <p>Monitor reviews, understand findings and improve your code.</p>
+        <h1>Review overview</h1>
+        <p>Monitor changes, understand risks and improve your code.</p>
       </div>
-      <p className="ov-context">
-        <b>{scope}</b>
-        {first && <span>{first === last ? first : `${first} to ${last}`}</span>}
-      </p>
+      <div className="ov-context">
+        <p>
+          <b>{scope}</b>
+          {first && <span>{first === last ? first : `${first} to ${last}`}</span>}
+        </p>
+        {onGuide && (
+          <button
+            type="button"
+            className="ds-btn"
+            aria-expanded={guide}
+            aria-controls={guide ? 'guide' : undefined}
+            onClick={onGuide}
+          >
+            How it works
+          </button>
+        )}
+      </div>
     </header>
   )
 }

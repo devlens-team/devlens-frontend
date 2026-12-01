@@ -6,14 +6,14 @@
 
 .shell {
   /* yuzeyler lacivert-grafit: calisma yuzeyi, kenar menusu, secim, yuzen katman, kod */
-  --surface: #07111b;
-  --surface-side: #050e17;
+  --surface: #0b1622;
+  --surface-side: #09131e;
   --surface-hover: rgb(130 190 240 / 0.055);
   --surface-active: rgb(130 190 240 / 0.095);
-  --surface-float: #0d1b28;
-  --surface-code: #040b12;
-  --hair: rgb(160 205 245 / 0.1);
-  --hair-strong: rgb(160 205 245 / 0.19);
+  --surface-float: #132334;
+  --surface-code: #050c14;
+  --hair: rgb(165 205 245 / 0.1);
+  --hair-strong: rgb(165 205 245 / 0.18);
 
   /* grafik: son sonuc mavi, onceki analizler sonuk lacivert */
   --data-muted: #1e486a;
@@ -32,7 +32,7 @@
   /* yazi */
   --text: #f5f3ef;
   --text-soft: #a6b5c1;
-  --text-faint: #7a8d9b;
+  --text-faint: #8496a5;
 
   /* anlam renkleri */
   --critical: #e0306f;
@@ -56,8 +56,8 @@
   --radius-small: 5px;
   --radius: 8px;
   --radius-large: 10px;
-  --radius-panel: 10px;
-  --radius-control: 7px;
+  --radius-panel: 16px;
+  --radius-control: 10px;
   --topbar-height: 52px;
 
   /* uygulamada serif yok */

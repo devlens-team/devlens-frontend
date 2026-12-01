@@ -1,16 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { formatDate, shortSha } from '@/features/analyses/format'
-import { RunState } from '@/features/analyses/marks'
+import { shortSha } from '@/features/analyses/format'
 import { plural } from '@/features/overview/model'
 import type { Overview } from '@/features/overview/useOverview'
-import Hint from '@/features/shell/Hint'
 import { analysesHref, repoName } from '@/features/workspace/workspace'
 import type { AnalysisSummary } from '@/types/api'
 
-/** Once bu kadar kayit listelenir; kalani istenince acilir. */
-const LATEST_FIRST = 4
-const HISTORY_FIRST = 5
+/** Once bu kadar PR listelenir; kalani istenince acilir. */
+const FIRST = 4
 
 interface Props {
   overview: Overview
@@ -19,99 +16,49 @@ interface Props {
   onSelect: (id: string) => void
 }
 
-/** Inceleme secimi: her PR'in son sonucu ya da butun analizlerin gecmisi. */
+/** Son incelemeler: her PR'in son sonucu. Gecmisten secilen analiz ayrica gosterilir. */
 export default function RunList({ overview, repo, selectedId, onSelect }: Props) {
+  const [all, setAll] = useState(false)
   const latest = overview.pullRequests.map((item) => ({
     run: item.latestCompleted ?? item.latest,
-    runs: item.runs.length,
     newerFailed: item.newerRunFailed,
+    earlier: false,
   }))
-  const [choice, setChoice] = useState<'latest' | 'history' | null>(null)
-  const [all, setAll] = useState(false)
-  // Secili analiz son sonuclar arasinda degilse gecmis gosterilir.
-  const outside = selectedId !== undefined && !latest.some((item) => item.run.id === selectedId)
-  const mode = choice ?? (outside ? 'history' : 'latest')
-  const first = mode === 'latest' ? LATEST_FIRST : HISTORY_FIRST
+  const shown = all ? latest : latest.slice(0, FIRST)
+  const selected = overview.runs.find((run) => run.id === selectedId)
+  // Grafikten ya da baglantidan secilen eski analiz listede yoksa en uste eklenir.
   const rows =
-    mode === 'latest' ? latest : overview.runs.map((run) => ({ run, runs: 0, newerFailed: false }))
-  const selectedAt = rows.findIndex((item) => item.run.id === selectedId)
-  const shown = all ? rows : rows.slice(0, Math.max(first, selectedAt + 1))
+    selected && !shown.some((item) => item.run.id === selected.id)
+      ? [{ run: selected, newerFailed: false, earlier: true }, ...shown]
+      : shown
 
   return (
-    <div className="rw-list">
-      <header className="rw-bar">
-        <h3>
-          Recent reviews
-          <Hint about="review status">
-            Latest shows the newest result of each pull request; History shows every run. Completed
-            means the analysis finished, clean means it reported no findings. Neither proves the
-            code is safe.
-          </Hint>
-        </h3>
-        <div className="ds-seg" role="group" aria-label="Which reviews to list">
-          <button
-            type="button"
-            aria-pressed={mode === 'latest'}
-            onClick={() => {
-              setChoice('latest')
-              setAll(false)
-            }}
-          >
-            Latest
-          </button>
-          <button
-            type="button"
-            aria-pressed={mode === 'history'}
-            onClick={() => {
-              setChoice('history')
-              setAll(false)
-            }}
-          >
-            History
-          </button>
-        </div>
-      </header>
-
-      <ul data-mode={mode}>
-        {shown.map(({ run, runs, newerFailed }) => (
+    <div className="card rw-list">
+      <h3>Recent reviews</h3>
+      <ul>
+        {rows.map(({ run, newerFailed, earlier }) => (
           <li key={run.id}>
             <button
               type="button"
               className="run-row"
-              data-status={run.status}
               aria-current={run.id === selectedId || undefined}
               onClick={() => onSelect(run.id)}
             >
               <b>PR #{run.prNumber}</b>
               <Result run={run} />
-              <span className="run-row-repo">
-                <span>{repoName(run.repo)}</span>
-                <code>{shortSha(run.headSha)}</code>
+              <span>
+                {repoName(run.repo)} · {run.status === 'COMPLETED' ? 'Completed' : 'Failed'}
               </span>
-              <span className="run-row-state">
-                <RunState status={run.status} />
-                <time dateTime={run.createdAt}>{formatDate(run.createdAt)}</time>
-              </span>
-              {mode === 'latest' && (
-                <small>
-                  {newerFailed ? (
-                    <em>A newer run failed</em>
-                  ) : runs > 1 ? (
-                    `Newest result of ${runs} runs`
-                  ) : (
-                    'Only run'
-                  )}
-                </small>
-              )}
+              {earlier && <small>Earlier run {shortSha(run.headSha)}</small>}
+              {newerFailed && <small data-tone="warning">A newer run failed</small>}
             </button>
           </li>
         ))}
       </ul>
-
       <footer>
-        {rows.length > shown.length && (
+        {latest.length > shown.length && (
           <button type="button" className="runs-more" onClick={() => setAll(true)}>
-            Show {plural(rows.length - shown.length, 'more', 'more')}
+            Show {plural(latest.length - shown.length, 'more', 'more')}
           </button>
         )}
         <Link className="ds-link" to={repo ? analysesHref(repo) : '/app/analyses'}>
@@ -122,7 +69,7 @@ export default function RunList({ overview, repo, selectedId, onSelect }: Props)
   )
 }
 
-/** Analizin sonucu sozle: sonuc yok, temiz ya da bulgu sayisi. Durum alt satirda yazar. */
+/** Analizin sonucu sozle: sonuc yok, temiz ya da bulgu sayisi. */
 function Result({ run }: { run: AnalysisSummary }) {
   const state =
     run.status === 'FAILED' ? 'failed' : run.findingCount === 0 ? 'clean' : ('findings' as const)

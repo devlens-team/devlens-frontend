@@ -32,7 +32,7 @@ export default function PatchPanel({ finding, patch, onGenerate }: Props) {
           <p>
             {patch
               ? patch.explanation
-              : 'A proposed fix for this finding, shown against the original code.'}
+              : 'A search-and-replace edit for this finding, shown against the current code. A new test file may be added; files are never deleted or renamed.'}
           </p>
         </div>
         <PlannedAction label="Generate patch" available={CAPABILITIES.patch} onClick={onGenerate} />

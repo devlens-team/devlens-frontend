@@ -4,19 +4,20 @@
  */
 
 .shell {
-  --side-width: 224px;
+  --side-width: 244px;
 
   position: relative;
   isolation: isolate;
   display: grid;
   grid-template-columns: var(--side-width) minmax(0, 1fr);
   min-height: 100vh;
-  background: var(--ground);
+  background:
+    radial-gradient(1100px 620px at 22% -8%, rgb(14 52 86 / 0.42), transparent 70%), var(--ground);
   transition: grid-template-columns 240ms var(--ease);
 }
 
 .shell[data-collapsed] {
-  --side-width: 60px;
+  --side-width: 80px;
 }
 
 /* --- Kenar menusu --------------------------------------------------------------- */
@@ -26,7 +27,7 @@
   top: 0;
   height: 100vh;
   min-width: 0;
-  border-right: 1px solid var(--hair);
+  padding: 12px 0 12px 12px;
 }
 
 .side {
@@ -34,6 +35,8 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden auto;
+  border: 1px solid var(--hair);
+  border-radius: 18px;
   background: var(--surface-side);
   scrollbar-width: none;
 }
@@ -154,9 +157,9 @@ button.side-scope {
   top: 0;
   right: 8px;
   left: 8px;
-  height: 32px;
-  border-radius: var(--radius-control);
-  background: linear-gradient(90deg, rgb(2 151 222 / 0.17), rgb(2 151 222 / 0.05));
+  height: 40px;
+  border-radius: 12px;
+  background: rgb(130 185 240 / 0.12);
   pointer-events: none;
 }
 
@@ -166,7 +169,7 @@ button.side-scope {
   top: 8px;
   bottom: 8px;
   left: 0;
-  width: 2px;
+  width: 3px;
   border-radius: 1px;
   background: var(--blue);
 }
@@ -184,7 +187,7 @@ button.side-scope {
 }
 
 .side-group + .side-group {
-  border-top: 1px solid var(--hair);
+  padding-top: 4px;
 }
 
 .side-group > p {
@@ -193,14 +196,18 @@ button.side-scope {
   justify-content: space-between;
   gap: 8px;
   height: 24px;
-  margin: 0;
+  margin: 0 0 4px;
   padding: 0 12px;
   color: var(--text-faint);
-  font-size: var(--fs-caption);
+  font-size: 0.6875rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
 }
 
 .side-group small {
-  font-size: var(--fs-caption);
+  font-size: 0.6875rem;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .side-group ul {
@@ -215,8 +222,8 @@ button.side-scope {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 11px;
-  height: 32px;
+  gap: 12px;
+  height: 40px;
   padding: 0 12px;
   border-radius: var(--radius-control);
   color: var(--text-soft);
@@ -367,12 +374,11 @@ button.side-scope {
   gap: 12px;
   height: var(--topbar-height);
   padding: 0 var(--page-gutter);
-  border-bottom: 1px solid var(--hair);
-  background: var(--ground);
+  background: transparent;
 }
 
 .top[data-scrolled] {
-  background: rgb(2 7 10 / 0.9);
+  background: rgb(3 10 16 / 0.88);
   backdrop-filter: blur(12px);
 }
 

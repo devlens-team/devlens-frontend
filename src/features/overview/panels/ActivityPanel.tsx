@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { formatDate, formatSeconds, shortSha } from '@/features/analyses/format'
 import { runLabel } from '@/features/analyses/metrics'
 import { plural } from '@/features/overview/model'
@@ -71,37 +70,24 @@ export default function ActivityPanel({
   })
 
   return (
-    <section className="activity" aria-labelledby="activity-title">
+    <section className="card activity" aria-labelledby="activity-title">
       <header>
-        <div className="activity-title">
+        <div>
           <h2 id="activity-title">Review activity</h2>
-          <div>
-            <p>{runs.length === 1 ? 'Latest run' : `Latest ${runs.length} runs`}</p>
-            <ul className="activity-key">
-              <li data-key="counted">Latest per pull request</li>
-              <li data-key="earlier">Earlier run</li>
-              {present.has('clean') && <li data-key="clean">Clean</li>}
-              {present.has('failed') && <li data-key="failed">Failed</li>}
-              {present.has('unread') && <li data-key="unread">Not read</li>}
-              {median !== null && <li data-key="median">Median</li>}
-            </ul>
-          </div>
+          <p>
+            {measure === 'findings' ? 'Findings' : 'Seconds'} in each analysis run, oldest first.
+            Select a bar to read it.
+          </p>
         </div>
-        <div className="ds-seg" role="group" aria-label="Bar height shows">
-          {(['findings', 'duration'] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={measure === option}
-              onClick={() => setMeasure(option)}
-            >
-              {option === 'findings' ? 'Findings' : 'Duration'}
-            </button>
-          ))}
-        </div>
-        <Link className="ds-link" to="/app/analyses?view=runs">
-          All runs
-        </Link>
+        <select
+          className="activity-select"
+          aria-label="Bar height shows"
+          value={measure}
+          onChange={(event) => setMeasure(event.target.value as Measure)}
+        >
+          <option value="findings">Findings</option>
+          <option value="duration">Duration</option>
+        </select>
       </header>
 
       <div className="plot" data-dense={dense || undefined}>
@@ -167,6 +153,14 @@ export default function ActivityPanel({
           })}
         </ol>
       </div>
+      <ul className="activity-key">
+        <li data-key="counted">Latest result</li>
+        <li data-key="earlier">Earlier run</li>
+        {present.has('clean') && <li data-key="clean">Clean</li>}
+        {present.has('failed') && <li data-key="failed">Failed</li>}
+        {present.has('unread') && <li data-key="unread">Not read</li>}
+        {median !== null && <li data-key="median">Median</li>}
+      </ul>
     </section>
   )
 }

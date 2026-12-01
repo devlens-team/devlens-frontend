@@ -1,5 +1,12 @@
 # DevLens ozellik haritasi
 
+**Guncelleme (30 Kasim 2026, "Hizli MVP ve LLM Egitim Plani v4"):** su ozellikler proje planinda
+vardir ve "Planli" sayilir: GitHub ile giris (Hf 3), yama onerisi ve diff (Hf 4), onay, commit ve
+yama gecmisi (Hf 6, D-07), sandbox dogrulama ekrani (Hf 9-10), model secimi (Hf 15), deney
+olcumleri precision, recall, F1, yanlis alarm, gecikme ve maliyet (Bolum 7-8). Asagidaki tabloda
+bunlar icin yazan "Taslakta" ifadesi gecersizdir.
+
+
 Kaynaklar (2026-11-30): Figma Make taslagi (yalnizca islevsel referans; ornek veriler kullanilmaz),
 `devlens-backend` uc noktalari ve veritabani semasi, `devlens-ai/contracts/CONTRACT.md` ve README'ler.
 

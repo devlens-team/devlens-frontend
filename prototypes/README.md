@@ -1,6 +1,9 @@
 # Tasarim yonu prototipleri
 
-Overview ve uygulama kabugu icin uc yon. Mevcut uygulamayi degistirmez: `npm run build` bu
+**Guncel oneri: Odak** (`/prototypes/focus.html`): Overview ve Review Details; yaklasim
+`TASARIM-YAKLASIMI.md` icinde. Canli API'yi okur, backend kapaliysa kayitli veriyi kullanir.
+
+Daha once denenen uc yon de duruyor. Hicbiri mevcut uygulamayi degistirmez: `npm run build` bu
 sayfalari paketlemez, hicbir uygulama dosyasi buradan bir sey almaz.
 
 Gelistirme sunucusu ve backend calisirken: http://localhost:5173/prototypes/
