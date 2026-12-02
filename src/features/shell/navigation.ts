@@ -49,7 +49,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Repair',
     items: [
       { to: '/app/patches', label: 'Patch history', icon: PatchMark },
-      { to: '/app/validation', label: 'Validation', icon: ValidationMark, planned: true },
+      { to: '/app/validation', label: 'Validation', icon: ValidationMark },
     ],
   },
   {

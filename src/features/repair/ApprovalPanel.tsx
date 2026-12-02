@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { ExternalIcon } from '@/components/icons'
 import { formatDate, shortSha } from '@/features/analyses/format'
 import { usePatch } from '@/features/repair/usePatch'
+import { useValidation } from '@/features/repair/useValidation'
 import type { Finding } from '@/types/api'
-import type { Patch } from '@/types/repair'
+import type { Patch, Validation } from '@/types/repair'
 import '@/styles/repair.css'
 
-type CheckState = 'met' | 'missing' | 'planned' | 'info'
+/** warn: dikkat ister ama onayi engellemez. */
+type CheckState = 'met' | 'missing' | 'warn' | 'planned' | 'info'
 
 interface Check {
   title: string
@@ -16,7 +18,7 @@ interface Check {
 }
 
 /** Onayin kosullari; son kontrol (PR basi) backend'de, yazmadan hemen once yapilir. */
-function checksOf(patch: Patch | null): Check[] {
+function checksOf(patch: Patch | null, validation: Validation | null): Check[] {
   const ready = patch?.status === 'READY'
   return [
     {
@@ -37,12 +39,7 @@ function checksOf(patch: Patch | null): Check[] {
       state: ready && !patch.stale ? 'met' : 'missing',
       label: ready && !patch.stale ? 'Current' : ready ? 'Outdated' : 'Missing',
     },
-    {
-      title: 'Sandbox validation',
-      detail: 'Tests are not run on the patch yet. Read the change carefully before approving.',
-      state: 'planned',
-      label: 'Planned',
-    },
+    sandboxCheck(validation),
     {
       title: 'Posted as a suggestion',
       detail:
@@ -53,13 +50,62 @@ function checksOf(patch: Patch | null): Check[] {
   ]
 }
 
+/** Dogrulama onayi engellemez; sonucu karar verene gosterilir. */
+function sandboxCheck(validation: Validation | null): Check {
+  const title = 'Sandbox validation'
+  if (!validation)
+    return {
+      title,
+      detail:
+        'Tests have not run on this patch. Run them on the Validation tab, or read the change carefully.',
+      state: 'warn',
+      label: 'Not run',
+    }
+  switch (validation.status) {
+    case 'RUNNING':
+      return { title, detail: 'Tests are running in the sandbox.', state: 'info', label: 'Running' }
+    case 'PASSED':
+      return {
+        title,
+        detail:
+          validation.testCatchesBug === true
+            ? 'All tests pass with the patch, and its new test fails on the old code.'
+            : 'All tests pass with the patch.',
+        state: 'met',
+        label: `${validation.testsPassed ?? 0} passed`,
+      }
+    case 'FAILED':
+      return {
+        title,
+        detail: 'Tests fail with the patch. See the Validation tab before approving.',
+        state: 'warn',
+        label: 'Tests failed',
+      }
+    case 'NO_TESTS':
+      return {
+        title,
+        detail: 'The repository has no tests, so the patch could not be checked by running it.',
+        state: 'warn',
+        label: 'No tests',
+      }
+    default:
+      return {
+        title,
+        detail: 'The sandbox run did not complete. See the Validation tab.',
+        state: 'warn',
+        label: 'Not completed',
+      }
+  }
+}
+
 const GITHUB = /^https:\/\/github\.com\//
 
 /** Insan onayi: hazir duzeltme PR'a GitHub onerisi olarak yazilir. */
 export default function ApprovalPanel({ finding }: { finding: Finding }) {
   const { state, patch, approving, approvalProblem, approve } = usePatch(finding.id)
   const [confirming, setConfirming] = useState(false)
-  const checks = checksOf(patch)
+  const { validation } = useValidation(patch?.status === 'READY' ? patch.id : null)
+  const checks = checksOf(patch, validation)
   const approvable = checks.every((check) => check.state !== 'missing')
   const posted = patch?.approvedAt ? patch : null
 

@@ -38,9 +38,8 @@ const STEPS: Step[] = [
   {
     title: 'You verify and apply it',
     text: 'Tests run in a sandbox. Only what you approve reaches the pull request, as a suggestion.',
-    planned: true,
     to: '/app/validation',
-    action: 'Preview',
+    action: 'See validations',
   },
 ]
 

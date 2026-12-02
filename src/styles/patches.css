@@ -194,3 +194,13 @@
     justify-content: space-between;
   }
 }
+
+/* Validation listesi ayni satir duzenini kullanir; durum noktalari. */
+.patch-state[data-status='PASSED']::before {
+  background: var(--ok);
+}
+
+.patch-state[data-status='NO_TESTS']::before,
+.patch-state[data-status='ERROR']::before {
+  background: var(--text-faint);
+}
