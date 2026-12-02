@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { ExternalIcon } from '@/components/icons'
 import { formatDate, shortSha } from '@/features/analyses/format'
-import PlannedAction from '@/features/repair/PlannedAction'
 import { usePatch } from '@/features/repair/usePatch'
 import type { Finding } from '@/types/api'
 import type { Patch } from '@/types/repair'
@@ -149,7 +148,6 @@ export default function ApprovalPanel({ finding }: { finding: Finding }) {
               >
                 Approve and post to PR
               </button>
-              <PlannedAction label="Commit to branch" available={false} />
             </div>
           )}
 

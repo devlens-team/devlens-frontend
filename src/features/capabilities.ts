@@ -9,6 +9,6 @@ export const CAPABILITIES = {
   validation: false,
   /** Backend: POST /api/v1/patches/{id}/approve (PR'a oneri olarak yazar). */
   approval: true,
-  /** Saglayici backend ayarindan gelir; secim ucu yok. */
-  modelSelection: false,
+  /** Backend: GET/PUT /api/v1/settings/model (Model experiments sayfasi). */
+  modelSelection: true,
 } as const

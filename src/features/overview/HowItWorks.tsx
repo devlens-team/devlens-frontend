@@ -31,14 +31,13 @@ const STEPS: Step[] = [
   },
   {
     title: 'You get a suggested fix',
-    text: 'Compare the current code with the proposed change.',
-    planned: true,
+    text: 'Generate a fix for a finding and compare it with the current code.',
     to: '/app/patches',
-    action: 'Preview',
+    action: 'See patches',
   },
   {
     title: 'You verify and apply it',
-    text: 'Tests run in a sandbox. Nothing is committed without your approval.',
+    text: 'Tests run in a sandbox. Only what you approve reaches the pull request, as a suggestion.',
     planned: true,
     to: '/app/validation',
     action: 'Preview',

@@ -8,12 +8,6 @@ export const PLANNED = {
     detail:
       'Sandbox validation is not available yet. Runs and their test results will appear here.',
   },
-  experiments: {
-    title: 'Model experiments',
-    summary: 'Comparison of review models on the same labelled changes.',
-    empty: 'No experiments yet',
-    detail: 'Model experiments are not available yet. Results will appear here once they exist.',
-  },
 } as const
 
 export type PlannedKey = keyof typeof PLANNED

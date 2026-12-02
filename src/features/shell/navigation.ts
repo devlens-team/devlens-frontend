@@ -54,7 +54,6 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: 'Research',
-    planned: true,
     items: [{ to: '/app/experiments', label: 'Model experiments', icon: ExperimentMark }],
   },
 ]
