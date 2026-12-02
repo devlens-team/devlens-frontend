@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { DownIcon } from '@/components/icons'
 import { formatDate, formatSeconds, shortSha } from '@/features/analyses/format'
 import { compareModels, NO_MODEL, sameCommitRuns } from '@/features/experiments/compare'
 import { useModelSetting } from '@/features/experiments/useModelSetting'
@@ -82,26 +83,29 @@ function ModelChoice() {
       </div>
       <div className="xp-select">
         <label htmlFor="xp-model">Model</label>
-        <select
-          id="xp-model"
-          value={setting?.selected ?? ''}
-          disabled={disabled}
-          aria-busy={saving || undefined}
-          onChange={(event) => choose(event.target.value || null)}
-        >
-          <option value="">
-            Default{setting?.defaultModel ? ` (${setting.defaultModel})` : ''}
-          </option>
-          {setting?.options.map((model) => (
-            <option key={model} value={model}>
-              {model}
+        <span className="xp-field">
+          <select
+            id="xp-model"
+            value={setting?.selected ?? ''}
+            disabled={disabled}
+            aria-busy={saving || undefined}
+            onChange={(event) => choose(event.target.value || null)}
+          >
+            <option value="">
+              Default{setting?.defaultModel ? ` (${setting.defaultModel})` : ''}
             </option>
-          ))}
-          {/* Secili model artik listede yoksa da gorunur kalir. */}
-          {setting?.selected && !setting.options.includes(setting.selected) && (
-            <option value={setting.selected}>{setting.selected}</option>
-          )}
-        </select>
+            {setting?.options.map((model) => (
+              <option key={model} value={model}>
+                {model}
+              </option>
+            ))}
+            {/* Secili model artik listede yoksa da gorunur kalir. */}
+            {setting?.selected && !setting.options.includes(setting.selected) && (
+              <option value={setting.selected}>{setting.selected}</option>
+            )}
+          </select>
+          <DownIcon />
+        </span>
         {saving && <span className="xp-status">Saving…</span>}
         {problem && (
           <p className="xp-problem" role="alert">

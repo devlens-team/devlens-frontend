@@ -39,26 +39,59 @@
   font-size: var(--fs-caption);
 }
 
-.xp-select select {
-  width: 100%;
-  min-height: 40px;
-  padding: 0 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  background: var(--ground);
-  color: var(--text);
-  font: 400 0.85rem var(--font-code);
-  cursor: pointer;
+/* Tarayicinin oku kapatilir; ok ikonla, alanin icinde verilir. */
+.xp-field {
+  position: relative;
+  display: block;
 }
 
-.xp-select select:focus-visible {
+.xp-field select {
+  width: 100%;
+  height: 40px;
+  padding: 0 38px 0 12px;
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: 400 var(--fs-ui) var(--font-code);
+  cursor: pointer;
+  appearance: none;
+  transition:
+    border-color var(--fast) var(--ease),
+    background-color var(--fast) var(--ease);
+}
+
+.xp-field option {
+  background: var(--surface-float);
+  color: var(--text);
+}
+
+.xp-field svg {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 15px;
+  height: 15px;
+  color: var(--text-soft);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+@media (hover: hover) {
+  .xp-field select:enabled:hover {
+    border-color: var(--line-strong);
+    background: var(--surface-hover);
+  }
+}
+
+.xp-field select:focus-visible {
   outline: 2px solid var(--beam);
   outline-offset: 2px;
 }
 
-.xp-select select:disabled {
+.xp-field select:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: 0.5;
 }
 
 .xp-status {
