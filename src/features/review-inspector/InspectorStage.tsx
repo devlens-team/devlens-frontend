@@ -47,7 +47,7 @@ export default function InspectorStage({ params, selection, pending, failed }: P
             {params.tab === 'finding' && <FindingDetail finding={finding} run={detail} />}
             {params.tab === 'patch' && <PatchPanel finding={finding} />}
             {params.tab === 'validation' && <ValidationPanel />}
-            {params.tab === 'approval' && <ApprovalPanel headSha={detail.headSha} />}
+            {params.tab === 'approval' && <ApprovalPanel finding={finding} />}
           </div>
         ) : (
           <div className="rw-outcome">

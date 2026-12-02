@@ -339,3 +339,45 @@ pre.diff {
     animation: none;
   }
 }
+
+/* Onay: kosul durumlari, onay adimi ve yazildi bilgisi. */
+.repair-checks li[data-state='met'] small {
+  color: var(--text);
+}
+
+.repair-checks li[data-state='missing'] small {
+  color: var(--warm);
+}
+
+.repair-checks li[data-state='planned'] small {
+  padding: 1px 7px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 999px;
+}
+
+.repair-confirm,
+.repair-posted {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  font-size: var(--fs-ui);
+}
+
+.repair-posted {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-left: 3px solid var(--blue);
+}
+
+.repair-posted .ds-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+@media (max-width: 560px) {
+  .repair-posted {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -43,4 +43,9 @@ export interface Patch {
   errorCode: string | null
   errorMessage: string | null
   createdAt: string
+  /** Onaylayip PR'a oneri olarak yazan kullanici; giris kapaliysa "local". */
+  approvedBy: string | null
+  approvedAt: string | null
+  /** Onayla PR'a yazilan GitHub incelemesi. */
+  reviewUrl: string | null
 }

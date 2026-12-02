@@ -7,8 +7,8 @@ export const CAPABILITIES = {
   patch: true,
   /** Test uretimi ve sandbox dogrulamasi sozlesmede sonraki haftaya birakildi. */
   validation: false,
-  /** Onay ve commit icin uc nokta yok. */
-  approval: false,
+  /** Backend: POST /api/v1/patches/{id}/approve (PR'a oneri olarak yazar). */
+  approval: true,
   /** Saglayici backend ayarindan gelir; secim ucu yok. */
   modelSelection: false,
 } as const

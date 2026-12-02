@@ -98,7 +98,10 @@ export default function PatchHistoryPage() {
             ))}
           </ul>
           <p className="footnote">
-            {patches.length === 1 ? 'One patch so far.' : `Showing the latest ${patches.length} patches.`}</p>
+            {patches.length === 1
+              ? 'One patch so far.'
+              : `Showing the latest ${patches.length} patches.`}
+          </p>
         </>
       )}
     </>
@@ -125,6 +128,10 @@ function Summary({ patches }: { patches: Patch[] }) {
       <div>
         <dt>Outdated</dt>
         <dd>{outdated}</dd>
+      </div>
+      <div>
+        <dt>Posted to PR</dt>
+        <dd>{patches.filter((patch) => patch.approvedAt).length}</dd>
       </div>
     </dl>
   )
@@ -168,6 +175,7 @@ function PatchRow({ patch }: { patch: Patch }) {
           {repoName(patch.repo)} #{patch.prNumber} · <code>{patch.file}</code> · commit{' '}
           <code>{shortSha(patch.sourceSha)}</code>
           {patch.stale && patch.status === 'READY' && <span className="patch-stale">Outdated</span>}
+          {patch.approvedAt && <span className="patch-posted">Posted to PR</span>}
         </p>
         {note && <p className="patch-note">{note}</p>}
       </div>
