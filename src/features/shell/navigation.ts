@@ -49,12 +49,11 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Repair',
     items: [
       { to: '/app/patches', label: 'Patch history', icon: PatchMark },
-      { to: '/app/validation', label: 'Validation', icon: ValidationMark, planned: true },
+      { to: '/app/validation', label: 'Validation', icon: ValidationMark },
     ],
   },
   {
     label: 'Research',
-    planned: true,
     items: [{ to: '/app/experiments', label: 'Model experiments', icon: ExperimentMark }],
   },
 ]
@@ -90,5 +89,7 @@ export function viewOf(pathname: string): View {
   if (isPlanned(found.group, found.item)) return 'planned'
   if (found.item.to === '/app/analyses') return 'reviews'
   if (found.item.to === '/app/patches') return 'patches'
-  return found.item.to === '/app/repositories' ? 'repositories' : 'overview'
+  if (found.item.to === '/app/repositories') return 'repositories'
+  // Validation ve Model experiments gibi sayfalar varsayilan genislikte acilir.
+  return found.item.to === '/app' ? 'overview' : 'other'
 }

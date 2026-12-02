@@ -247,8 +247,8 @@ function Workspace({ analysis, onCheck }: { analysis: AnalysisDetail; onCheck: (
           ) : (
             <div className="detail-repair repair-lead" key={`${selected.id}-${params.tab}`}>
               {params.tab === 'patch' && <PatchPanel finding={selected} />}
-              {params.tab === 'validation' && <ValidationPanel />}
-              {params.tab === 'approval' && <ApprovalPanel headSha={analysis.headSha} />}
+              {params.tab === 'validation' && <ValidationPanel finding={selected} />}
+              {params.tab === 'approval' && <ApprovalPanel finding={selected} />}
             </div>
           )}
         </div>

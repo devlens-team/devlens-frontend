@@ -1,6 +1,6 @@
 import { isAxiosError } from 'axios'
 import { useCallback, useEffect, useState } from 'react'
-import { generatePatch, getLatestPatch } from '@/api/patchApi'
+import { approvePatch, generatePatch, getLatestPatch } from '@/api/patchApi'
 import { useWhileRunning } from '@/hooks/useWhileRunning'
 import type { Patch } from '@/types/repair'
 
@@ -23,6 +23,15 @@ const FAILURES: Record<string, string> = {
   rate_limited: 'The model request limit was reached. Wait, then try again.',
   interrupted: 'The backend stopped while the patch was being generated. Try again.',
   busy: 'Too many jobs were waiting. Try again in a few minutes.',
+}
+
+/** Onay reddedilirse nedeni (backend ProblemDetail.reason). */
+const APPROVAL_REJECTED: Record<string, string> = {
+  NOT_READY: 'Only a ready patch can be approved.',
+  STALE: 'The pull request has a newer commit. Generate the patch again, then approve it.',
+  PULL_REQUEST_CLOSED: 'The pull request is closed, so nothing was posted.',
+  GITHUB_UNAVAILABLE:
+    'GitHub refused the comment or could not be reached. Check that the DevLens app can write to pull requests.',
 }
 
 export function describePatchFailure(code: string | null): string {
@@ -77,5 +86,32 @@ export function usePatch(findingId: string) {
     )
   }
 
-  return { state, patch, starting, problem, generate }
+  const [approving, setApproving] = useState(false)
+  const [approvalProblem, setApprovalProblem] = useState<string | null>(null)
+
+  function approve() {
+    if (!patch) return
+    setApproving(true)
+    setApprovalProblem(null)
+    approvePatch(patch.id).then(
+      (approved) => {
+        setApproving(false)
+        setState({ status: 'ok', patch: approved })
+      },
+      (error: unknown) => {
+        setApproving(false)
+        const data: unknown = isAxiosError(error) ? error.response?.data : undefined
+        const reason =
+          data && typeof data === 'object' && 'reason' in data ? String(data.reason) : undefined
+        // Baska bir sekmeden onaylanmis; guncel hali goster.
+        if (reason === 'ALREADY_APPROVED') void load()
+        else
+          setApprovalProblem(
+            (reason && APPROVAL_REJECTED[reason]) || 'The patch was not posted. Try again.',
+          )
+      },
+    )
+  }
+
+  return { state, patch, starting, problem, generate, approving, approvalProblem, approve }
 }

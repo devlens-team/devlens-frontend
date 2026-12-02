@@ -1,0 +1,222 @@
+/* Model experiments: model secimi ve modele gore karsilastirma. */
+
+.xp-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+  align-items: start;
+  gap: var(--space-5);
+  margin: 0 0 var(--space-5);
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+}
+
+.xp-choice h2,
+.xp-block h2 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+
+.xp-choice p {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.xp-choice .xp-changed {
+  margin-top: 6px;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.xp-select {
+  display: grid;
+  gap: 6px;
+}
+
+.xp-select label {
+  color: var(--text-soft);
+  font-size: var(--fs-caption);
+}
+
+/* Tarayicinin oku kapatilir; ok ikonla, alanin icinde verilir. */
+.xp-field {
+  position: relative;
+  display: block;
+}
+
+.xp-field select {
+  width: 100%;
+  height: 40px;
+  padding: 0 38px 0 12px;
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: 400 var(--fs-ui) var(--font-code);
+  cursor: pointer;
+  appearance: none;
+  transition:
+    border-color var(--fast) var(--ease),
+    background-color var(--fast) var(--ease);
+}
+
+.xp-field option {
+  background: var(--surface-float);
+  color: var(--text);
+}
+
+.xp-field svg {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 15px;
+  height: 15px;
+  color: var(--text-soft);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+@media (hover: hover) {
+  .xp-field select:enabled:hover {
+    border-color: var(--line-strong);
+    background: var(--surface-hover);
+  }
+}
+
+.xp-field select:focus-visible {
+  outline: 2px solid var(--beam);
+  outline-offset: 2px;
+}
+
+.xp-field select:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.xp-status {
+  color: var(--text-soft);
+  font-size: var(--fs-caption);
+}
+
+.xp-choice .xp-problem {
+  color: var(--critical);
+  font-size: var(--fs-caption);
+}
+
+.xp-block {
+  margin: 0 0 var(--space-5);
+}
+
+.xp-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+}
+
+.xp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.xp-table th,
+.xp-table td {
+  padding: 10px 16px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.xp-table tr > :first-child {
+  text-align: left;
+}
+
+.xp-table thead th {
+  color: var(--text-soft);
+  font-size: var(--fs-caption);
+  font-weight: 400;
+}
+
+.xp-table tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.xp-table tbody th {
+  font-weight: 400;
+}
+
+.xp-none {
+  color: var(--text-soft);
+}
+
+.xp-empty {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.xp-commits {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp-commits > li {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+}
+
+.xp-commit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: baseline;
+  margin: 0 0 8px;
+}
+
+.xp-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp-results a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.xp-results a:hover {
+  background: var(--surface-hover);
+}
+
+.xp-results a:focus-visible {
+  outline: 2px solid var(--beam);
+  outline-offset: 2px;
+}
+
+.xp-results span {
+  color: var(--text-soft);
+  font-size: var(--fs-caption);
+}
+
+@media (max-width: 760px) {
+  .xp-choice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

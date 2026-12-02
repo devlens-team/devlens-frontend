@@ -29,3 +29,9 @@ export async function listPatches(signal?: AbortSignal): Promise<Patch[]> {
   const { data } = await apiClient.get<Patch[]>('/patches', { signal })
   return data
 }
+
+/** Insan onayi: duzeltmeyi PR'a GitHub onerisi olarak yazar. */
+export async function approvePatch(patchId: string): Promise<Patch> {
+  const { data } = await apiClient.post<Patch>(`/patches/${encodeURIComponent(patchId)}/approve`)
+  return data
+}
