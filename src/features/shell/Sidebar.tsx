@@ -10,7 +10,7 @@ import {
 } from '@/components/icons'
 import { useSession } from '@/features/auth/session'
 import ConfirmDialog from '@/features/shell/ConfirmDialog'
-import { API_TEXT, isActive, NAV_GROUPS } from '@/features/shell/navigation'
+import { API_TEXT, isActive, isPlanned, NAV_GROUPS } from '@/features/shell/navigation'
 import { repoName, type ApiState } from '@/features/workspace/workspace'
 
 export interface SidebarProps {
@@ -133,7 +133,7 @@ export default function Sidebar({
                     to={item.to}
                     aria-current={isActive(item, pathname) ? 'page' : undefined}
                     title={
-                      group.planned
+                      isPlanned(group, item)
                         ? `${item.label}: planned, not available yet`
                         : collapsed
                           ? item.label
@@ -143,6 +143,9 @@ export default function Sidebar({
                   >
                     <item.icon />
                     <span className="side-text">{item.label}</span>
+                    {!group.planned && item.planned && (
+                      <small className="side-text side-planned">Planned</small>
+                    )}
                   </Link>
                 </li>
               ))}

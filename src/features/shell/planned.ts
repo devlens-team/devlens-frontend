@@ -1,12 +1,6 @@
 /* Planli ekranlarin kullaniciya gorunen metni. Gelistirme notlari docs/TEKNIK-NOTLAR.md icindedir. */
 
 export const PLANNED = {
-  patches: {
-    title: 'Patch history',
-    summary: 'Suggested fixes for findings, and what happened to each of them.',
-    empty: 'No patches yet',
-    detail: 'DevLens does not generate patches yet. When it does, they will be listed here.',
-  },
   validation: {
     title: 'Validation',
     summary: 'Sandbox runs that test a suggested patch before anyone approves it.',

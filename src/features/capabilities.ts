@@ -3,8 +3,8 @@
  * bilesene veri ve eylem verilir; ekran yerlesimi degismez. Kapali olan hicbir eylem tiklanamaz.
  */
 export const CAPABILITIES = {
-  /** AI sozlesmesinde POST /v1/patch tanimli, kodda yok. */
-  patch: false,
+  /** Backend: POST /api/v1/findings/{id}/patch. */
+  patch: true,
   /** Test uretimi ve sandbox dogrulamasi sozlesmede sonraki haftaya birakildi. */
   validation: false,
   /** Onay ve commit icin uc nokta yok. */

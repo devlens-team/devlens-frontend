@@ -13,6 +13,8 @@ interface Props {
   position: number
   total: number
   onStep: (step: 1 | -1) => void
+  /** Suggested patch sekmesini acar. */
+  onPatch?: () => void
 }
 
 /** AI sozlesmesindeki kategoriden bulgunun turu. */
@@ -25,7 +27,15 @@ function kindOf(category: string): string {
  * Secili bulgu: ne, nerede, neden. Metinler modelden gelir ve duz metin olarak basilir.
  * Backend yalnizca kanit satirlarini verir; tam dosya ya da diff gibi gosterilmez.
  */
-export default function FindingStage({ finding, repo, headSha, position, total, onStep }: Props) {
+export default function FindingStage({
+  finding,
+  repo,
+  headSha,
+  position,
+  total,
+  onStep,
+  onPatch,
+}: Props) {
   return (
     <article className="detail-finding" aria-labelledby="finding-title">
       <header className="detail-heading" data-severity={finding.severity}>
@@ -79,8 +89,8 @@ export default function FindingStage({ finding, repo, headSha, position, total, 
       </section>
 
       <div className="detail-next repair-lead">
-        <PlannedAction label="Generate patch" available={CAPABILITIES.patch} />
-        <p>Next step, not available yet: a suggested fix for this finding.</p>
+        <PlannedAction label="Suggest a patch" available={CAPABILITIES.patch} onClick={onPatch} />
+        <p>Next step: a suggested fix for this finding, checked against the reviewed code.</p>
       </div>
     </article>
   )

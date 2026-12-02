@@ -1,0 +1,187 @@
+/* Patch history: uretilen duzeltmelerin listesi. */
+
+.patch-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0 0 var(--space-5);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--line);
+}
+
+.patch-summary > div {
+  padding: 12px 16px;
+  background: var(--surface);
+}
+
+.patch-summary dt {
+  color: var(--text-soft);
+  font-size: var(--fs-caption);
+}
+
+.patch-summary dd {
+  margin: 2px 0 0;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.patch-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.patch-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.patch-row:hover {
+  background: var(--surface-hover);
+}
+
+.patch-row:focus-visible {
+  outline: 2px solid var(--beam);
+  outline-offset: 2px;
+}
+
+.patch-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-soft);
+  font-size: 0.8rem;
+}
+
+.patch-state::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.patch-state[data-status='READY']::before {
+  background: var(--blue);
+}
+
+.patch-state[data-status='FAILED']::before {
+  background: var(--warm);
+}
+
+.patch-state[data-status='RUNNING']::before {
+  border: 1.5px solid var(--blue);
+  background: transparent;
+}
+
+.patch-main {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.patch-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.patch-title b {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.patch-severity {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-soft);
+  font-size: var(--fs-caption);
+}
+
+.patch-where,
+.patch-note {
+  color: var(--text-soft);
+  font-size: var(--fs-ui);
+  overflow-wrap: anywhere;
+}
+
+.patch-note {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--text-faint);
+}
+
+.patch-stale {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border: 1px solid var(--warm);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.7rem;
+}
+
+.patch-side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+  white-space: nowrap;
+}
+
+.patch-side svg {
+  width: 14px;
+  height: 14px;
+}
+
+.patch-lines b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.patch-lines b[data-kind='added'] {
+  color: var(--ok);
+}
+
+.patch-lines b[data-kind='removed'] {
+  color: var(--critical);
+}
+
+.patch-empty a {
+  display: inline-block;
+  margin-top: var(--space-3);
+  color: var(--beam);
+}
+
+@media (max-width: 760px) {
+  .patch-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .patch-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .patch-side {
+    justify-content: space-between;
+  }
+}

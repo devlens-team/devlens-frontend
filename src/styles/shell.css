@@ -210,6 +210,11 @@ button.side-scope {
   text-transform: none;
 }
 
+.side-group .side-planned {
+  margin-left: auto;
+  color: var(--text-faint);
+}
+
 .side-group ul {
   display: grid;
   gap: 1px;
