@@ -1,0 +1,613 @@
+/*
+ * Reviews, yeni sistem: Overview'daki cam ve tipografi dili. Yerlesimi reviews.css verir,
+ * gorunumu bu dosya kurar; bu yuzden ondan sonra yuklenir. Degerler tokens.css'ten gelir.
+ */
+
+.shell[data-view='reviews'] .workspace-main {
+  max-width: 1480px;
+  padding: 28px var(--page-gutter) 56px;
+}
+
+.shell .rv {
+  min-height: 0;
+  gap: 20px;
+}
+
+.shell .rv[data-preview-open] {
+  grid-template-columns: minmax(0, 1fr) 360px;
+}
+
+.shell .rv-main {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+/* --- Baslik: Overview ile ayni stil ---------------------------------------------------- */
+
+.shell .rv-head {
+  display: block;
+  padding: 0 0 4px;
+}
+
+.shell .rv .rv-head h1 {
+  font-size: 2.125rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.shell .rv-head p {
+  margin-top: 10px;
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: var(--fs-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Tek cam arac cubugu ------------------------------------------------------------------ */
+
+.shell .rv-bar,
+.shell .rv-scroll,
+.shell .rv-loading,
+.shell .rv-empty,
+.shell .rv-preview {
+  position: relative;
+  border: 0;
+  border-radius: var(--radius-glass);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+}
+
+.shell .rv-bar::after,
+.shell .rv-scroll::after,
+.shell .rv-preview::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--glass-edge);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.shell .rv-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 10px 12px;
+}
+
+.shell .rv-results {
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.05);
+}
+
+.shell .rv-results button {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+}
+
+.shell .rv-results button::after {
+  display: none;
+}
+
+.shell .rv-results button[aria-pressed='true'] {
+  background: var(--glass-active);
+  box-shadow: inset 0 0 0 1px rgb(245 243 239 / 0.1);
+}
+
+.shell .rv-results [data-filter='findings'] i {
+  background: var(--coral);
+}
+
+.shell .rv-results [data-filter='failed'] i {
+  border-color: var(--coral-soft);
+}
+
+.shell .rv-controls {
+  display: contents;
+}
+
+/* dar yerde: sekmeler ve gorunum ustte, depo/siralama/arama alt satirda */
+@container rv (max-width: 1300px) {
+  .shell .rv-results {
+    order: 1;
+  }
+
+  .shell .rv-view {
+    order: 1;
+    margin-left: auto;
+  }
+
+  /* satir sonu: depo, siralama ve arama hep ikinci satirda */
+  .shell .rv-bar::before {
+    content: '';
+    order: 2;
+    flex-basis: 100%;
+    height: 0;
+    margin-block: -5px;
+  }
+
+  .shell .rv-pick {
+    order: 3;
+  }
+
+  .shell .rv-search {
+    order: 4;
+    flex: 1 1 200px;
+    width: auto;
+    min-width: 180px;
+  }
+}
+
+/* acilir kutular: pill, etiketi solgun on ek */
+.shell .rv-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 6px 0 16px;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.06);
+  color: var(--label);
+  font-size: var(--fs-caption);
+}
+
+.shell .rv-pick select {
+  max-width: 220px;
+  height: 100%;
+  padding: 0 10px 0 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: 400 var(--fs-ui) var(--font-body);
+  cursor: pointer;
+}
+
+.shell .rv-pick option {
+  background: #0b1622;
+}
+
+.shell .rv-pick:focus-within,
+.shell .rv-search:focus-within {
+  box-shadow: inset 0 0 0 1px rgb(117 216 255 / 0.55);
+}
+
+.shell .rv-search {
+  width: 252px;
+  height: 40px;
+  padding: 0 8px 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.06);
+}
+
+.shell .rv .kbd {
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.08);
+  color: var(--text-faint);
+  font-family: var(--font-body);
+}
+
+.shell .rv-view {
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.05);
+}
+
+.shell .rv-view::before {
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: var(--glass-active);
+  box-shadow: inset 0 0 0 1px rgb(245 243 239 / 0.1);
+}
+
+.shell .rv-view button {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+}
+
+/* sonuc sayisi, filtre temizleme ve kisayol ipucu: kutusuz, soluk */
+.shell .rv-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 0 8px;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.shell .rv-meta p[role='status'] {
+  margin: 0 auto 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.shell .rv-meta .rv-clear {
+  height: 30px;
+  padding: 0 14px;
+}
+
+.shell .rv-keys {
+  padding-left: 0;
+  border-left: 0;
+}
+
+/* --- Tablo: cizgisiz, bosluklu satirlar -------------------------------------------------------- */
+
+.shell .rv-scroll {
+  padding: 8px 12px 14px;
+}
+
+.shell .rv-table {
+  border-collapse: separate;
+  border-spacing: 0 4px;
+}
+
+.shell .rv-table th,
+.shell .rv-table td {
+  padding: 0 12px;
+}
+
+.shell .rv-table tr > :first-child {
+  padding-left: 16px;
+}
+
+.shell .rv-table tr > :last-child {
+  padding-right: 12px;
+}
+
+.shell .rv-table thead th {
+  top: var(--topbar-height);
+  height: 34px;
+  background: rgb(7 15 25 / 0.97);
+  backdrop-filter: blur(24px);
+  /* alttaki bosluk da kapanir: kayan satirlar baslik ile ilk satir arasindan gorunmez */
+  box-shadow: 0 5px 0 0 rgb(7 15 25 / 0.97);
+  color: var(--label);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.shell .rv-table thead button {
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.shell .rv-table thead th:first-child {
+  border-radius: 999px 0 0 999px;
+}
+
+.shell .rv-table thead th:last-child {
+  border-radius: 0 999px 999px 0;
+}
+
+/* PR basligi: satirlardan belirgin, sade */
+.shell .rv-table .rv-group th {
+  height: 46px;
+  border-radius: 18px;
+  background: rgb(245 243 239 / 0.05);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+.shell .rv-table tbody + tbody .rv-group th {
+  border-top: 16px solid transparent;
+  background-clip: padding-box;
+}
+
+.shell .rv-pr h2 b {
+  font-weight: 500;
+}
+
+.shell .rv-pr h2 .rv-title {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.shell .rv-pr strong {
+  color: var(--coral-soft);
+}
+
+.shell .rv-pr em {
+  color: var(--coral-soft);
+}
+
+.shell .rv .trace-line::before {
+  background: rgb(245 243 239 / 0.14);
+}
+
+.shell .rv .trace-node[data-status='FAILED']::after {
+  border-color: var(--coral-soft);
+  background: transparent;
+}
+
+.shell .rv-table tbody tr:not(.rv-group) {
+  height: 40px;
+  border-bottom: 0;
+}
+
+.shell .rv-table tbody tr:not(.rv-group) > td {
+  background: transparent;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.shell .rv-table tbody tr:not(.rv-group) > :first-child {
+  border-radius: 16px 0 0 16px;
+}
+
+.shell .rv-table tbody tr:not(.rv-group) > :last-child {
+  border-radius: 0 16px 16px 0;
+}
+
+.shell .rv-table tbody tr[data-selected] > td {
+  background: var(--glass-active);
+}
+
+.shell .rv-table tbody tr[data-selected] > :first-child {
+  box-shadow: none;
+}
+
+.shell .rv-commit code {
+  color: var(--sky);
+}
+
+.shell .rv-commit small {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.06);
+}
+
+/* durum: kucuk pill rozet */
+.shell .rv-state .run-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 4px 10px;
+  border-radius: 999px;
+  background: rgb(117 216 255 / 0.1);
+  font-size: var(--fs-caption);
+}
+
+.shell .rv-state .run-state[data-status='FAILED'] {
+  background: rgb(252 115 77 / 0.12);
+}
+
+.shell .rv-state .run-state::before {
+  background: var(--sky);
+}
+
+.shell .rv-state .run-state[data-status='FAILED']::before {
+  background: var(--coral);
+}
+
+.shell .rv-state code {
+  margin-left: 8px;
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  opacity: 0.7;
+}
+
+.shell .rv-count b {
+  font-weight: 500;
+}
+
+.shell .rv-clean {
+  color: var(--ok);
+}
+
+/* severity: sifir olmayan her derece icin renkli nokta ve sayi */
+.shell .rv-table .rv-severity {
+  width: 112px;
+  padding-left: 8px;
+}
+
+.shell .rv-table .rv-duration {
+  width: 72px;
+}
+
+.shell .rv-matrix {
+  display: flex;
+  gap: 14px;
+}
+
+.shell .rv-matrix > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  font-size: var(--fs-ui);
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+
+.shell .rv-matrix > span > i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--severity);
+}
+
+/* ipucu satirin ustunde acilir */
+.shell .rv-matrix [data-tip]::before {
+  top: auto;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  translate: -50% 4px;
+}
+
+.shell .rv-matrix [data-tip]:hover::before {
+  translate: -50% 0;
+}
+
+.shell .rv-table .rv-time,
+.shell .rv-table .rv-duration {
+  color: var(--text-soft);
+}
+
+.shell .rv-actions button[aria-pressed='true'] {
+  background: var(--glass-active);
+  color: var(--sky);
+}
+
+.shell .rv-note {
+  padding: 4px 8px 0;
+}
+
+/* --- Yukleme, bos ve hata -------------------------------------------------------------------- */
+
+.shell .rv-loading {
+  gap: 4px;
+  padding: 14px 12px;
+}
+
+.shell .rv-loading .skeleton {
+  border-radius: 16px;
+}
+
+.shell .rv-empty {
+  padding: 36px 32px;
+}
+
+.shell .rv .rv-empty h2 {
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+}
+
+/* --- Onizleme: ayni yuzeyin cam hali -------------------------------------------------------- */
+
+.shell .rv-preview {
+  position: sticky;
+  top: calc(var(--topbar-height) + 4px);
+  align-self: start;
+  height: calc(100dvh - var(--topbar-height) - 24px);
+  overflow: clip;
+}
+
+.shell .rv-preview > div {
+  position: static;
+  height: 100%;
+}
+
+.shell .rv-preview header,
+.shell .rv-preview footer {
+  border-color: rgb(245 243 239 / 0.07);
+}
+
+.shell .rv .rv-preview-counts {
+  border-block-color: rgb(245 243 239 / 0.07);
+}
+
+.shell .rv-preview-counts li + li {
+  border-left-color: rgb(245 243 239 / 0.07);
+}
+
+.shell .rv-preview-findings li,
+.shell .rv-preview-body dl > div {
+  border-bottom-color: rgb(245 243 239 / 0.07);
+}
+
+.shell .rv-preview-note,
+.shell .rv-preview-failure {
+  border-block-color: rgb(245 243 239 / 0.07);
+}
+
+.shell .rv-preview h2 code {
+  color: var(--sky);
+}
+
+.shell .rv-preview-body nav a {
+  color: var(--sky);
+}
+
+@media (max-width: 1180px) {
+  .shell .rv[data-preview-open] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shell .rv-preview {
+    position: fixed;
+    inset: 0 0 0 auto;
+    height: 100dvh;
+    border-radius: var(--radius-glass) 0 0 var(--radius-glass);
+    background: var(--glass-fill-strong), #08121c;
+  }
+}
+
+/* --- Olculer ------------------------------------------------------------------------------------- */
+
+@container rv (max-width: 900px) {
+  .shell .rv-matrix {
+    gap: 10px;
+  }
+}
+
+@container rv (max-width: 640px) {
+  .shell .rv-bar {
+    padding: 8px;
+  }
+
+  .shell .rv-search {
+    width: 100%;
+  }
+
+  .shell .rv-table tbody tr:not(.rv-group) {
+    padding: 10px 16px;
+    border-radius: 16px;
+  }
+
+  .shell .rv-table tbody tr:not(.rv-group) > td,
+  .shell .rv-table tbody tr:not(.rv-group) > :first-child,
+  .shell .rv-table tbody tr:not(.rv-group) > :last-child {
+    border-radius: 0;
+  }
+
+  .shell .rv-table tbody tr[data-selected] {
+    background: var(--glass-active);
+  }
+}
+
+@media (hover: hover) {
+  .shell .rv-table tbody tr:not(.rv-group):hover > td {
+    background: var(--glass-hover);
+  }
+
+  .shell .rv-table tbody tr[data-selected]:hover > td {
+    background: var(--glass-active);
+  }
+
+  .shell .rv-table tbody tr:not(.rv-group):hover .rv-actions > span {
+    color: var(--text);
+  }
+}
+
+@container rv (max-width: 780px) {
+  .shell .rv-commit {
+    white-space: normal;
+  }
+
+  .shell .rv-commit small {
+    display: inline-block;
+    margin: 2px 0 0 6px;
+  }
+}

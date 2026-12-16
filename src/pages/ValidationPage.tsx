@@ -11,6 +11,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useWhileRunning } from '@/hooks/useWhileRunning'
 import type { Validation, ValidationStatus } from '@/types/repair'
 import '@/styles/patches.css'
+import '@/styles/pages-glass.css'
 
 type Loaded = { status: 'loading' } | { status: 'ok'; data: Validation[] } | { status: 'error' }
 
@@ -59,10 +60,8 @@ export default function ValidationPage() {
         <div>
           <p className="eyebrow">Repair</p>
           <h1>Validation</h1>
-          <p>
-            Suggested patches tested in a sandbox with no network access, newest first. A passing
-            run does not apply anything; approval still decides.
-          </p>
+          <p>Patches tested in a sandbox with no network, newest first. Approval still decides.</p>
+          {runs.length > 0 && <p className="page-summary">{summaryOf(runs)}</p>}
         </div>
       </div>
 
@@ -92,7 +91,6 @@ export default function ValidationPage() {
       )}
       {state.status === 'ok' && runs.length > 0 && (
         <>
-          <Summary runs={runs} />
           <ul className="patch-list">
             {runs.map((run) => (
               <li key={run.id}>
@@ -109,32 +107,21 @@ export default function ValidationPage() {
   )
 }
 
-function Summary({ runs }: { runs: Validation[] }) {
+/** Yalnizca sifirdan buyuk sayilar tek satirda yazilir. */
+function summaryOf(runs: Validation[]): string {
   const count = (status: ValidationStatus) => runs.filter((run) => run.status === status).length
-  return (
-    <dl className="patch-summary">
-      <div>
-        <dt>Passed</dt>
-        <dd>{count('PASSED')}</dd>
-      </div>
-      <div>
-        <dt>Failed</dt>
-        <dd>{count('FAILED')}</dd>
-      </div>
-      <div>
-        <dt>No tests</dt>
-        <dd>{count('NO_TESTS')}</dd>
-      </div>
-      <div>
-        <dt>Not completed</dt>
-        <dd>{count('ERROR')}</dd>
-      </div>
-      <div>
-        <dt>Test catches the bug</dt>
-        <dd>{runs.filter((run) => run.testCatchesBug === true).length}</dd>
-      </div>
-    </dl>
-  )
+  const catches = runs.filter((run) => run.testCatchesBug === true).length
+  const parts: [number, string][] = [
+    [count('PASSED'), 'passed'],
+    [count('FAILED'), 'failed'],
+    [count('NO_TESTS'), 'no tests'],
+    [count('ERROR'), 'not completed'],
+    [catches, catches === 1 ? 'test catches the bug' : 'tests catch the bug'],
+  ]
+  return parts
+    .filter(([n]) => n > 0)
+    .map(([n, label]) => `${n} ${label}`)
+    .join(' · ')
 }
 
 function note(run: Validation): string | null {

@@ -1,20 +1,12 @@
 import { Link } from 'react-router-dom'
 import { ChevronIcon, DownIcon, ExternalIcon, PreviewIcon, UpIcon } from '@/components/icons'
 import { formatDate, formatSeconds, shortSha } from '@/features/analyses/format'
-import { RunState, RunTrace, SeverityMark } from '@/features/analyses/marks'
+import { RunState, RunTrace } from '@/features/analyses/marks'
 import { SEVERITIES, SEVERITY_LABEL } from '@/features/analyses/severity'
 import { plural, type PullRequestRuns } from '@/features/overview/model'
 import type { Group, SortKey } from '@/features/reviews/filters'
 import { githubRepoUrl, repoName } from '@/features/workspace/workspace'
-import type { AnalysisSummary, Severity } from '@/types/api'
-
-/** Dar sutun basliklari; tam adlar ekran okuyucuya verilir. */
-const SHORT: Record<Severity, string> = {
-  critical: 'Crit',
-  high: 'High',
-  medium: 'Med',
-  low: 'Low',
-}
+import type { AnalysisSummary } from '@/types/api'
 
 interface Shared {
   previewId: string | null
@@ -68,11 +60,7 @@ export default function RunTable({ groups, runs, all, sort, onSort, ...shared }:
             </th>
             <th scope="col" className="rv-severity">
               <span className="visually-hidden">Findings by severity</span>
-              <span className="rv-matrix" aria-hidden="true">
-                {SEVERITIES.map((level) => (
-                  <span key={level}>{SHORT[level]}</span>
-                ))}
-              </span>
+              <span aria-hidden="true">Severity</span>
             </th>
             <th scope="col" className="rv-duration">
               Duration
@@ -236,17 +224,17 @@ function Row({
         )}
       </td>
       <td className="rv-severity">
-        {noResult || run.findingCount === 0 ? (
+        {noResult || SEVERITIES.every((level) => run.severityCounts[level] === 0) ? (
           <span className="rv-none">–</span>
         ) : (
           <span className="rv-matrix">
-            {SEVERITIES.map((level) => (
+            {SEVERITIES.filter((level) => run.severityCounts[level] > 0).map((level) => (
               <span
                 key={level}
                 data-severity={level}
-                data-zero={run.severityCounts[level] === 0 || undefined}
+                data-tip={`${run.severityCounts[level]} ${SEVERITY_LABEL[level].toLowerCase()}`}
               >
-                <SeverityMark severity={level} />
+                <i aria-hidden="true" />
                 {run.severityCounts[level]}
                 <span className="visually-hidden"> {SEVERITY_LABEL[level]}</span>
               </span>

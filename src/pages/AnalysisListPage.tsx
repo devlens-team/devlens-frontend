@@ -20,6 +20,7 @@ import { groupByRepo, useWorkspace } from '@/features/workspace/workspace'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import '@/styles/workbench.css'
 import '@/styles/reviews.css'
+import '@/styles/reviews-glass.css'
 
 /** Liste ucu en fazla bu kadar analiz dondurur. */
 const LIST_LIMIT = 50
@@ -129,32 +130,16 @@ export default function AnalysisListPage() {
     <div className="rv" data-preview-open={preview !== null || undefined}>
       <div className="rv-main">
         <header className="rv-head">
-          <div>
-            <h1>Reviews</h1>
-            <p>
-              {ready
-                ? `${plural(data.length, 'analysis run')} across ${plural(pullRequests.length, 'pull request')}`
-                : 'Pull request analyses'}
-            </p>
-          </div>
-          <label className="rv-search">
-            <SearchIcon />
-            <span className="visually-hidden">Search reviews</span>
-            <input
-              ref={search}
-              type="search"
-              value={query}
-              placeholder="Search title, author or commit"
-              aria-keyshortcuts="/"
-              onChange={(event) => setQuery(event.target.value)}
-            />
-            <kbd className="kbd" aria-hidden="true">
-              /
-            </kbd>
-          </label>
+          <h1>Reviews</h1>
+          <p>
+            {ready
+              ? `${plural(data.length, 'analysis run')} across ${plural(pullRequests.length, 'pull request')}`
+              : 'Pull request analyses'}
+          </p>
         </header>
 
-        <div className="rv-filters">
+        {/* Tek cam arac cubugu: solda sonuc sekmeleri, sagda depo, siralama, arama ve gorunum. */}
+        <div className="rv-bar">
           <div className="rv-results" role="group" aria-label="Filter by result">
             {(Object.keys(FILTERS) as FilterKey[]).map((key) => (
               <button
@@ -170,42 +155,59 @@ export default function AnalysisListPage() {
               </button>
             ))}
           </div>
-          <div className="ds-seg rv-view" role="group" aria-label="Group rows">
-            <button type="button" aria-pressed={!flat} onClick={() => update({ view: null })}>
-              By pull request
-            </button>
-            <button type="button" aria-pressed={flat} onClick={() => update({ view: 'runs' })}>
-              All runs
-            </button>
+          <div className="rv-controls">
+            <label className="rv-pick">
+              <span>Repository</span>
+              <select value={repo ?? ''} onChange={(event) => update({ repo: event.target.value })}>
+                <option value="">All repositories</option>
+                {repos.map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+                {repo && !repos.includes(repo) && <option>{repo}</option>}
+              </select>
+            </label>
+            <label className="rv-pick">
+              <span>Sort</span>
+              <select
+                value={sort}
+                onChange={(event) =>
+                  update({ sort: event.target.value === 'newest' ? null : event.target.value })
+                }
+              >
+                {Object.entries(SORTS).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="rv-search">
+              <SearchIcon />
+              <span className="visually-hidden">Search reviews</span>
+              <input
+                ref={search}
+                type="search"
+                value={query}
+                placeholder="Search title, author or commit"
+                aria-keyshortcuts="/"
+                onChange={(event) => setQuery(event.target.value)}
+              />
+              <kbd className="kbd" aria-hidden="true">
+                /
+              </kbd>
+            </label>
+            <div className="ds-seg rv-view" role="group" aria-label="Group rows">
+              <button type="button" aria-pressed={!flat} onClick={() => update({ view: null })}>
+                By pull request
+              </button>
+              <button type="button" aria-pressed={flat} onClick={() => update({ view: 'runs' })}>
+                All runs
+              </button>
+            </div>
           </div>
         </div>
 
-        <div className="rv-tools">
-          <label>
-            <span>Repository</span>
-            <select value={repo ?? ''} onChange={(event) => update({ repo: event.target.value })}>
-              <option value="">All repositories</option>
-              {repos.map((name) => (
-                <option key={name}>{name}</option>
-              ))}
-              {repo && !repos.includes(repo) && <option>{repo}</option>}
-            </select>
-          </label>
-          <label>
-            <span>Sort</span>
-            <select
-              value={sort}
-              onChange={(event) =>
-                update({ sort: event.target.value === 'newest' ? null : event.target.value })
-              }
-            >
-              {Object.entries(SORTS).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
+        <div className="rv-meta">
           {filtered && (
             <button type="button" className="ds-btn rv-clear" onClick={clearFilters}>
               <CrossIcon />

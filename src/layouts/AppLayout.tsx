@@ -18,7 +18,9 @@ import {
   useWorkspaceData,
 } from '@/features/workspace/workspace'
 import '@/styles/ds.css'
+import '@/styles/tokens.css'
 import '@/styles/shell.css'
+import '@/styles/sidebar.css'
 
 /** Bu genislikten dar ekranda kenar menusu gizlenir, ust cubuktaki dugmeyle acilir. */
 const COMPACT = '(max-width: 960px)'
@@ -126,7 +128,15 @@ export default function AppLayout() {
     navigate(`${scoped ? pathname : '/app'}${query}`, { replace: scoped })
   }
 
-  const side = { pathname, repos, scope, onScope: chooseRepo, api }
+  const side = {
+    pathname,
+    repos,
+    scope,
+    onScope: chooseRepo,
+    api,
+    onSearch: () => setOpen({ box: 'search', path: pathname }),
+    runs: list,
+  }
 
   return (
     <div className="shell" data-view={view} data-collapsed={(!compact && collapsed) || undefined}>
@@ -176,19 +186,19 @@ export default function AppLayout() {
             <span className="top-note" role="status">
               {workspace.refreshFailed && analyses.status === 'ok' ? 'Refresh failed' : ''}
             </span>
-            <button
-              type="button"
-              className="top-search"
-              aria-label="Search reviews"
-              aria-keyshortcuts="Control+K Meta+K"
-              onClick={() => setOpen({ box: 'search', path: pathname })}
-            >
-              <SearchIcon />
-              <span>Search reviews</span>
-              <kbd className="kbd" aria-hidden="true">
-                Ctrl K
-              </kbd>
-            </button>
+            {/* Genis ekranda arama kenar menusundedir; dar ekranda menu kapali oldugu icin ikon kalir. */}
+            {compact && (
+              <button
+                type="button"
+                className="ds-btn"
+                data-icon
+                aria-label="Search reviews"
+                aria-keyshortcuts="Control+K Meta+K"
+                onClick={() => setOpen({ box: 'search', path: pathname })}
+              >
+                <SearchIcon />
+              </button>
+            )}
             {/* Ayrinti sayfasi kendi istegini yapar; liste yenilemesi orada gosterilmez. */}
             {view !== 'detail' && view !== 'planned' && (
               <button
@@ -211,7 +221,7 @@ export default function AppLayout() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`Open ${githubRepo} on GitHub in a new tab`}
-                title="Open on GitHub"
+                data-tip="Open on GitHub"
               >
                 <ExternalIcon />
               </a>

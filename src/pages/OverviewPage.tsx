@@ -16,6 +16,7 @@ import { repoName, useWorkspace } from '@/features/workspace/workspace'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import type { AnalysisSummary } from '@/types/api'
 import '@/styles/overview-workspace.css'
+import '@/styles/overview-glass.css'
 
 /** Liste ucu en fazla bu kadar analiz dondurur. */
 const LIST_LIMIT = 50

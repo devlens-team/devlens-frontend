@@ -17,6 +17,7 @@ import {
 } from '@/features/workspace/workspace'
 import { useApiData, type ApiData } from '@/hooks/useApiData'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import '@/styles/pages-glass.css'
 
 interface RepoEntry {
   stats: RepoStats

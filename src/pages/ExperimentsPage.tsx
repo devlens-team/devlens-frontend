@@ -7,6 +7,7 @@ import { repoName, useWorkspace } from '@/features/workspace/workspace'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import type { AnalysisSummary } from '@/types/api'
 import '@/styles/experiments.css'
+import '@/styles/pages-glass.css'
 
 const NONE: AnalysisSummary[] = []
 
@@ -22,10 +23,7 @@ export default function ExperimentsPage() {
         <div>
           <p className="eyebrow">Research</p>
           <h1>Model experiments</h1>
-          <p>
-            Choose the model for new reviews, then compare how each model did on the changes DevLens
-            has reviewed.
-          </p>
+          <p>Choose the model for new reviews, then compare how each model did.</p>
         </div>
       </div>
 

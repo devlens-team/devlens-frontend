@@ -1,0 +1,1102 @@
+/*
+ * Kenar menusu: kompakt, icerige gore yukseklikli yuzen cam panel. Acikken 260px, daraltilinca
+ * ~60px'lik hap serit. Simgeler iki halde de ayni yerde durur; yalnizca yazilar solar ve panel
+ * daralir. Degerler tokens.css'ten gelir.
+ */
+
+.shell-side {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  min-width: 0;
+  height: 100vh;
+  height: 100dvh;
+  border-right: 1px solid rgb(245 243 239 / 0.08);
+  background: rgb(2 7 10 / 0.18);
+  backdrop-filter: blur(20px);
+}
+
+/* Kenar menusu ekranin soluna yapisiktir; kart, kose ve golge yok. */
+.side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0 12px 12px;
+}
+
+/* dar ekran cekmecesi kendi camini tasir */
+.side-dialog .side {
+  height: 100%;
+  border-radius: 26px;
+  background: linear-gradient(160deg, rgb(245 243 239 / 0.11), rgb(245 243 239 / 0.05));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.14),
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 30px 70px -28px rgb(0 0 0 / 0.75);
+  backdrop-filter: blur(28px) saturate(150%);
+}
+
+.side::after {
+  display: none;
+}
+
+/* cekmecenin arkasinda isik */
+.side-dialog::before {
+  content: '';
+  position: absolute;
+  top: 22%;
+  right: 12px;
+  bottom: 14%;
+  left: 12px;
+  z-index: -1;
+  border-radius: 50%;
+  background:
+    radial-gradient(60% 42% at 30% 26%, #75d8ff, transparent 72%),
+    radial-gradient(62% 44% at 72% 74%, #fc734d, transparent 72%);
+  filter: blur(60px);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.side-views {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* daraltilmis halde ipuclari ve kullanici menusu panelin disina tasar */
+.shell[data-collapsed] .side-views {
+  overflow: visible;
+}
+
+.side-view {
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+  transition:
+    transform 260ms var(--ease),
+    opacity 220ms var(--ease),
+    visibility 0s linear 0s;
+}
+
+.side-repos {
+  opacity: 0;
+  transform: translateX(100%);
+  visibility: hidden;
+  transition:
+    transform 260ms var(--ease),
+    opacity 220ms var(--ease),
+    visibility 0s linear 260ms;
+}
+
+.side[data-repos] .side-repos {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.side[data-repos] .side-main {
+  opacity: 0;
+  transform: translateX(-28%);
+  visibility: hidden;
+  transition:
+    transform 260ms var(--ease),
+    opacity 200ms var(--ease),
+    visibility 0s linear 260ms;
+}
+
+/* --- Yazilar: daralinca solar ve kisilir -------------------------------------------------------- */
+
+.side .side-text {
+  max-width: 220px;
+  margin-left: 12px;
+  overflow: hidden;
+  opacity: 1;
+  white-space: nowrap;
+  transition:
+    max-width 260ms var(--ease),
+    margin 260ms var(--ease),
+    opacity 180ms var(--ease);
+}
+
+.shell[data-collapsed] .side .side-text {
+  max-width: 0;
+  margin-right: 0;
+  margin-left: 0;
+  opacity: 0;
+}
+
+/* --- Ust: logo, alt baslik, kenar dugmesi ------------------------------------------------------- */
+
+.side-head {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  min-height: 64px;
+  padding: 0 0 0 2px;
+}
+
+.side-brand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 2px 0 2px 2px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.side-brand svg {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.side-brand .side-text {
+  display: grid;
+  margin-left: 10px;
+  line-height: 1.2;
+}
+
+.side-brand b {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+
+.side-brand small {
+  color: var(--text-faint);
+  font-size: 0.71875rem;
+}
+
+.side .side-edge {
+  position: absolute;
+  top: 18px;
+  right: -14px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(150deg, rgb(245 243 239 / 0.2), rgb(245 243 239 / 0.08)), #0b1622;
+  box-shadow:
+    inset 0 0 0 1px rgb(245 243 239 / 0.16),
+    0 8px 20px -8px rgb(0 0 0 / 0.8);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.side .side-edge svg {
+  width: 14px;
+  height: 14px;
+  rotate: 180deg;
+  transition: rotate 260ms var(--ease);
+}
+
+.shell[data-collapsed] .side .side-edge svg {
+  rotate: 0deg;
+}
+
+.side .side-edge:hover {
+  background: linear-gradient(150deg, rgb(245 243 239 / 0.3), rgb(245 243 239 / 0.14)), #0b1622;
+}
+
+.side-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(245 243 239 / 0.07);
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.side-close svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* --- Arama ve depo dugmeleri --------------------------------------------------------------------- */
+
+.side-search,
+.side-scope {
+  display: flex;
+  align-items: center;
+  flex: none;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.22);
+  box-shadow: inset 0 0 0 1px rgb(245 243 239 / 0.06);
+  color: var(--text-faint);
+  font: 400 0.8125rem var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.side-search:hover,
+.side-scope:hover {
+  background: rgb(0 0 0 / 0.3);
+  color: var(--text-soft);
+}
+
+.side-search svg,
+.side-scope svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.side-search .side-text:not(.kbd),
+.side-scope .side-text:not(.side-more) {
+  flex: 1;
+  text-overflow: ellipsis;
+}
+
+.side-scope {
+  margin-top: 8px;
+  color: var(--text-soft);
+}
+
+.side-scope .side-text:not(.side-more) {
+  color: var(--text);
+}
+
+.side .side-search .kbd {
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.08);
+  color: var(--text-faint);
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+}
+
+.side-more {
+  display: grid;
+  place-items: center;
+}
+
+.side-more svg {
+  width: 14px;
+  height: 14px;
+  color: var(--text-faint);
+}
+
+.side-rule {
+  flex: none;
+  height: 0;
+  margin: 0;
+  border: 0;
+  background: rgb(245 243 239 / 0.1);
+  opacity: 0;
+  transition:
+    height 260ms var(--ease),
+    margin 260ms var(--ease),
+    opacity 200ms var(--ease);
+}
+
+.shell[data-collapsed] .side-rule {
+  height: 1px;
+  margin: 8px 10px 0;
+  opacity: 1;
+}
+
+/* --- Gezinme -------------------------------------------------------------------------------------- */
+
+.side nav {
+  position: relative;
+  margin-bottom: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+  scrollbar-width: thin;
+}
+
+.shell[data-collapsed] .side nav {
+  overflow: visible;
+}
+
+/* secili sayfanin cam isareti menu icinde kayarak yer degistirir */
+.side-marker {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 36px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 6px 16px -8px rgb(0 0 0 / 0.5);
+  pointer-events: none;
+}
+
+.side-marker[hidden] {
+  display: none;
+}
+
+.side-marker[data-moving] {
+  transition: translate 260ms var(--ease);
+}
+
+.side-group > p {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  margin: 12px 0 2px;
+  padding: 0 10px;
+  color: var(--label);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition:
+    height 260ms var(--ease),
+    margin 260ms var(--ease),
+    padding 260ms var(--ease);
+}
+
+.side-group > p .side-text {
+  margin-left: 0;
+}
+
+.side-group small {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.07);
+  color: var(--text-faint);
+  font-size: 0.6875rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.shell[data-collapsed] .side-group > p {
+  height: 1px;
+  margin: 8px 10px;
+  padding: 0;
+  background: rgb(245 243 239 / 0.1);
+}
+
+.side-group ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.side-group a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: rgb(245 243 239 / 0.86);
+  font-size: 0.875rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.side-group a svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  stroke-width: 1.5;
+}
+
+.side-group a:hover:not([aria-current]) {
+  background: rgb(255 255 255 / 0.06);
+  color: var(--text);
+}
+
+/* hover: ikon ve yazi 3-4px saga kayar */
+.side-group a svg,
+.side-group a > .side-text:not(.side-planned) {
+  transition:
+    translate 180ms ease,
+    max-width 260ms var(--ease),
+    margin 260ms var(--ease),
+    opacity 180ms var(--ease);
+}
+
+@media (hover: hover) {
+  .shell:not([data-collapsed]) .side-group a:hover svg,
+  .shell:not([data-collapsed]) .side-group a:hover > .side-text:not(.side-planned) {
+    translate: 4px 0;
+  }
+}
+
+.side-group a[aria-current] {
+  color: var(--text);
+}
+
+.side-group a[aria-current] svg {
+  color: var(--sky);
+}
+
+/* --- Alt: kullanici karti ve menusu ------------------------------------------------------------- */
+
+.side-foot {
+  position: relative;
+  flex: none;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgb(245 243 239 / 0.08);
+}
+
+.side-account {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.side-account:hover,
+.side-account[aria-expanded='true'] {
+  background: var(--glass-hover);
+}
+
+.side-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: rgb(245 243 239 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(245 243 239 / 0.14);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.side-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* API durumu: ice erisilebilir, mercan erisilemez */
+.side-avatar i {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  box-shadow: 0 0 0 2px #0a1420;
+}
+
+.side-avatar[data-state='reachable'] i {
+  background: var(--sky);
+  box-shadow:
+    0 0 0 2px #0a1420,
+    0 0 10px rgb(117 216 255 / 0.7);
+}
+
+.side-avatar[data-state='unreachable'] i {
+  background: var(--coral);
+  box-shadow:
+    0 0 0 2px #0a1420,
+    0 0 10px rgb(252 115 77 / 0.7);
+}
+
+.side-who {
+  display: grid;
+  flex: 1;
+  margin-left: 10px;
+  line-height: 1.25;
+}
+
+.side-who b {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.side-who small {
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: 0.71875rem;
+  text-overflow: ellipsis;
+}
+
+.side-who small[data-state='unreachable'] {
+  color: var(--coral-soft);
+}
+
+.side-swap {
+  display: grid;
+  margin-right: 8px;
+  color: var(--text-faint);
+}
+
+.side-swap svg {
+  width: 12px;
+  height: 12px;
+  margin-block: -2px;
+}
+
+.side-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 20;
+  display: grid;
+  gap: 0;
+  padding: 6px;
+  border-radius: 22px;
+  /* panelle ayni buzlu cam: saydam zemin, blur, ince kenar ve ust highlight */
+  background:
+    linear-gradient(160deg, rgb(245 243 239 / 0.13), rgb(245 243 239 / 0.06)), rgb(8 16 26 / 0.42);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.14),
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 24px 50px -20px rgb(0 0 0 / 0.8);
+  backdrop-filter: blur(28px) saturate(150%);
+  animation: side-pop 180ms var(--ease) both;
+}
+
+@keyframes side-pop {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+.shell[data-collapsed] .side-menu {
+  right: auto;
+  bottom: 0;
+  left: calc(100% + 24px);
+  width: 200px;
+}
+
+.side-menu a,
+.side-menu button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(245 243 239 / 0.86);
+  font: 400 0.8125rem var(--font-body);
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.side-menu a + button {
+  position: relative;
+  margin-top: 7px;
+}
+
+/* ogeler arasinda ince ayirici */
+.side-menu a + button::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  right: 12px;
+  left: 12px;
+  height: 1px;
+  background: rgb(245 243 239 / 0.1);
+}
+
+.side-menu a:hover,
+.side-menu button:hover {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--text);
+}
+
+.side-menu a + button:hover {
+  color: var(--coral-soft);
+}
+
+.side-menu svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+/* --- Depo alt paneli ----------------------------------------------------------------------------------- */
+
+.side-repos .side-head {
+  gap: 12px;
+}
+
+.side-return {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgb(245 243 239 / 0.16);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.side-return:hover {
+  background: var(--glass-active);
+}
+
+.side-return svg {
+  width: 15px;
+  height: 15px;
+}
+
+.side-title {
+  display: grid;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.side-title b {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+
+.side-title small {
+  color: var(--text-faint);
+  font-size: 0.75rem;
+}
+
+.side-repo-list {
+  display: grid;
+  gap: 2px;
+  min-height: 0;
+  margin: 6px 0 0;
+  padding: 0;
+  overflow: hidden auto;
+  list-style: none;
+  scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+  scrollbar-width: thin;
+}
+
+.side-repo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--text);
+  font: 400 0.875rem var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.side-repo:hover {
+  background: var(--glass-hover);
+}
+
+.side-repo[aria-pressed='true'] {
+  background: var(--glass-fill-strong);
+  box-shadow:
+    inset 0 0 0 1px rgb(245 243 239 / 0.12),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+.side-repo > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.side-repo small {
+  color: var(--text-faint);
+  font-size: 0.71875rem;
+}
+
+.side-repo-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: rgb(245 243 239 / 0.1);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.side-repo-mark svg {
+  width: 15px;
+  height: 15px;
+}
+
+.side-repo > svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--sky);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side,
+  .side-view,
+  .side-repos,
+  .side-text,
+  .side-rule,
+  .side-marker[data-moving],
+  .side-group > p,
+  .side-edge svg,
+  .side-menu {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* menu aciksa ipucu gizlenir: ikisi ust uste binmesin */
+.side-account[aria-expanded='true']::before {
+  display: none;
+}
+
+/* daraltilmis halde depo paneli yer tutmaz: serit yalnizca ana gorunumun yuksekligindedir */
+.shell[data-collapsed] .side-repos {
+  display: none;
+}
+
+/* --- Rozet, acilir alt ogeler ---------------------------------------------------------------------- */
+
+.side-badge {
+  margin-left: auto;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  color: var(--text-soft);
+  font-size: 0.71875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  transition:
+    width 260ms var(--ease),
+    height 260ms var(--ease),
+    padding 260ms var(--ease),
+    font-size 200ms var(--ease);
+}
+
+/* daraltilmis: ikonun kosesinde kucuk nokta */
+.shell[data-collapsed] .side-badge {
+  position: absolute;
+  top: 6px;
+  left: 22px;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  background: var(--sky);
+  box-shadow: 0 0 0 2px #0b1420;
+  font-size: 0;
+  line-height: 0;
+}
+
+.side-group li {
+  position: relative;
+}
+
+.side-group li[data-expandable] > a {
+  padding-right: 40px;
+}
+
+.side-expand {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.side-expand:hover {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--text);
+}
+
+.side-expand svg {
+  width: 14px;
+  height: 14px;
+  rotate: 180deg;
+  transition: rotate 220ms var(--ease);
+}
+
+.side-expand[aria-expanded='false'] svg {
+  rotate: 0deg;
+}
+
+.side-group li[data-expandable] > a[data-tip] ~ .side-expand,
+.shell[data-collapsed] .side-expand,
+.shell[data-collapsed] .side-sub-wrap {
+  display: none;
+}
+
+.side-sub-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 240ms var(--ease);
+}
+
+.side-sub-wrap[data-open] {
+  grid-template-rows: 1fr;
+}
+
+.side-group .side-sub {
+  display: block;
+  gap: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 0 28px;
+  overflow: hidden;
+  list-style: none;
+}
+
+.side-sub li {
+  position: relative;
+}
+
+/* agac cizgisi: dikey omurga ve her ogeye kisa, yuvarlak dirsek */
+.side-sub {
+  position: relative;
+}
+
+.side-sub::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 24px;
+  left: 18px;
+  border-left: 1px solid rgb(255 255 255 / 0.22);
+}
+
+.side-sub li::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 8px);
+  left: -10px;
+  width: 10px;
+  height: 8px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.22);
+  border-bottom-left-radius: 8px;
+  border-left: 1px solid rgb(255 255 255 / 0.22);
+}
+
+.side-sub a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 10px 0 14px;
+  border-radius: 999px;
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.side-sub a:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: var(--text);
+}
+
+.side-sub a[data-active] {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--text);
+}
+
+.side-sub i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--coral);
+}
+
+.side-sub a[data-tone='clean'] i {
+  background: var(--ok);
+}
+
+.side-sub a[data-tone='failed'] i {
+  background: var(--high);
+}
+
+/* --- Depo paneli: avatar, son PR, zaman ---------------------------------------------------------------- */
+
+.side-repo-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.side-repo-text b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.side-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 8px rgb(252 115 77 / 0.7);
+}
+
+.side-repo > time {
+  align-self: flex-start;
+  margin-top: 2px;
+  color: var(--text-faint);
+  font-size: 0.71875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.side-repo > svg {
+  align-self: flex-start;
+  margin-top: 3px;
+}
+
+.side-repo[aria-pressed='true'] {
+  background: rgb(255 255 255 / 0.1);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+
+.side-repo-list {
+  flex: 0 1 auto;
+}
+
+.side-connect {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.side-connect a {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--cream);
+  box-shadow:
+    -10px 4px 30px -14px rgb(117 216 255 / 0.6),
+    10px 4px 30px -14px rgb(252 115 77 / 0.65);
+  color: var(--lp-black);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.side-connect a:hover {
+  background: #fff;
+}
+
+.side-connect p {
+  margin: 0;
+  color: var(--text-faint);
+  font-size: 0.71875rem;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell:not([data-collapsed]) .side-group a:hover svg,
+  .shell:not([data-collapsed]) .side-group a:hover > .side-text:not(.side-planned) {
+    translate: none;
+  }
+
+  .side-sub-wrap,
+  .side-expand svg,
+  .side-badge {
+    transition: none;
+  }
+}
+
+.shell[data-collapsed] .side-group li[data-expandable] > a {
+  padding-right: 10px;
+}
+
+/* daraltilmis: acma dugmesi biraz kuculur; kirintiyla arasinda en az 16px kalir */
+.shell[data-collapsed] .side .side-edge {
+  top: 20px;
+  right: -10px;
+  width: 24px;
+  height: 24px;
+}
+
+.shell[data-collapsed] .side .side-edge svg {
+  width: 12px;
+  height: 12px;
+}

@@ -1,0 +1,729 @@
+/*
+ * Repositories, Patch history, Validation ve Model experiments: Overview, Reviews ve detay
+ * sayfalarindaki cam ve tipografi dili. Yerlesimi app.css, patches.css ve experiments.css verir;
+ * gorunumu bu dosya kurar. Degerler tokens.css'ten gelir.
+ */
+
+.shell:is([data-view='repositories'], [data-view='patches'], [data-view='other']) .workspace-main {
+  max-width: 1480px;
+  padding-top: 28px;
+}
+
+/* --- Sayfa basi: tek baslik, tek satir aciklama ------------------------------------------------ */
+
+.shell .workspace-main .page-head {
+  margin-bottom: 28px;
+}
+
+.shell .workspace-main .page-head .eyebrow {
+  margin: 0 0 12px;
+  color: var(--label);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.shell .workspace-main .page-head h1 {
+  font-size: 2.125rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.shell .workspace-main .page-head .accent {
+  background: none;
+  color: inherit;
+  -webkit-text-fill-color: currentcolor;
+}
+
+.shell .workspace-main .page-head p:not(.eyebrow) {
+  margin-top: 10px;
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: var(--fs-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell .workspace-main .page-head .page-summary {
+  margin-top: 6px;
+  color: var(--text-soft);
+  font-size: var(--fs-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.shell .footnote {
+  margin-top: 20px;
+  padding-inline: 8px;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+/* --- Ortak cam yuzey ------------------------------------------------------------------------------ */
+
+.shell .repo-card,
+.shell .summary-strip > div,
+.shell .xp-choice,
+.shell .xp-scroll,
+.shell .patch-list,
+.shell .message {
+  position: relative;
+  border: 0;
+  border-radius: var(--radius-glass);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+}
+
+.shell .repo-card::after,
+.shell .summary-strip > div::after,
+.shell .xp-choice::after,
+.shell .xp-scroll::after,
+.shell .patch-list::after,
+.shell .message::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--glass-edge);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.shell .message {
+  padding: 24px 28px;
+}
+
+.shell .message h2 {
+  font-size: 1.375rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.shell .message p {
+  color: var(--text-soft);
+}
+
+.shell .message-error {
+  box-shadow:
+    var(--glass-highlight),
+    inset 0 0 0 1px rgb(252 115 77 / 0.25);
+}
+
+.shell .patch-empty a {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.07);
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* ---------------------------------------------------------------------------------------------------
+ * Repositories
+ * ------------------------------------------------------------------------------------------------ */
+
+/* dort metrik: ayri ayri, havada duran kartlar */
+.shell .summary-strip {
+  gap: 20px;
+  margin-bottom: 20px;
+  border: 0;
+  background: none;
+}
+
+.shell .summary-strip > div {
+  padding: 24px 26px 22px;
+}
+
+.shell .summary-strip div + div {
+  border-left: 0;
+}
+
+.shell .summary-strip dt {
+  color: var(--label);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.shell .summary-strip dd {
+  margin-top: 16px;
+  font-family: var(--font-body);
+  font-size: 3rem;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.shell .repo-grid {
+  gap: 20px;
+}
+
+.shell .repo-card {
+  gap: 18px;
+  padding: 26px 26px 22px;
+}
+
+.shell .repo-card h2 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.shell .repo-owner {
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.shell .stat-icon {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(245 243 239 / 0.07);
+  color: var(--sky);
+}
+
+.shell .repo-card-head {
+  margin-bottom: 0;
+}
+
+.shell .repo-card-head .run-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 12px 3px 10px;
+  border-radius: 999px;
+  background: rgb(117 216 255 / 0.1);
+  color: var(--text);
+  font-size: var(--fs-caption);
+}
+
+.shell .repo-card-head .run-state[data-status='FAILED'] {
+  background: rgb(252 115 77 / 0.12);
+}
+
+.shell .repo-card-head .run-state::before {
+  background: var(--sky);
+}
+
+.shell .repo-card-head .run-state[data-status='FAILED']::before {
+  background: var(--coral);
+}
+
+.shell .meter-label {
+  color: var(--label);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+}
+
+.shell .meter-label strong,
+.shell .repo-section .meter-label strong:not([data-zero]) {
+  color: var(--text);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.shell .meter-label strong[data-zero] {
+  color: var(--ok);
+}
+
+/* ince, yuvarlak bulgu cubugu */
+.shell .split-bar {
+  gap: 3px;
+  height: 4px;
+}
+
+.shell .split-bar i {
+  border-radius: 999px;
+}
+
+.shell .split ul {
+  gap: 6px 16px;
+  margin-top: 12px;
+  color: var(--text-faint);
+}
+
+.shell .split b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.shell .repo-quiet {
+  color: var(--text-faint);
+}
+
+/* bulgu turleri: Reviews'taki pill rozetler */
+.shell .repo-categories li {
+  padding: 3px 11px;
+  border: 0;
+  background: rgb(245 243 239 / 0.07);
+  color: var(--text-soft);
+}
+
+.shell .repo-categories b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* son PR: cizgisiz, hafif koyu zemin */
+.shell .repo-latest {
+  gap: 4px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 18px;
+  background: rgb(2 7 12 / 0.4);
+  box-shadow: inset 0 0 0 1px rgb(245 243 239 / 0.05);
+  transition: background-color var(--fast) var(--ease);
+}
+
+.shell .repo-latest:hover,
+.shell .repo-latest:focus-visible {
+  border: 0;
+  background: rgb(245 243 239 / 0.06);
+}
+
+.shell .repo-latest-label {
+  color: var(--label);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+}
+
+.shell .repo-latest-title {
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+
+.shell .repo-latest-title b {
+  color: var(--text-soft);
+  font-weight: 500;
+}
+
+.shell .repo-latest-meta {
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.shell .repo-failure {
+  border-left-color: var(--coral);
+  color: var(--text-faint);
+}
+
+/* Reviews / Pull requests / Failed: kucuk metrik stili */
+.shell .repo-facts {
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 12px;
+  margin: 2px 0 0;
+}
+
+.shell .repo-facts dt {
+  white-space: nowrap;
+  color: var(--label);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.shell .repo-facts dd {
+  margin-top: 6px;
+  font-size: 1.5rem;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.shell .repo-facts dd[data-warn='true'] {
+  color: var(--coral-soft);
+}
+
+/* View reviews: ikincil pill */
+.shell .repo-card .panel-link {
+  min-height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.07);
+  color: var(--text);
+  font-size: var(--fs-ui);
+  font-weight: 400;
+  text-decoration: none;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.shell .repo-card .panel-link:hover {
+  background: var(--glass-active);
+  text-decoration: none;
+}
+
+/* baglan kartlari: cok soluk cam, kesik cizgi yok */
+.shell .repo-card-new,
+.shell .repo-card-waiting {
+  border: 0;
+}
+
+.shell .repo-card-new {
+  background: rgb(245 243 239 / 0.025);
+  box-shadow: inset 0 0 0 1px rgb(245 243 239 / 0.06);
+  backdrop-filter: none;
+}
+
+.shell .repo-card-new::after {
+  display: none;
+}
+
+.shell .repo-card-new p,
+.shell .repo-card-waiting .repo-quiet {
+  color: var(--text-faint);
+}
+
+.shell .repo-badge {
+  padding: 3px 11px;
+  border: 0;
+  background: rgb(245 243 239 / 0.07);
+  color: var(--text-soft);
+}
+
+.shell .repo-card-link:hover,
+.shell .repo-card-link:focus-visible {
+  border: 0;
+  background: rgb(245 243 239 / 0.05);
+}
+
+/* ---------------------------------------------------------------------------------------------------
+ * Patch history ve Validation
+ * ------------------------------------------------------------------------------------------------ */
+
+.shell .patch-list {
+  gap: 4px;
+  padding: 10px;
+}
+
+.shell .patch-list > li {
+  display: block;
+}
+
+.shell .patch-row {
+  grid-template-columns: 108px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+}
+
+.shell .patch-row:hover {
+  background: var(--glass-hover);
+}
+
+.shell .patch-row:focus-visible {
+  outline: 2px solid rgb(117 216 255 / 0.7);
+  outline-offset: -2px;
+}
+
+/* durum: Reviews'taki pill rozet */
+.shell .patch-state {
+  justify-self: start;
+  gap: 7px;
+  padding: 4px 12px 4px 10px;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.07);
+  color: var(--text);
+  font-size: var(--fs-caption);
+}
+
+.shell .patch-state[data-status='READY'],
+.shell .patch-state[data-status='PASSED'],
+.shell .patch-state[data-status='RUNNING'] {
+  background: rgb(117 216 255 / 0.1);
+}
+
+.shell .patch-state[data-status='FAILED'] {
+  background: rgb(252 115 77 / 0.12);
+}
+
+.shell .patch-state[data-status='READY']::before,
+.shell .patch-state[data-status='PASSED']::before {
+  background: var(--sky);
+}
+
+.shell .patch-state[data-status='RUNNING']::before {
+  border-color: var(--sky);
+}
+
+.shell .patch-state[data-status='FAILED']::before {
+  background: var(--coral);
+}
+
+.shell .patch-title b {
+  font-weight: 500;
+}
+
+/* severity: renkli kucuk nokta */
+.shell .patch-severity .severity-bars {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--severity);
+}
+
+.shell .patch-severity .severity-bars i {
+  display: none;
+}
+
+.shell .patch-severity {
+  color: var(--text-soft);
+}
+
+.shell .patch-where {
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.shell .patch-where code {
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.shell .patch-note {
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.shell .patch-stale,
+.shell .patch-posted {
+  padding: 2px 9px;
+  border: 0;
+  background: rgb(245 243 239 / 0.07);
+  color: var(--text-soft);
+}
+
+.shell .patch-stale {
+  background: rgb(252 115 77 / 0.12);
+  color: var(--coral-soft);
+}
+
+.shell .patch-posted {
+  background: rgb(117 216 255 / 0.1);
+  color: var(--text);
+}
+
+.shell .patch-side {
+  gap: 16px;
+  color: var(--text-faint);
+}
+
+.shell .patch-lines b {
+  font-weight: 500;
+}
+
+.shell .patch-lines b[data-kind='added'] {
+  color: var(--sky);
+}
+
+.shell .patch-lines b[data-kind='removed'] {
+  color: var(--coral-soft);
+}
+
+/* ---------------------------------------------------------------------------------------------------
+ * Model experiments
+ * ------------------------------------------------------------------------------------------------ */
+
+.shell .xp-choice {
+  gap: 28px;
+  margin-bottom: 20px;
+  padding: 26px 28px;
+}
+
+.shell .xp-choice h2,
+.shell .xp-block h2 {
+  margin-bottom: 8px;
+  font-size: 1.375rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.shell .xp-choice p {
+  color: var(--text-faint);
+}
+
+.shell .xp-select label {
+  color: var(--label);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.shell .xp-field select {
+  height: 42px;
+  padding: 0 40px 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(245 243 239 / 0.08);
+}
+
+.shell .xp-field select:enabled:hover {
+  background: var(--glass-active);
+}
+
+.shell .xp-field option {
+  background: #0b1622;
+}
+
+.shell .xp-choice .xp-problem {
+  color: var(--coral-soft);
+}
+
+.shell .xp-block {
+  margin-bottom: 20px;
+}
+
+.shell .xp-block h2 {
+  margin-bottom: 14px;
+  padding-left: 8px;
+  color: var(--label);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* tablo: Reviews tablosuyla ayni dil */
+.shell .xp-scroll {
+  padding: 8px 12px 12px;
+}
+
+.shell .xp-table {
+  border-collapse: separate;
+  border-spacing: 0 4px;
+}
+
+.shell .xp-table th,
+.shell .xp-table td {
+  padding: 0 16px;
+}
+
+.shell .xp-table thead th {
+  height: 34px;
+  background: rgb(7 15 25 / 0.97);
+  color: var(--label);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.shell .xp-table thead th:first-child {
+  border-radius: 999px 0 0 999px;
+}
+
+.shell .xp-table thead th:last-child {
+  border-radius: 0 999px 999px 0;
+}
+
+.shell .xp-table tbody tr {
+  height: 44px;
+  border-top: 0;
+}
+
+.shell .xp-table tbody :is(th, td) {
+  transition: background-color var(--fast) var(--ease);
+}
+
+.shell .xp-table tbody tr > :first-child {
+  border-radius: 16px 0 0 16px;
+}
+
+.shell .xp-table tbody tr > :last-child {
+  border-radius: 0 16px 16px 0;
+}
+
+.shell .xp-table tbody tr:hover > * {
+  background: var(--glass-hover);
+}
+
+/* model adi mono ama normal boyutta */
+.shell .xp-table code,
+.shell .xp-results code {
+  font-size: var(--fs-ui);
+}
+
+.shell .xp-none {
+  color: var(--text-faint);
+  font-style: normal;
+  opacity: 0.8;
+}
+
+.shell .xp-empty {
+  padding: 0 8px;
+  color: var(--text-faint);
+}
+
+.shell .xp-commits {
+  gap: 10px;
+}
+
+.shell .xp-commits > li {
+  padding: 18px 22px;
+  border: 0;
+  border-radius: 22px;
+  background: rgb(245 243 239 / 0.04);
+  box-shadow: inset 0 0 0 1px rgb(245 243 239 / 0.06);
+}
+
+.shell .xp-commit {
+  margin-bottom: 12px;
+}
+
+.shell .xp-commit b {
+  font-weight: 500;
+}
+
+.shell .xp-commit code {
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+/* modeller: kucuk pill, bulgu sayisi ve sure yaninda soluk */
+.shell .xp-results {
+  gap: 8px;
+}
+
+.shell .xp-results a {
+  gap: 10px;
+  min-height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.07);
+  transition: background-color var(--fast) var(--ease);
+}
+
+.shell .xp-results a:hover {
+  background: var(--glass-active);
+}
+
+.shell .xp-results a:focus-visible {
+  outline: 2px solid rgb(117 216 255 / 0.7);
+  outline-offset: 2px;
+}
+
+.shell .xp-results span {
+  color: var(--text-faint);
+}
+
+@media (max-width: 760px) {
+  .shell .patch-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -180,3 +180,11 @@ kutusu ister (`features/shell/ConfirmDialog.tsx`); odak "Stay signed in" uzerind
 ## Gelistirme notu
 
 `/?title=diff` (yalnizca gelistirmede) onceki basligi gosterir.
+
+## /app kabuğu (yeni sistem, 2026-12-14)
+Bu bölüm yukarıdaki eski /app kurallarının yerine geçer; sayfa içerikleri yeni sisteme geçtikçe eski bölümler silinecek.
+- Tek kaynak: `src/styles/tokens.css` (krem metin, gök mavisi `#75d8ff`, mercan `#fc734d`, Instrument Serif + Geist, cam malzeme değişkenleri).
+- Zemin: `.shell::before`, sabit ve animasyonsuz soluk mavi/mercan ışık (opaklık ~0.1–0.2).
+- Sidebar: yüzen cam panel, 24px radius, ikon moduna daralma + `data-tip` CSS ipucu, kayan cam aktif işareti, alt kullanıcı kartı.
+- Üst bar: küçük UPPERCASE kırıntı, cam pill arama/Refresh.
+- Tipografi: /app'te serif kullanilmaz; her sey Geist. Sayfa basliklari 500 (~32-36px, -0.02em), buyuk rakamlar 300 (~44-52px, -0.03em, tabular-nums, birimler kucuk ve soluk), kart basliklari 500 (~20-22px). Instrument Serif yalniz landing ve sign-in'de.
