@@ -1,0 +1,891 @@
+/*
+ * Review detayi, yeni sistem: Overview ve Reviews'taki cam ve tipografi dili. Yerlesimi
+ * inspect.css verir, gorunumu bu dosya kurar. Orta alan en belirgin, yanlar daha sessizdir.
+ */
+
+.shell[data-view='detail'] .workspace-main {
+  padding-top: 28px;
+}
+
+.shell .detail {
+  gap: 24px;
+}
+
+/* --- Baslik: sade blok, meta tek satirda ------------------------------------------------ */
+
+.shell .detail-head {
+  position: relative;
+  align-items: flex-end;
+}
+
+/* GitHub dugmesi saga yaslanir; meta bilgiler tek satirda kalir */
+.shell .detail-head > .ds-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.shell .detail-head > div {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.shell .detail-head > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.shell .detail .detail-head h1 {
+  flex: 0 0 100%;
+  padding-right: 180px;
+  margin-bottom: 6px;
+  font-size: 2.125rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.shell .detail-source,
+.shell .detail-byline,
+.shell .detail-facts {
+  margin: 0;
+  color: var(--text-faint);
+  font-size: var(--fs-ui);
+}
+
+.shell .detail-byline {
+  gap: 2px 14px;
+}
+
+.shell .detail-byline b {
+  color: var(--text-soft);
+}
+
+.shell .detail-source code {
+  color: var(--sky);
+}
+
+.shell .detail-byline code {
+  color: var(--text-soft);
+}
+
+.shell .detail-facts {
+  gap: 4px 14px;
+}
+
+.shell .detail-facts .run-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 12px 3px 10px;
+  border-radius: 999px;
+  background: rgb(117 216 255 / 0.1);
+  color: var(--text);
+  font-size: var(--fs-caption);
+}
+
+.shell .detail-facts .run-state[data-status='FAILED'] {
+  background: rgb(252 115 77 / 0.12);
+}
+
+.shell .detail-facts .run-state::before {
+  background: var(--sky);
+}
+
+.shell .detail-facts .run-state[data-status='FAILED']::before {
+  background: var(--coral);
+}
+
+.shell .detail-head > .ds-btn {
+  height: 40px;
+  padding: 0 20px;
+  border: 0;
+  background: rgb(245 243 239 / 0.07);
+}
+
+.shell .detail-head > .ds-btn:hover {
+  background: var(--glass-active);
+}
+
+.shell .detail-notice {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(245 243 239 / 0.08);
+  color: var(--text-soft);
+}
+
+.shell .detail-notice[data-tone='warning'] {
+  background: rgb(252 115 77 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(252 115 77 / 0.28);
+  color: var(--coral-soft);
+}
+
+.shell .detail-notice a {
+  color: var(--sky);
+}
+
+/* --- Sekmeler: Overview'daki cam hap ----------------------------------------------------- */
+
+.shell .detail-steps .stage-tabs {
+  height: auto;
+  border-bottom: 0;
+}
+
+.shell .detail .stage-tabs [role='tablist'] {
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.05);
+}
+
+.shell .detail .stage-tabs [role='tab'],
+.shell .detail-steps [role='tab']:first-child {
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: var(--fs-ui);
+}
+
+.shell .detail .stage-tabs [role='tab']::before {
+  display: none;
+}
+
+.shell .detail .stage-tabs [role='tab'][aria-selected='true'] {
+  background: var(--glass-active);
+  box-shadow: inset 0 0 0 1px rgb(245 243 239 / 0.1);
+}
+
+.shell .detail-steps > p {
+  margin-top: 14px;
+  padding-left: 6px;
+  color: var(--text-faint);
+}
+
+/* --- Cam yuzeyler ---------------------------------------------------------------------------- */
+
+.shell .detail .card {
+  position: relative;
+  border: 0;
+  border-radius: var(--radius-glass);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* orta alan: en belirgin */
+.shell .detail .detail-panel {
+  background: var(--glass-fill-strong);
+  padding: 32px 36px 32px;
+}
+
+.shell .detail .detail-panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--glass-edge);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* yanlar: daha sade */
+.shell .detail .detail-list,
+.shell .detail .detail-aside {
+  background: linear-gradient(150deg, rgb(245 243 239 / 0.05), rgb(245 243 239 / 0.012) 60%);
+  box-shadow: var(--glass-highlight);
+}
+
+.shell .detail-body {
+  grid-template-columns: 264px minmax(0, 1fr) 280px;
+  gap: 20px;
+}
+
+.shell .detail-body[data-empty] {
+  grid-template-columns: minmax(0, 1fr) 280px;
+}
+
+/* kucuk UPPERCASE etiketler */
+.shell .detail .detail-list h2,
+.shell .detail .detail-aside h2,
+.shell .detail .detail-where h3,
+.shell .detail .detail-explain h3 {
+  color: var(--label);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.shell .detail .detail-where h3,
+.shell .detail .detail-explain h3 {
+  margin-bottom: 14px;
+}
+
+/* --- Bulgu listesi ---------------------------------------------------------------------------- */
+
+.shell .detail-list {
+  padding: 22px 12px 16px;
+}
+
+.shell .detail .detail-list h2 {
+  padding: 0 12px;
+}
+
+.shell .detail-filters select {
+  height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.06);
+}
+
+.shell .detail-filters option {
+  background: #0b1622;
+}
+
+.shell .detail .detail-list ul {
+  gap: 4px;
+  margin-top: 16px;
+}
+
+.shell .detail-list .finding-row {
+  padding: 12px 16px;
+  border-radius: 18px;
+}
+
+.shell .detail-list .finding-row::before {
+  display: none;
+}
+
+.shell .detail-list .finding-row[aria-current] {
+  background: color-mix(in oklab, var(--severity) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--severity) 30%, transparent);
+}
+
+.shell .detail-keys {
+  padding: 16px 12px 0;
+}
+
+.shell .detail .kbd {
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.08);
+  font-family: var(--font-body);
+}
+
+/* --- Secili bulgu ------------------------------------------------------------------------------- */
+
+.shell .detail-finding,
+.shell .detail-repair {
+  gap: 30px;
+}
+
+.shell .detail .detail-heading h2 {
+  margin-top: 6px;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.shell .detail-heading > div:first-child p {
+  color: var(--severity-text, var(--severity));
+}
+
+.shell .detail-lede {
+  max-width: 70ch;
+  margin-top: 4px;
+  color: var(--text-soft);
+  font-size: 1rem;
+}
+
+.shell .detail-step .ds-btn {
+  background: rgb(245 243 239 / 0.07);
+}
+
+.shell .detail-step .ds-btn:disabled {
+  opacity: 0.35;
+}
+
+.shell .detail-explain p {
+  color: var(--text-soft);
+  line-height: 1.75;
+}
+
+/* kod: cam uzerinde koyu panel, vurgulanan satir mercan tonlu ince sol cizgi */
+.shell .detail-panel .editor {
+  border: 0;
+  border-radius: 20px;
+  background: rgb(2 7 12 / 0.62);
+  box-shadow: inset 0 0 0 1px rgb(245 243 239 / 0.07);
+}
+
+.shell .detail-panel .editor figcaption {
+  border-bottom: 1px solid rgb(245 243 239 / 0.06);
+  background: rgb(245 243 239 / 0.03);
+}
+
+.shell .detail-panel .editor-line[data-flagged] {
+  background: rgb(252 115 77 / 0.1);
+  box-shadow: inset 2px 0 0 var(--coral);
+}
+
+.shell .detail-panel .editor-problem {
+  margin-bottom: 4px;
+  border-radius: 14px;
+  background: rgb(252 115 77 / 0.08);
+}
+
+.shell .detail-panel .editor-problem b {
+  color: var(--severity-text, var(--severity));
+  font-weight: 500;
+}
+
+.shell .detail-panel .editor-status {
+  border-top: 1px solid rgb(245 243 239 / 0.06);
+  background: rgb(245 243 239 / 0.025);
+}
+
+.shell .detail-panel .editor-status > span:first-child {
+  color: var(--sky);
+}
+
+.shell .detail-next {
+  padding-top: 24px;
+  border-top: 1px solid rgb(245 243 239 / 0.07);
+}
+
+.shell .detail .ds-btn,
+.shell .detail .planned-action {
+  height: 38px;
+  padding: 0 18px;
+}
+
+.shell .detail .ds-btn[data-icon] {
+  width: 38px;
+  padding: 0;
+}
+
+.shell .detail .ds-btn:not([data-primary]) {
+  border: 0;
+  background: rgb(245 243 239 / 0.07);
+}
+
+.shell .detail .ds-btn:hover:not(:disabled):not([data-primary]) {
+  background: var(--glass-active);
+}
+
+.shell .detail .ds-btn[data-primary] {
+  background: var(--cream);
+  color: var(--lp-black);
+  box-shadow:
+    -10px 4px 30px -14px rgb(117 216 255 / 0.6),
+    10px 4px 30px -14px rgb(252 115 77 / 0.65);
+}
+
+.shell .detail .repair-lead .planned-action:disabled {
+  border: 0;
+  background: rgb(252 115 77 / 0.1);
+  color: var(--coral-soft);
+}
+
+.shell .detail-outcome h2 {
+  font-size: 1.375rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* --- Analiz bilgileri: etiket + deger, cizgi yok ------------------------------------------------ */
+
+.shell .detail-aside {
+  padding: 22px 20px 20px;
+}
+
+.shell .detail .detail-aside h2 {
+  padding: 0;
+}
+
+.shell .detail-confidence {
+  margin: 20px 0 0;
+  padding: 0;
+  border-bottom: 0;
+}
+
+.shell .detail .detail-confidence h3 {
+  color: var(--label);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.shell .detail-confidence p {
+  margin-top: 14px;
+  font-size: 3rem;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.shell .detail-confidence .unit {
+  margin-left: 3px;
+  color: var(--text-faint);
+  font-size: 1.5rem;
+  opacity: 0.8;
+}
+
+.shell .detail-confidence small {
+  display: block;
+  margin-top: 10px;
+}
+
+.shell .detail .detail-aside > dl {
+  display: grid;
+  gap: 18px;
+  margin: 28px 0 0;
+}
+
+.shell .detail-aside dl > div {
+  gap: 4px;
+  padding: 0;
+  border-bottom: 0;
+}
+
+.shell .detail-aside dt {
+  color: var(--label);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.shell .detail .detail-skipped,
+.shell .detail-more dl {
+  margin: 18px 0 0;
+}
+
+.shell .detail-skipped li {
+  border-bottom: 0;
+}
+
+.shell .detail-links {
+  margin: 24px 0 0;
+  padding: 0;
+  border-bottom: 0;
+}
+
+.shell .detail-links a {
+  color: var(--sky);
+}
+
+.shell .detail-aside .detail-runs,
+.shell .detail-aside .detail-more {
+  margin-top: 14px;
+}
+
+.shell .detail-aside summary {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.05);
+}
+
+.shell .detail-runs a {
+  border-radius: 14px;
+}
+
+.shell .detail-runs a[aria-current] {
+  background: var(--glass-active);
+}
+
+.shell .detail-runs code {
+  color: var(--sky);
+}
+
+.shell .detail-runs span[data-status='FAILED'] {
+  color: var(--coral-soft);
+}
+
+.shell .detail-aside .rerun {
+  margin-top: 22px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* --- Yukleme ve hata ------------------------------------------------------------------------------ */
+
+.shell .detail-message {
+  position: relative;
+  border: 0;
+  border-radius: var(--radius-glass);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+}
+
+.shell .detail-loading .skeleton {
+  border-radius: var(--radius-glass);
+}
+
+@container detail (max-width: 1080px) {
+  .shell .detail-body {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .shell .detail-body[data-empty] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container detail (max-width: 640px) {
+  .shell .detail .detail-panel {
+    padding: 22px 18px;
+  }
+}
+
+/* --- Kod bolumu basligi: ikon + soluk metin etiketleri ---------------------------------------- */
+
+.shell .detail-panel .editor-actions {
+  gap: 2px;
+}
+
+.shell .detail-panel .editor-actions button,
+.shell .detail-panel .editor-actions a {
+  gap: 6px;
+  width: auto;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--text-faint);
+  font-size: 0.75rem;
+}
+
+.shell .detail-panel .editor-actions button:hover,
+.shell .detail-panel .editor-actions a:hover {
+  background: var(--glass-hover);
+  color: var(--text);
+}
+
+/* cok dar kod alaninda yalnizca ikon kalir; baslik (title) ipucu verir */
+@container editor (max-width: 340px) {
+  .shell .detail-panel .editor-actions button,
+  .shell .detail-panel .editor-actions a {
+    gap: 0;
+    width: 30px;
+    justify-content: center;
+    padding: 0;
+    font-size: 0;
+  }
+}
+
+/* --- Aside: "All runs of this PR" tek satir, sayi rozet ---------------------------------------- */
+
+.shell .detail-aside summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.shell .detail-aside summary .count {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.09);
+  color: var(--text-soft);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Sekme icerikleri: yama, dogrulama, onay ----------------------------------------------------- */
+
+.shell .detail .repair-panel {
+  gap: 22px;
+}
+
+.shell .detail .repair-panel h3 {
+  font-size: 1.375rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.shell .detail .repair-panel header p {
+  max-width: 64ch;
+  margin-top: 8px;
+  color: var(--text-faint);
+  line-height: 1.6;
+}
+
+/* eylemler: pill. Etkin olan krem, kapali olan cam */
+.shell .detail .planned-action {
+  height: 38px;
+  padding: 0 20px;
+  border: 0;
+  background: var(--cream);
+  color: var(--lp-black);
+  font-size: var(--fs-ui);
+  font-weight: 500;
+  box-shadow:
+    -10px 4px 30px -14px rgb(117 216 255 / 0.6),
+    10px 4px 30px -14px rgb(252 115 77 / 0.65);
+}
+
+.shell .detail .planned-action:hover:not(:disabled) {
+  background: #fff;
+}
+
+.shell .detail .planned-action:disabled {
+  border: 0;
+  background: rgb(245 243 239 / 0.07);
+  box-shadow: none;
+  color: var(--text-faint);
+}
+
+.shell .detail .planned-action[data-busy]:disabled {
+  color: var(--text);
+}
+
+.shell .detail .repair-switch {
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.05);
+}
+
+.shell .detail .repair-switch button {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: var(--fs-caption);
+}
+
+.shell .detail .repair-switch button[aria-pressed='true']:enabled {
+  background: var(--glass-active);
+  box-shadow: inset 0 0 0 1px rgb(245 243 239 / 0.1);
+}
+
+.shell .detail .repair-compare {
+  gap: 20px;
+}
+
+.shell .detail .repair-compare > section > p {
+  margin-bottom: 12px;
+  color: var(--label);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.shell .detail .repair-compare > section > p span {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* diff: Findings'teki kod blogu ile ayni yuzey */
+.shell .detail figure.diff,
+.shell .detail .repair-compare pre.diff,
+.shell .detail .repair-log {
+  border: 0;
+  border-radius: 20px;
+  background: rgb(2 7 12 / 0.62);
+  box-shadow: inset 0 0 0 1px rgb(245 243 239 / 0.07);
+}
+
+.shell .detail figure.diff figcaption {
+  padding: 10px 16px;
+  border-bottom: 1px solid rgb(245 243 239 / 0.06);
+  background: rgb(245 243 239 / 0.03);
+  color: var(--text-soft);
+}
+
+.shell .detail .diff b[data-kind='added'] {
+  color: var(--sky);
+}
+
+.shell .detail .diff b[data-kind='removed'] {
+  color: var(--coral-soft);
+}
+
+.shell .detail .diff-split > div + div {
+  border-left-color: rgb(245 243 239 / 0.07);
+}
+
+.shell .detail .diff-split > div > p {
+  color: var(--label);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* eklenen: ice/mavi ince sol cizgi ve cok hafif mavi zemin; silinen: mercan */
+.shell .detail .diff-row[data-kind='added'] {
+  background: rgb(117 216 255 / 0.07);
+  box-shadow: inset 2px 0 0 var(--sky);
+}
+
+.shell .detail .diff-row[data-kind='removed'] {
+  background: rgb(252 115 77 / 0.08);
+  box-shadow: inset 2px 0 0 var(--coral);
+}
+
+.shell .detail .diff-row[data-kind='added'] .diff-sign {
+  color: var(--sky);
+}
+
+.shell .detail .diff-row[data-kind='removed'] .diff-sign {
+  color: var(--coral-soft);
+}
+
+.shell .detail .repair-empty {
+  border: 0;
+  border-radius: 20px;
+  background: rgb(245 243 239 / 0.04);
+  box-shadow: inset 0 0 0 1px rgb(245 243 239 / 0.06);
+}
+
+.shell .detail .repair-empty[data-busy] b::after {
+  border-color: var(--sky);
+}
+
+.shell .detail .repair-note {
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 18px;
+  background: rgb(252 115 77 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(252 115 77 / 0.2);
+}
+
+.shell .detail .repair-meta {
+  padding-left: 4px;
+}
+
+/* kontroller: etiket + deger, durum pill rozet (Reviews'takiyle ayni) */
+.shell .detail .repair-checks {
+  display: grid;
+  gap: 20px;
+}
+
+.shell .detail .repair-checks li {
+  padding: 0;
+  border-top: 0;
+  gap: 4px 18px;
+}
+
+.shell .detail .repair-checks b {
+  font-weight: 500;
+}
+
+.shell .detail .repair-checks span {
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+  line-height: 1.55;
+}
+
+.shell .detail .repair-checks small {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 4px 10px;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.07);
+  color: var(--text-soft);
+  font-size: var(--fs-caption);
+  white-space: nowrap;
+}
+
+.shell .detail .repair-checks small::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+  opacity: 0.8;
+}
+
+.shell .detail .repair-checks li[data-state='met'] small {
+  background: rgb(117 216 255 / 0.1);
+  color: var(--text);
+}
+
+.shell .detail .repair-checks li[data-state='met'] small::before {
+  background: var(--sky);
+  opacity: 1;
+}
+
+.shell .detail .repair-checks li[data-state='missing'] small,
+.shell .detail .repair-checks li[data-state='warn'] small {
+  background: rgb(252 115 77 / 0.12);
+  color: var(--coral-soft);
+}
+
+.shell .detail .repair-checks li[data-state='planned'] small {
+  border: 0;
+  background: rgb(245 243 239 / 0.07);
+  color: var(--text-faint);
+}
+
+.shell .detail .repair-logs figcaption {
+  color: var(--label);
+  letter-spacing: 0.04em;
+}
+
+/* onay: sade cam kart, birincil aksiyon krem pill */
+.shell .detail .repair-actions {
+  gap: 10px;
+}
+
+.shell .detail .repair-confirm,
+.shell .detail .repair-posted {
+  position: relative;
+  padding: 24px 28px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--glass-fill-strong);
+  box-shadow:
+    var(--glass-highlight),
+    0 20px 50px -28px rgb(0 0 0 / 0.8);
+}
+
+.shell .detail .repair-confirm::after,
+.shell .detail .repair-posted::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--glass-edge);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.shell .detail .repair-confirm p,
+.shell .detail .repair-posted p {
+  color: var(--text-soft);
+  line-height: 1.6;
+}
+
+.shell .detail .repair-confirm code {
+  color: var(--sky);
+}
+
+/* orta alan dar oldugunda yan yana kolonlar alt alta gecer: kod ve kayitlar okunakli kalir */
+@container panel (max-width: 700px) {
+  .shell .detail .repair-compare,
+  .shell .detail .repair-compare[data-ratio='checks'],
+  .shell .detail .diff-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shell .detail .diff-split > div + div {
+    border-top: 1px solid rgb(245 243 239 / 0.07);
+    border-left: 0;
+  }
+}

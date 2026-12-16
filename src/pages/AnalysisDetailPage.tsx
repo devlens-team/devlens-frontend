@@ -12,7 +12,7 @@ import RunHeader from '@/features/inspect/RunHeader'
 import ApprovalPanel from '@/features/repair/ApprovalPanel'
 import PatchPanel from '@/features/repair/PatchPanel'
 import ValidationPanel from '@/features/repair/ValidationPanel'
-import { useInspectorParams, type Tab } from '@/features/review-inspector/selection'
+import { useInspectorParams } from '@/features/review-inspector/selection'
 import StageTabs from '@/features/review-inspector/StageTabs'
 import { isLiveRun, useWorkspace } from '@/features/workspace/workspace'
 import { useApiData } from '@/hooks/useApiData'
@@ -21,14 +21,7 @@ import { useWhileRunning } from '@/hooks/useWhileRunning'
 import type { AnalysisDetail } from '@/types/api'
 import '@/styles/workbench.css'
 import '@/styles/inspect.css'
-
-/** Her sekmenin ne icin oldugu, ilk kez gelen icin tek cumle. */
-const TAB_HELP: Record<Tab, string> = {
-  finding: 'Pick a finding on the left to see the code and why DevLens flagged it.',
-  patch: 'The change DevLens proposes for the selected finding, next to the current code.',
-  validation: 'The checks a proposed change must pass in an isolated sandbox.',
-  approval: 'You decide whether a checked change is committed to the pull request.',
-}
+import '@/styles/detail-glass.css'
 
 export default function AnalysisDetailPage() {
   const { id = '' } = useParams()
@@ -162,7 +155,6 @@ function Workspace({ analysis, onCheck }: { analysis: AnalysisDetail; onCheck: (
             findingLabel="Findings"
             onTab={(tab) => params.update({ tab: tab === 'finding' ? null : tab })}
           />
-          <p>{TAB_HELP[params.tab]}</p>
         </div>
       )}
 

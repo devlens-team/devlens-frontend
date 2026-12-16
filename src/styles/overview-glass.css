@@ -1,0 +1,537 @@
+/*
+ * Overview, yeni sistem: havada duran cam kartlar, serif buyuk rakamlar, kucuk UPPERCASE etiketler.
+ * Degerler tokens.css'ten gelir. overview-workspace.css ve review-inspector.css yerlesimi verir,
+ * gorunumu bu dosya kurar; bu yuzden onlardan sonra yuklenir.
+ */
+
+.shell[data-view='overview'] .workspace-main {
+  padding-top: 28px;
+}
+
+.shell .ov {
+  gap: 24px;
+}
+
+/* --- Ortak cam yuzey ----------------------------------------------------------------- */
+
+.shell .ov .card,
+.shell .ov .figure,
+.shell .ov .guide,
+.shell .ov .ov-message,
+.shell .ov .inspector {
+  position: relative;
+  border: 0;
+  border-radius: var(--radius-glass);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+}
+
+.shell .ov .card::after,
+.shell .ov .figure::after,
+.shell .ov .guide::after,
+.shell .ov .ov-message::after,
+.shell .ov .inspector::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--glass-edge);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* kucuk UPPERCASE etiket */
+.shell .ov .card > header h2,
+.shell .ov .figure h2,
+.shell .ov .guide > header h2 {
+  color: var(--label);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.shell .ov .card > header p,
+.shell .ov .guide > header p {
+  margin-top: 6px;
+  color: var(--text-faint);
+  font-size: var(--fs-ui);
+}
+
+/* --- Baslik -------------------------------------------------------------------------- */
+
+.shell .ov .ov-head {
+  align-items: flex-end;
+  gap: 12px 32px;
+  padding-bottom: 4px;
+}
+
+.shell .ov .ov-head h1 {
+  font-size: 2.125rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.shell .ov .ov-head > div > p {
+  margin-top: 10px;
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: var(--fs-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell .ov .ov-context p {
+  color: var(--text-faint);
+}
+
+/* --- Rehber --------------------------------------------------------------------------- */
+
+.shell .ov .guide {
+  padding: 24px 28px 26px;
+}
+
+.shell .ov .guide li > span {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgb(117 216 255 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(117 216 255 / 0.22);
+  color: var(--sky);
+}
+
+.shell .ov .guide li[data-planned] > span {
+  background: rgb(252 115 77 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(252 115 77 / 0.22);
+  color: var(--coral-soft);
+}
+
+.shell .ov .guide h3 {
+  font-weight: 500;
+}
+
+.shell .ov .guide li a {
+  color: var(--sky);
+}
+
+/* --- Dort olcu: her biri ayri, havada duran kart ---------------------------------------- */
+
+.shell .ov .figures {
+  gap: 20px;
+  overflow: visible;
+  border: 0;
+  background: none;
+}
+
+.shell .ov .figures::before {
+  display: none;
+}
+
+.shell .ov .figure {
+  padding: 24px 26px 22px;
+}
+
+.shell .ov .figure + .figure {
+  border-left: 0;
+}
+
+.shell .ov .figure h2 {
+  justify-content: space-between;
+}
+
+.shell .ov .figure-value {
+  margin-top: 18px;
+  font-size: 3rem;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.shell .ov .figure-value small {
+  color: var(--text-faint);
+  font-size: 1.5rem;
+  font-weight: 300;
+  opacity: 0.8;
+}
+
+.shell .ov .figure-note {
+  margin-top: 10px;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.shell .ov .figure-note a {
+  color: var(--coral-soft);
+}
+
+/* --- Etkinlik ve derece ------------------------------------------------------------------ */
+
+.shell .ov .insight {
+  gap: 20px;
+}
+
+.shell .ov .activity,
+.shell .ov .rail {
+  gap: 16px;
+  padding: 24px 28px 22px;
+}
+
+.shell .ov .activity-select {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.07);
+  color: var(--text);
+}
+
+.shell .ov .activity-key {
+  color: var(--text-faint);
+}
+
+.shell .ov .activity-key li[data-key='counted']::before {
+  background: linear-gradient(#c4f0ff, #3f9fd0);
+}
+
+.shell .ov .activity-key li[data-key='earlier']::before {
+  background: rgb(117 216 255 / 0.3);
+}
+
+.shell .ov .activity-key li[data-key='failed']::before {
+  border-color: var(--coral);
+}
+
+.shell .ov .plot-grid span {
+  background: repeating-linear-gradient(90deg, rgb(245 243 239 / 0.07) 0 2px, transparent 2px 8px);
+}
+
+.shell .ov .plot-grid small,
+.shell .ov .plot li em,
+.shell .ov .plot li small {
+  color: var(--text-faint);
+}
+
+.shell .ov .plot li button {
+  --bar-top: rgb(150 205 235 / 0.42);
+  --bar: rgb(70 130 175 / 0.2);
+}
+
+.shell .ov .plot li button[data-counted] {
+  --bar-top: #c4f0ff;
+  --bar: #3f9fd0;
+}
+
+.shell .ov .plot li button span {
+  border-radius: 999px 999px 4px 4px;
+}
+
+.shell .ov .plot li button[aria-current] span {
+  box-shadow:
+    0 0 0 2px rgb(245 243 239 / 0.7),
+    0 0 24px rgb(117 216 255 / 0.35);
+}
+
+.shell .ov .plot li button[data-mark='failed'] span {
+  border-color: var(--coral);
+  background: rgb(252 115 77 / 0.1);
+}
+
+.shell .ov .plot li button[data-mark='running'] span {
+  border-color: var(--sky);
+}
+
+.shell .ov .plot-tip {
+  border: 0;
+  border-radius: 18px;
+  background: var(--glass-fill-strong), rgb(8 16 26 / 0.9);
+  box-shadow:
+    var(--glass-highlight),
+    0 20px 40px -18px rgb(0 0 0 / 0.9);
+  backdrop-filter: blur(16px);
+}
+
+.shell .ov .plot-tip code {
+  color: var(--sky);
+}
+
+.shell .ov .donut .donut-track {
+  stroke: rgb(245 243 239 / 0.06);
+}
+
+.shell .ov .donut circle {
+  stroke-width: 10;
+}
+
+.shell .ov .donut circle[data-lit] {
+  stroke-width: 13;
+}
+
+.shell .ov .donut strong {
+  font-size: 2.75rem;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.shell .ov .rail button {
+  height: 38px;
+  border-radius: 999px;
+}
+
+.shell .ov .rail button[aria-pressed='true'] {
+  background: var(--glass-active);
+  box-shadow: inset 0 0 0 1px rgb(245 243 239 / 0.12);
+}
+
+.shell .ov .rail button b {
+  font-weight: 500;
+}
+
+.shell .ov .ov-source {
+  padding-inline: 8px;
+}
+
+/* --- Review workspace: tek buyuk cam yuzey ------------------------------------------------- */
+
+.shell .ov .inspector {
+  margin-top: 0;
+  overflow: clip;
+}
+
+.shell .ov .inspector-head {
+  margin: 0;
+  padding: 28px 32px 22px;
+  align-items: flex-end;
+}
+
+.shell .ov .inspector .inspector-head h2 {
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.shell .ov .inspector-head p {
+  margin-top: 8px;
+  color: var(--text-faint);
+}
+
+.shell .ov .inspector-open {
+  min-height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.07);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.shell .ov .inspector-frame {
+  align-items: stretch;
+  gap: 0;
+  border-top: 1px solid rgb(245 243 239 / 0.07);
+}
+
+/* iki bolum artik kart degil: ayni yuzeyin parcalari */
+.shell .ov .inspector .card {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.shell .ov .inspector .card::after {
+  display: none;
+}
+
+.shell .ov .rw-list {
+  gap: 14px;
+  padding: 22px 16px 20px 20px;
+  border-right: 1px solid rgb(245 243 239 / 0.07);
+}
+
+.shell .ov .inspector .rw-list h3 {
+  color: var(--label);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.shell .ov .run-row {
+  padding: 12px 16px;
+  border-radius: 18px;
+}
+
+.shell .ov .run-row::before {
+  display: none;
+}
+
+.shell .ov .run-row[aria-current] {
+  background: var(--glass-fill-strong);
+  box-shadow:
+    inset 0 0 0 1px rgb(245 243 239 / 0.1),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+.shell .ov .run-row b {
+  font-family: var(--font-body);
+  font-weight: 500;
+}
+
+.shell .ov .run-row-result[data-result='findings'] {
+  color: var(--coral-soft);
+}
+
+.shell .ov .run-row-result[data-result='clean'] {
+  color: var(--ok);
+}
+
+.shell .ov .run-row-result[data-result='running'] {
+  color: var(--sky);
+}
+
+.shell .ov .runs-more {
+  color: var(--text-soft);
+}
+
+.shell .ov .rw-list > footer a,
+.shell .ov .rw-list > footer .ds-link {
+  color: var(--sky);
+}
+
+/* sekmeler: cam hap */
+.shell .ov .rw-detail .stage-tabs {
+  height: auto;
+  padding: 20px 28px 0;
+  border-bottom: 0;
+}
+
+.shell .ov .stage-tabs [role='tablist'] {
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.05);
+}
+
+.shell .ov .stage-tabs [role='tab'] {
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+}
+
+.shell .ov .stage-tabs [role='tab']::before {
+  display: none;
+}
+
+.shell .ov .stage-tabs [role='tab'][aria-selected='true'] {
+  background: var(--glass-active);
+  box-shadow: inset 0 0 0 1px rgb(245 243 239 / 0.1);
+}
+
+.shell .ov .rw-body {
+  gap: 20px;
+  padding: 22px 28px 24px;
+}
+
+.shell .ov .switcher li button {
+  height: 34px;
+  padding: 0 16px;
+  border: 0;
+  background: rgb(245 243 239 / 0.05);
+}
+
+.shell .ov .switcher li button[aria-pressed='true'] {
+  background: color-mix(in oklab, var(--severity) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--severity) 45%, transparent);
+}
+
+.shell .ov .switcher p button {
+  color: var(--sky);
+}
+
+.shell .ov .inspector .finding-heading h4,
+.shell .ov .inspector .rw-outcome h4 {
+  font-size: 1.375rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.shell .ov .finding-heading p {
+  color: var(--severity-text, var(--severity));
+}
+
+.shell .ov .finding-why {
+  color: var(--text-soft);
+}
+
+/* kod: cam uzerinde koyu, okunakli yuzey */
+.shell .ov .inspector .editor {
+  border: 0;
+  border-radius: 20px;
+  background: rgb(2 7 12 / 0.62);
+  box-shadow: inset 0 0 0 1px rgb(245 243 239 / 0.07);
+}
+
+.shell .ov .inspector .editor figcaption {
+  border-bottom: 1px solid rgb(245 243 239 / 0.06);
+  background: rgb(245 243 239 / 0.03);
+}
+
+.shell .ov .rw-actions {
+  padding: 18px 28px 22px;
+  border-top: 1px solid rgb(245 243 239 / 0.07);
+}
+
+.shell .ov .rw-actions p {
+  color: var(--text-faint);
+}
+
+/* --- Dugmeler: pill --------------------------------------------------------------------- */
+
+.shell .ov .ds-btn {
+  height: 38px;
+  padding: 0 18px;
+  border: 0;
+  background: rgb(245 243 239 / 0.07);
+}
+
+.shell .ov .ds-btn:hover:not(:disabled) {
+  background: var(--glass-active);
+}
+
+.shell .ov .ds-btn[data-primary] {
+  background: var(--cream);
+  color: var(--lp-black);
+  box-shadow:
+    -10px 4px 30px -14px rgb(117 216 255 / 0.6),
+    10px 4px 30px -14px rgb(252 115 77 / 0.65);
+}
+
+.shell .ov .ds-btn[data-primary]:hover:not(:disabled) {
+  background: #fff;
+}
+
+/* --- Olculer ----------------------------------------------------------------------------- */
+
+@container ov (max-width: 760px) {
+  .shell .ov .figure:nth-child(n + 3) {
+    border-top: 0;
+  }
+
+  .shell .ov .figure-value {
+    font-size: 2.75rem;
+  }
+}
+
+@container inspector (max-width: 680px) {
+  .shell .ov .rw-list {
+    border-right: 0;
+    border-bottom: 1px solid rgb(245 243 239 / 0.07);
+  }
+}

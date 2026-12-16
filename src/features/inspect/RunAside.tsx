@@ -44,7 +44,10 @@ export default function RunAside({ analysis, finding, siblings }: Props) {
               How sure the model says it is about this finding. It is not a measured accuracy.
             </Hint>
           </h3>
-          <p>{Math.round(finding.confidence * 100)}%</p>
+          <p>
+            {Math.round(finding.confidence * 100)}
+            <span className="unit">%</span>
+          </p>
           <small>Reported by the model</small>
         </div>
       )}
@@ -88,7 +91,10 @@ export default function RunAside({ analysis, finding, siblings }: Props) {
 
       {siblings.length > 1 && (
         <details className="detail-runs">
-          <summary>All analyses of this pull request ({siblings.length})</summary>
+          <summary>
+            All runs of this PR
+            <span className="count">{siblings.length}</span>
+          </summary>
           <ol>
             {siblings.map((run) => (
               <li key={run.id}>

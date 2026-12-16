@@ -1,0 +1,73 @@
+/*
+ * /app tasarim token'lari: tek kaynak. Degerler karsilama sayfasindan alindi
+ * (features/landing/landing.css): krem metin, gok mavisi, mercan, Instrument Serif + Geist.
+ * Eski adlar (--surface, --hair ...) ds.css'te kalir; burada yeni sisteme baglanir.
+ */
+
+.shell {
+  /* marka */
+  --lp-black: #02070a;
+  --sky: #75d8ff;
+  --coral: #fc734d;
+  --coral-soft: #ffa17e;
+  --cream: #f5f3ef;
+
+  /* yazi */
+  --text: var(--cream);
+  --text-soft: rgb(245 243 239 / 0.72);
+  --text-faint: rgb(245 243 239 / 0.5);
+  --label: rgb(245 243 239 / 0.46);
+
+  /* aksanlar: mavi birincil, mercan ikincil */
+  --beam: var(--sky);
+  --blue: var(--sky);
+  --prism: var(--coral);
+
+  /* severity: ayni paletle uyumlu, desature */
+  --critical: #e8627f;
+  --high: #ec8d6a;
+  --medium: #dcc27a;
+  --low: #8fb2c9;
+  --ok: #7fd1b0;
+  --warm: var(--coral-soft);
+
+  /* cam malzeme */
+  --glass-fill: linear-gradient(150deg, rgb(245 243 239 / 0.075), rgb(245 243 239 / 0.02) 60%);
+  --glass-fill-strong: linear-gradient(
+    150deg,
+    rgb(245 243 239 / 0.11),
+    rgb(245 243 239 / 0.035) 60%
+  );
+  --glass-blur: blur(24px) saturate(1.15);
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --glass-shadow: 0 24px 60px -28px rgb(0 0 0 / 0.75), 0 2px 10px -4px rgb(0 0 0 / 0.5);
+  --glass-edge: linear-gradient(
+    145deg,
+    rgb(190 234 255 / 0.3),
+    rgb(245 243 239 / 0.06) 34%,
+    rgb(245 243 239 / 0.03) 62%,
+    rgb(255 161 126 / 0.26)
+  );
+  --glass-hover: rgb(245 243 239 / 0.06);
+  --glass-active: rgb(245 243 239 / 0.1);
+
+  /* eski adlar */
+  --surface: rgb(8 16 26 / 0.62);
+  --surface-side: transparent;
+  --surface-hover: var(--glass-hover);
+  --surface-active: var(--glass-active);
+  --surface-float: rgb(10 20 32 / 0.88);
+  --hair: rgb(245 243 239 / 0.08);
+  --hair-strong: rgb(245 243 239 / 0.16);
+
+  /* olculer */
+  --radius-panel: 22px;
+  --radius-control: 999px;
+  --radius-glass: 24px;
+  --topbar-height: 64px;
+
+  /* tipografi */
+  /* /app'te serif kullanilmaz: her sey Geist */
+  --font-serif: var(--font-body);
+  --font-display: var(--font-body);
+}

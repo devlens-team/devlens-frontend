@@ -12,6 +12,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useWhileRunning } from '@/hooks/useWhileRunning'
 import type { Patch, PatchStatus } from '@/types/repair'
 import '@/styles/patches.css'
+import '@/styles/pages-glass.css'
 
 type Loaded = { status: 'loading' } | { status: 'ok'; data: Patch[] } | { status: 'error' }
 
@@ -59,7 +60,8 @@ export default function PatchHistoryPage() {
         <div>
           <p className="eyebrow">Repair</p>
           <h1>Patch history</h1>
-          <p>Suggested fixes for findings, newest first. Patches are never applied by DevLens.</p>
+          <p>Suggested fixes for findings, newest first. DevLens never applies them.</p>
+          {patches.length > 0 && <p className="page-summary">{summaryOf(patches)}</p>}
         </div>
       </div>
 
@@ -89,7 +91,6 @@ export default function PatchHistoryPage() {
       )}
       {state.status === 'ok' && patches.length > 0 && (
         <>
-          <Summary patches={patches} />
           <ul className="patch-list">
             {patches.map((patch) => (
               <li key={patch.id}>
@@ -108,33 +109,20 @@ export default function PatchHistoryPage() {
   )
 }
 
-function Summary({ patches }: { patches: Patch[] }) {
+/** Yalnizca sifirdan buyuk sayilar tek satirda yazilir. */
+function summaryOf(patches: Patch[]): string {
   const count = (status: PatchStatus) => patches.filter((patch) => patch.status === status).length
-  const outdated = patches.filter((patch) => patch.status === 'READY' && patch.stale).length
-  return (
-    <dl className="patch-summary">
-      <div>
-        <dt>Ready</dt>
-        <dd>{count('READY')}</dd>
-      </div>
-      <div>
-        <dt>No patch</dt>
-        <dd>{count('NO_PATCH')}</dd>
-      </div>
-      <div>
-        <dt>Failed</dt>
-        <dd>{count('FAILED')}</dd>
-      </div>
-      <div>
-        <dt>Outdated</dt>
-        <dd>{outdated}</dd>
-      </div>
-      <div>
-        <dt>Posted to PR</dt>
-        <dd>{patches.filter((patch) => patch.approvedAt).length}</dd>
-      </div>
-    </dl>
-  )
+  const parts: [number, string][] = [
+    [count('READY'), 'ready'],
+    [count('NO_PATCH'), 'no patch'],
+    [count('FAILED'), 'failed'],
+    [patches.filter((patch) => patch.status === 'READY' && patch.stale).length, 'outdated'],
+    [patches.filter((patch) => patch.approvedAt).length, 'posted to PR'],
+  ]
+  return parts
+    .filter(([n]) => n > 0)
+    .map(([n, label]) => `${n} ${label}`)
+    .join(' · ')
 }
 
 function changeCount(patch: Patch): { added: number; removed: number } {

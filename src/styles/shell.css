@@ -1,368 +1,118 @@
 /*
- * Uygulama kabugu: kompakt, daraltilabilir kenar menusu ve ince ust cubuk.
- * Zemin duzdur; isik ve gorsel yoktur.
+ * Uygulama kabugu: sabit, soluk isik zemini; yuzen cam kenar menusu (daralir); cam ust cubuk.
+ * Degerler tokens.css'ten gelir. Cam paneller blur + golge ile derinlik kazanir, gri cerceve yok.
  */
 
 .shell {
-  --side-width: 244px;
+  --side-width: 260px;
 
   position: relative;
   isolation: isolate;
   display: grid;
   grid-template-columns: var(--side-width) minmax(0, 1fr);
   min-height: 100vh;
-  background:
-    radial-gradient(1100px 620px at 22% -8%, rgb(14 52 86 / 0.42), transparent 70%), var(--ground);
-  transition: grid-template-columns 240ms var(--ease);
+  background: var(--lp-black);
+  transition: grid-template-columns 260ms var(--ease);
 }
 
 .shell[data-collapsed] {
-  --side-width: 80px;
+  --side-width: 61px;
 }
 
-/* --- Kenar menusu --------------------------------------------------------------- */
-
-.shell-side {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  min-width: 0;
-  padding: 12px 0 12px 12px;
-}
-
-.side {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden auto;
-  border: 1px solid var(--hair);
-  border-radius: 18px;
-  background: var(--surface-side);
-  scrollbar-width: none;
-}
-
-.side-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: var(--topbar-height);
-  flex: none;
-  padding: 0 10px 0 12px;
-}
-
-.side-brand {
-  --prism: var(--orange);
-
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 0 4px;
-  color: var(--text);
-  font-size: 0.98rem;
-  font-weight: 500;
-  letter-spacing: -0.012em;
-  text-decoration: none;
-}
-
-.side-brand svg {
-  width: 22px;
-  height: 22px;
-  flex: none;
-}
-
-.side-toggle {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  flex: none;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--text-faint);
-  cursor: pointer;
-}
-
-.side-toggle:hover {
-  background: var(--surface-active);
-  color: var(--text);
-}
-
-.side-toggle svg {
-  width: 15px;
-  height: 15px;
-}
-
-/* depo secimi */
-.side-scope {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 36px;
-  flex: none;
-  margin: 2px 10px 8px;
-  padding: 0 8px 0 11px;
-  border: 1px solid var(--hair-strong);
-  border-radius: var(--radius-control);
-  background: var(--surface-hover);
-  color: var(--text-faint);
-  transition: background-color var(--fast) var(--ease);
-}
-
-.side-scope:hover {
-  background: var(--surface-hover);
-}
-
-.side-scope:focus-within {
-  box-shadow: inset 0 0 0 1px var(--beam);
-}
-
-.side-scope svg {
-  width: 14px;
-  height: 14px;
-  flex: none;
-}
-
-.side-scope select {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--text);
-  font: 400 var(--fs-ui) var(--font-body);
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-
-.side-scope option {
-  background: var(--surface-float);
-}
-
-button.side-scope {
-  justify-content: center;
-  padding: 0;
-  cursor: pointer;
-}
-
-.side nav {
-  position: relative;
-}
-
-/* secili sayfanin isareti menu icinde kayarak yer degistirir */
-.side-marker {
-  position: absolute;
-  top: 0;
-  right: 8px;
-  left: 8px;
-  height: 40px;
-  border-radius: 12px;
-  background: rgb(130 185 240 / 0.12);
+/* Sabit, animasyonsuz isik: landing'deki mavi ve mercan huzmelerinin cok soluk hali */
+.shell::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(100% 46% at 42% -8%, rgb(30 120 210 / 0.4), transparent 74%),
+    radial-gradient(34% 56% at 0% 14%, rgb(30 120 210 / 0.26), transparent 72%),
+    radial-gradient(46% 70% at 88% 18%, rgb(70 140 230 / 0.2), transparent 70%),
+    radial-gradient(52% 48% at 96% 96%, rgb(252 115 77 / 0.34), transparent 72%),
+    radial-gradient(40% 36% at 30% 104%, rgb(252 115 77 / 0.14), transparent 72%),
+    linear-gradient(transparent 60%, rgb(2 7 10 / 0.6));
   pointer-events: none;
 }
 
-.side-marker::before {
+/* --- Ortak cam malzeme ---------------------------------------------------------------- */
+
+.top-search,
+.top .ds-btn,
+.search-box,
+.side-dialog .side {
+  background: var(--glass-fill);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+}
+
+.side::after,
+.top-search::after,
+.search-box::after {
   content: '';
   position: absolute;
-  top: 8px;
-  bottom: 8px;
-  left: 0;
-  width: 3px;
-  border-radius: 1px;
-  background: var(--blue);
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--glass-edge);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
 }
 
-.side-marker[hidden] {
-  display: none;
-}
-
-.side-marker[data-moving] {
-  transition: translate 260ms var(--ease);
-}
-
-.side-group {
-  padding: 10px 8px;
-}
-
-.side-group + .side-group {
-  padding-top: 4px;
-}
-
-.side-group > p {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  height: 24px;
-  margin: 0 0 4px;
-  padding: 0 12px;
-  color: var(--text-faint);
-  font-size: 0.6875rem;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
-.side-group small {
-  font-size: 0.6875rem;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.side-group .side-planned {
-  margin-left: auto;
-  color: var(--text-faint);
-}
-
-.side-group ul {
-  display: grid;
-  gap: 1px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.side-group a {
+/* ipucu: daraltilmis menude ogeler, ayrica ust cubuk dugmeleri ve cikis */
+[data-tip] {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 40px;
-  padding: 0 12px;
-  border-radius: var(--radius-control);
-  color: var(--text-soft);
-  font-size: var(--fs-ui);
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    background-color var(--fast) var(--ease),
-    color var(--fast) var(--ease);
 }
 
-.side-group a svg {
-  width: 15px;
-  height: 15px;
-  flex: none;
-  stroke-width: 1.5;
-}
-
-.side-group a:hover:not([aria-current]) {
-  background: var(--surface-hover);
-  color: var(--text);
-}
-
-.side-group a[aria-current] {
-  color: var(--text);
-}
-
-.side-group a[aria-current] svg {
-  color: var(--beam);
-}
-
-.side-foot {
-  display: grid;
-  margin-top: auto;
-  padding: 8px;
-  border-top: 1px solid var(--hair);
-}
-
-.side-api,
-.side-back {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-height: 30px;
-  margin: 0;
-  padding: 0 12px;
-  border-radius: var(--radius-control);
-  color: var(--text-soft);
-  font-size: var(--fs-ui);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.side-api::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  margin: 0 4.5px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--text-faint);
-}
-
-.side-api[data-state='reachable']::before {
-  background: var(--ok);
-}
-
-.side-api[data-state='unreachable']::before {
-  background: var(--critical);
-}
-
-.side-api small {
-  margin-left: 6px;
-  color: var(--text-faint);
-  font-size: var(--fs-caption);
-}
-
-.side-api .side-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.side-back:hover {
-  background: var(--surface-hover);
-  color: var(--text);
-}
-
-.side-back svg {
-  width: 15px;
-  height: 15px;
-  flex: none;
-  stroke-width: 1.5;
-}
-
-/* daraltilmis menu: yalnizca isaretler; metinler ekran okuyucuda kalir */
-.shell[data-collapsed] .shell-side .side-text {
+[data-tip]::before {
+  content: attr(data-tip);
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  top: 50%;
+  left: calc(100% + 14px);
+  z-index: 60;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: linear-gradient(150deg, rgb(245 243 239 / 0.2), rgb(245 243 239 / 0.1)), #0b1622;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 14px 30px -12px rgb(0 0 0 / 0.8);
+  backdrop-filter: blur(16px);
+  color: var(--text);
+  font-size: var(--fs-ui);
+  font-weight: 400;
+  line-height: 1.2;
   white-space: nowrap;
+  text-transform: none;
+  letter-spacing: 0;
+  opacity: 0;
+  translate: -4px -50%;
+  pointer-events: none;
+  transition:
+    opacity var(--fast) var(--ease),
+    translate var(--mid) var(--ease);
 }
 
-.shell[data-collapsed] .side-head {
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  padding: 12px 0 10px;
+[data-tip]:hover::before,
+[data-tip]:focus-visible::before {
+  opacity: 1;
+  translate: 0 -50%;
 }
 
-.shell[data-collapsed] .side-brand {
-  padding: 0;
+.top [data-tip]::before {
+  top: calc(100% + 10px);
+  right: 0;
+  left: auto;
+  translate: 0 -4px;
 }
 
-.shell[data-collapsed] .side-scope {
-  justify-content: center;
-  margin-inline: 10px;
-  padding: 0;
+.top [data-tip]:hover::before,
+.top [data-tip]:focus-visible::before {
+  translate: 0 0;
 }
 
-.shell[data-collapsed] .side-group > p {
-  height: 0;
-  padding: 0;
-}
-
-.shell[data-collapsed] .side-group a,
-.shell[data-collapsed] .side-api,
-.shell[data-collapsed] .side-back {
-  justify-content: center;
-  padding-inline: 0;
-}
-
-/* --- Ust cubuk -------------------------------------------------------------------- */
+/* --- Ust cubuk --------------------------------------------------------------------------- */
 
 .shell-body {
   display: flex;
@@ -377,14 +127,17 @@ button.side-scope {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex: none;
   height: var(--topbar-height);
   padding: 0 var(--page-gutter);
   background: transparent;
+  transition: background-color 200ms var(--ease);
 }
 
 .top[data-scrolled] {
-  background: rgb(3 10 16 / 0.88);
-  backdrop-filter: blur(12px);
+  background: linear-gradient(rgb(2 7 10 / 0.72), rgb(2 7 10 / 0.35) 70%, transparent);
+  backdrop-filter: blur(14px);
+  mask-image: linear-gradient(#000 78%, transparent);
 }
 
 .crumbs {
@@ -395,19 +148,27 @@ button.side-scope {
 .crumbs ol {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--text-faint);
-  font-size: var(--fs-ui);
+  color: var(--label);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .crumbs li + li::before {
-  content: '/';
-  margin-right: 8px;
-  color: var(--hair-strong);
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin-right: 10px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: currentcolor;
+  opacity: 0.6;
 }
 
 .crumbs li[aria-current] {
@@ -418,43 +179,48 @@ button.side-scope {
 
 .crumbs a {
   color: var(--text-soft);
+  text-decoration: none;
+}
+
+.crumbs a:hover {
+  color: var(--text);
 }
 
 .top-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .top-note {
-  color: var(--warm);
+  color: var(--coral-soft);
   font-size: var(--fs-ui);
   white-space: nowrap;
 }
 
 .top-search {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 9px;
-  width: 248px;
-  height: 32px;
-  padding: 0 7px 0 11px;
-  border: 1px solid var(--hair);
-  border-radius: var(--radius-control);
-  background: var(--surface);
+  gap: 10px;
+  width: 288px;
+  height: 42px;
+  padding: 0 8px 0 16px;
+  border: 0;
+  border-radius: 999px;
   color: var(--text-faint);
   font: 400 var(--fs-ui) var(--font-body);
   cursor: text;
+  transition: color var(--fast) var(--ease);
 }
 
 .top-search:hover {
-  border-color: var(--hair-strong);
   color: var(--text-soft);
 }
 
 .top-search svg {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   flex: none;
 }
 
@@ -463,8 +229,31 @@ button.side-scope {
 }
 
 .top-search .kbd {
-  border-color: var(--hair);
-  font-size: var(--fs-caption);
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(245 243 239 / 0.08);
+  color: var(--text-faint);
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+}
+
+.top .ds-btn {
+  position: relative;
+  height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--text);
+}
+
+.top .ds-btn[data-icon] {
+  width: 42px;
+  padding: 0;
+}
+
+.top .ds-btn:hover:not(:disabled) {
+  background: var(--glass-fill-strong);
 }
 
 .top .ds-btn[data-busy] svg {
@@ -477,21 +266,21 @@ button.side-scope {
   }
 }
 
-/* --- Icerik ------------------------------------------------------------------------- */
+/* --- Icerik ------------------------------------------------------------------------------- */
 
 .workspace-main {
   flex: 1;
   width: 100%;
   max-width: 1640px;
   margin: 0 auto;
-  padding: 16px var(--page-gutter) 48px;
+  padding: 16px var(--page-gutter) 56px;
 }
 
 .workspace-main:focus-visible {
   outline: none;
 }
 
-/* --- Arama kutusu ve dar ekran menusu ------------------------------------------------ */
+/* --- Arama kutusu ve dar ekran menusu ------------------------------------------------------ */
 
 .search-dialog,
 .side-dialog {
@@ -503,17 +292,21 @@ button.side-scope {
 
 .search-dialog::backdrop,
 .side-dialog::backdrop {
-  background: rgb(1 5 9 / 0.66);
-  backdrop-filter: blur(6px);
+  background: rgb(1 5 9 / 0.62);
+  backdrop-filter: blur(10px);
 }
 
 .side-dialog {
-  width: min(272px, 86vw);
+  width: min(300px, 90vw);
   height: 100dvh;
   max-height: 100dvh;
   margin: 0 auto 0 0;
-  border-right: 1px solid var(--hair-strong);
-  animation: slide 220ms var(--ease) both;
+  padding: 12px;
+  animation: slide 240ms var(--ease) both;
+}
+
+.side-dialog .side {
+  background: var(--glass-fill), #08121c;
 }
 
 @keyframes slide {
@@ -524,17 +317,16 @@ button.side-scope {
 }
 
 .search-dialog {
-  width: min(620px, calc(100vw - 24px));
+  width: min(640px, calc(100vw - 24px));
   margin: 12vh auto auto;
 }
 
 .search-box {
+  position: relative;
   overflow: hidden;
-  border: 1px solid var(--hair-strong);
-  border-radius: 12px;
-  background: var(--surface-float);
-  box-shadow: 0 30px 70px -30px rgb(0 0 0 / 0.9);
-  animation: rise 200ms var(--ease) both;
+  border-radius: var(--radius-glass);
+  background: var(--glass-fill-strong), rgb(8 16 26 / 0.86);
+  animation: rise 220ms var(--ease) both;
 }
 
 @keyframes rise {
@@ -548,13 +340,13 @@ button.side-scope {
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 56px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--hair);
+  height: 60px;
+  padding: 0 22px;
+  border-bottom: 1px solid rgb(245 243 239 / 0.07);
 }
 
 .search-box label:focus-within {
-  box-shadow: inset 0 -2px 0 var(--blue);
+  box-shadow: inset 0 -1px 0 rgb(117 216 255 / 0.6);
 }
 
 .search-box svg {
@@ -576,7 +368,7 @@ button.side-scope {
 
 .search-box ul {
   margin: 0;
-  padding: 6px;
+  padding: 8px;
   list-style: none;
 }
 
@@ -585,14 +377,14 @@ button.side-scope {
   grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 14px;
-  padding: 10px 12px;
-  border-radius: var(--radius-control);
+  padding: 11px 16px;
+  border-radius: 16px;
   font-size: 0.84rem;
   cursor: pointer;
 }
 
 .search-box li[aria-selected='true'] {
-  background: var(--raised);
+  background: var(--glass-active);
 }
 
 .search-box li b {
@@ -609,6 +401,10 @@ button.side-scope {
   white-space: nowrap;
 }
 
+.search-box li time {
+  font-family: var(--font-body);
+}
+
 .search-box li .search-title {
   grid-column: 1 / -1;
   overflow: hidden;
@@ -620,49 +416,41 @@ button.side-scope {
 }
 
 .search-box > p {
-  padding: 4px 18px 14px;
+  padding: 4px 22px 16px;
   color: var(--text-soft);
   font-size: 0.86rem;
 }
 
 .search-all {
   width: 100%;
-  padding: 13px 18px;
+  padding: 14px 22px;
   border: 0;
-  border-top: 1px solid var(--hair);
+  border-top: 1px solid rgb(245 243 239 / 0.07);
   background: transparent;
-  color: var(--beam);
+  color: var(--sky);
   font: 400 0.82rem var(--font-body);
   text-align: left;
   cursor: pointer;
 }
 
 .search-all:hover {
-  background: var(--raised);
+  background: var(--glass-hover);
 }
 
-/* --- Olculer --------------------------------------------------------------------------- */
+/* --- Olculer ----------------------------------------------------------------------------------- */
 
 @media (max-width: 960px) {
+  /* dar ekranda kenar menusu cekmecedir */
   .shell {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .top-search {
-    justify-content: center;
-    width: 34px;
-    padding: 0;
-    cursor: pointer;
-  }
-
-  .top-search span,
-  .top-search .kbd,
   .top-refresh span {
     display: none;
   }
 
   .top .top-refresh {
-    width: 34px;
+    width: 42px;
     padding: 0;
   }
 }
@@ -684,4 +472,128 @@ button.side-scope {
   .top-github {
     display: none;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell,
+  .side-marker[data-moving],
+  [data-tip]::before {
+    transition: none;
+  }
+}
+
+/* --- Acilir listeler: ayni buzlu cam dili ------------------------------------------------------ */
+
+.shell select {
+  color-scheme: dark;
+}
+
+.shell select:focus-visible {
+  outline: 1px solid rgb(117 216 255 / 0.55);
+  outline-offset: 2px;
+}
+
+/* Ozellestirilebilir select destekleniyorsa liste paneli de cam olur; desteklenmiyorsa tarayicinin
+   koyu listesi kalir. */
+@supports (appearance: base-select) {
+  .shell select,
+  .shell select::picker(select) {
+    appearance: base-select;
+  }
+
+  .shell select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* ok: varsayilan ucgen yerine ince chevron */
+  .shell select::picker-icon {
+    content: '';
+    width: 7px;
+    height: 7px;
+    margin: -3px 2px 0 0;
+    border-right: 1.5px solid var(--text-faint);
+    border-bottom: 1.5px solid var(--text-faint);
+    rotate: 45deg;
+    transition: rotate 200ms var(--ease);
+  }
+
+  .shell select:open::picker-icon {
+    margin-top: 3px;
+    rotate: 225deg;
+  }
+
+  /* kendi oku olan alanlarda ikinci ok cikmasin */
+  .shell .xp-field select::picker-icon {
+    display: none;
+  }
+
+  .shell select::picker(select) {
+    margin-top: 8px;
+    padding: 6px;
+    border: 0;
+    border-radius: 20px;
+    background:
+      linear-gradient(160deg, rgb(245 243 239 / 0.14), rgb(245 243 239 / 0.06)), rgb(8 16 26 / 0.7);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.14),
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 24px 50px -20px rgb(0 0 0 / 0.8);
+    backdrop-filter: blur(28px) saturate(150%);
+  }
+
+  .shell.shell select option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: transparent;
+    color: rgb(245 243 239 / 0.86);
+    font: 400 0.8125rem var(--font-body);
+    transition: background-color var(--fast) var(--ease);
+  }
+
+  .shell.shell select option:hover,
+  .shell.shell select option:focus-visible {
+    background: rgb(255 255 255 / 0.08);
+    color: var(--text);
+  }
+
+  .shell.shell select option:checked {
+    background: rgb(255 255 255 / 0.12);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+    color: var(--text);
+  }
+
+  .shell select option::checkmark {
+    display: none;
+  }
+}
+
+/* --- Aciklama baloncugu (i): komsu kartin ustunde, cam gorunumlu ----------------------------------- */
+
+/* Baloncuk acikken ait oldugu kart komsu kartlarin ustune cikar; yoksa altlarinda kalir. */
+.shell :has(> .hint button[aria-expanded='true']),
+.shell :has(> * > .hint button[aria-expanded='true']),
+.shell .figure:has(.hint button[aria-expanded='true']),
+.shell .card:has(.hint button[aria-expanded='true']) {
+  z-index: 40;
+}
+
+.shell .hint [role='tooltip'] {
+  border: 0;
+  border-radius: 16px;
+  background:
+    linear-gradient(160deg, rgb(245 243 239 / 0.14), rgb(245 243 239 / 0.06)), rgb(8 16 26 / 0.86);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.14),
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 20px 40px -18px rgb(0 0 0 / 0.85);
+  backdrop-filter: blur(24px) saturate(150%);
+  color: rgb(245 243 239 / 0.86);
+  text-transform: none;
 }
